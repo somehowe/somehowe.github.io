@@ -15,3 +15,13 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   #space-home:not([data-rendered]):not([data-static]) #still { visibility: hidden; }
 }
+
+.campus-link {
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  width: fit-content; min-width: 44px; min-height: 44px; margin: .25rem auto 0; padding: 0 14px;
+  color: #dac5ab; font-size: .86rem; letter-spacing: .015em;
+  text-decoration: none; pointer-events: auto;
+}
+.campus-link:hover { color: #ffdfbc; text-decoration: underline; text-underline-offset: .35em; }
+.campus-link:focus-visible { outline: 2px solid #dab58e; outline-offset: 3px; border-radius: 3px; }
+.campus-link span { font-size: 1rem; }
