@@ -97,6 +97,12 @@ function checkContacts({doc,window}) {
     link.focus();
     assert.equal(doc.activeElement,link);
   }
+  const campus=contact.querySelector('.campus-link');
+  assert.equal(campus.getAttribute('href'),'/waterloo/');
+  assert.equal(campus.textContent.replace('↗','').trim(),'Explore Waterloo');
+  assert.equal(window.getComputedStyle(campus).pointerEvents,'auto');
+  campus.focus();
+  assert.equal(doc.activeElement,campus);
 }
 
 test('contact links and responsive still are usable before scripts and with no canvas support', async t=>{
