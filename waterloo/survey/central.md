@@ -40,3 +40,9 @@ Building and path outlines come from [OpenStreetMap](https://www.openstreetmap.o
 A headless Chromium run sampled 3,157 points along the DP stairs and ramp, Pride path and crossings, deck aisles, library benches, Tatham walkway, SLC and PAC approaches, east–west route through the Gathering Circle and strips around the sign. Each check used a 0.4 m radius and tested terrain height roughly every 10 cm. The sampled routes were clear. The largest changes between samples were 16 cm on the stairs, 14.3 cm at the east edge of the deck, 4.1 cm on the library ramp and 4.1 cm at the pavilion. A first test had shown a 29 cm step at the pavilion, prompting the sloped transitions. Separate collision checks registered all three umbrella poles, all twelve chairs and eight points along a 137-sample line through a chair. Physical accessibility must be checked with Waterloo directly.
 
 Eight indexed batches cover the additional central geometry, with 88,740 triangles before culling. A final bounds check confirmed those meshes stay within their own areas after correcting a local-coordinate error on a PAC roof edge.
+
+### Reproducing the checks
+
+With Node.js, `playwright-core` and Google Chrome installed, run `node survey/central-checks.cjs --verbose` from the `waterloo` directory. Set `PW_CHANNEL` to `msedge` to use installed Edge. The test loads the local page, pauses its animation loop in memory and prints collision counts, step heights and elevations for each route. The measured stair and ramp approaches start at different heights and end on the same porch.
+
+The same run tests a honk near the sign, a second honk to check for duplicate followers, walking animation, takeoff and landing. It checks the active instance matrices at each simulated frame. Seven geese joined and all seven landed in the December run. This checks the flock simulation and model transforms. Audio playback and appearance still need separate review.

@@ -5215,9 +5215,15 @@
     f([530, -62, 815, 280], 4);
     f([-190, 32, -32, 158], 4);
     f([273, 140, 297, 163], 16);
+    // Retain the bench and the steep east face of the railway embankment.
+    for(let i=-52;i<=52;i+=8){
+      const x=229.06-i*.574,z=-192.50-i*.819;
+      f([x-7,z-7,x+7,z+7],16);
+    }
     for (let v of t.runs)
       if (
-        (f(v.bounds, 4), v.yellow || v.id === 49063613 || v.id === 836255148)
+        (f(v.bounds, 4), v.yellow || v.id === 49063613 || v.id === 836255148 ||
+        v.id === 182090042 || v.id === 709818271)
       ) {
         let w = v.x + v.dx * v.span,
           b = v.z + v.dz * v.span,
@@ -9262,7 +9268,7 @@ ${P.fragmentShader}`.replace(
   ) {
     let s = new Ft();
     s.name = "waterloo-campus";
-    let o = WA(n.terrain),
+    let o = WaterlooION.grade(WA(n.terrain)),
       r = n.buildings.map((j) => {
         let $ = Mn(j.ring),
           xt = j.ring.map((mt) => o(...mt)).sort((mt, pt) => mt - pt);
@@ -14043,18 +14049,27 @@ ${P.fragmentShader}`.replace(
       de(n, 0, 3.18, o, 2.55, 0.29, s, _e.blue),
       de(n, 0, 3.35, o, 2.27, 0.18, s, _e.blue),
       de(n, 0, 0.4, o, 2.36, 0.17, s, _e.dark));
+    de(n,0,.306,o,2.22,.14,s-.04,"#303539");
     let r = Math.max(2, Math.round(s / 1.5));
     for (let a of [-1, 1]) {
       let c = a * 1.303;
       for (let h = 0; h < r; h++) {
         let u = -t / 2 + ((h + 0.5) * s) / r;
-        de(n, c, 2.02, u, 0.045, 1.55, s / r - 0.032, _e.glass);
+        de(n, c, 2.02, u, 0.045, 1.55, s / r - 0.008, _e.glass);
+        de(n,c+a*.03,2.018,u-s/r*.5,.018,1.541,.044,"#0d1620");
         de(n, c+a*.024, 2.52, u, .009, .33, s/r-.052, "#394c56");
         de(n, c+a*.024, 2.33, u, .009, .04, s/r-.046, "#151e26");
       }
       // Four paired doorways per side. Keep the centre bogie section glazed.
       de(n, a*1.315, 1.26, o, .04, .068, s, _e.dark);
       de(n, a*1.31, .76, o, .038, .025, s-.025, "#aaaead");
+      // Shallow body reveals and a dark upper gasket behind the roof trim.
+      de(n,a*1.301,.47,o,.029,.041,s-.018,"#707774");
+      de(n,a*1.305,2.799,o,.03,.03,s-.013,"#171d23");
+      for(let panel=0;panel<=2;panel++){
+        const z=o+(.33*panel-.33)*s;
+        de(n,a*1.33,.62,z,.009,.25,.013,"#626966");
+      }
       if (t > 7) continue;
       let l = e ? .43 : o;
       (de(n, a * 1.335, 1.62, l, 0.04, 2.36, 1.3, _e.dark),
@@ -14065,23 +14080,25 @@ ${P.fragmentShader}`.replace(
       for(const side of [-1,1]){
         de(n,a*1.384,1.38,l+.553*side,.02,1.94,.046,"#0d1820");
         de(n,a*1.385,1.27,l+.295*side,.02,.027,.53,"#d1d7cb");
+        for(let stripe=0;stripe<3;stripe++)
+          de(n,a*1.39,1.34,l+(.10+.165*stripe)*side,.019,.036,.036,"#edeee8");
       }
     }
     if (e) {
       let a = t / 2,
-        c = [a - 0.16, a + 0.015, a - 0.02, a - 0.6, a - 1.34, a - 1.54],
-        l = [0.4, 0.65, 1.07, 2.25, 3.15, 3.4],
-        h = [1.06, 1.22, 1.24, 1.23, 1.15, 1.05];
+        c = [a - .136, a + .015, a - .014, a - .40, a - .96, a - 1.36],
+        l = [0.34, 0.65, 1.105, 2.35, 3.1, 3.39],
+        h = [1.12, 1.23, 1.24, 1.235, 1.19, 1.095];
       for (let u = 0; u < l.length - 1; u++)
         for (let d = 0; d < 6; d++) {
           let f = -1 + d / 3,
             g = -1 + (d + 1) / 3,
-            A = (v) => 0.14 * (1 - v * v),
+            A = (v) => 0.16 * (1 - v * v),
             m = [f * h[u], l[u], c[u] + A(f)],
             p = [g * h[u], l[u], c[u] + A(g)],
             y = [g * h[u + 1], l[u + 1], c[u + 1] + A(g)],
             x = [f * h[u + 1], l[u + 1], c[u + 1] + A(f)];
-          bn(n, m, p, y, x, u < 2 ? _e.silver : _e.dark);
+          bn(n, m, p, y, x, u < 2 ? _e.silver : u===2 && d>0 && d<5 ? "#374656" : "#17202b");
         }
       for (let u of [-1, 1]) {
         for (let d = 0; d < l.length - 1; d++) {
@@ -14098,21 +14115,35 @@ ${P.fragmentShader}`.replace(
             u > 0 ? bn(n, y, x, v, w, _e.blue) : bn(n, w, v, x, y, _e.blue);
           }
         }
-        de(n, u * 1.32, 2.72, i - 0.1, 0.2, 0.25, 0.33, _e.silver);
+        // Small mirror housing and low vent at the cab end.
+        de(n,u*1.32,2.74,i-.04,.185,.136,.275,_e.silver);
+        de(n,u*1.414,2.72,i-.045,.018,.085,.21,_e.dark);
+        de(n,u*1.30,1.07,i-.244,.035,.083,.11,"#c88026");
       }
-      // Paired windscreen wipers trace the sloped cab face.
-      for (const f of [-.78,.05]){
-        Jn(n,[f,1.16,a+.105],[f+.24,1.97,a-.29],.016,"#101621");
-        Jn(n,[f+.1,1.62,a-.055],[f+.39,2.47,a-.622],.019,"#111722");
+      // Follow the curved windscreen at each blade. Keep everything part
+      // of the section's single rigid, batched mesh.
+      for (const edge of [-1,1]){
+        Jn(n,[edge*.844,1.16,a+.095],[edge*.81,2.34,a-.274],.022,"#0c141e");
+        Jn(n,[edge*.81,2.34,a-.274],[edge*.77,2.83,a-.656],.023,"#111923");
+        Jn(n,[edge*.69,1.16,a+.112],[edge*.25,1.82,a-.024],.015,"#10131c");
+        Jn(n,[edge*.44,1.52,a+.034],[edge*.04,2.09,a-.14],.023,"#111722");
       }
-      (de(n, 0, 0.98, a + 0.2, 2.18, 0.27, 0.06, _e.dark),
-        de(n, 0, 0.54, a + 0.12, 1.76, 0.13, 0.06, _e.silver),
-        de(n, 0, 1.34, a - 0.105, 1.53, 0.027, 0.03, _e.metal));
+      for (let j=-6;j<6;j++) {
+        const line=(i,h,depth=0)=>[i*1.229/6,h,a+.168-.16*(i/6)**2+depth];
+        bn(n,line(j,.865),line(j+1,.865),line(j+1,1.128),line(j,1.128),"#141e2b");
+        bn(n,line(j,.596),line(j+1,.596),line(j+1,.618),line(j,.618),"#626967");
+      }
+      de(n,0,2.65,a-.457,1.49,.034,.08,"#171f27");
+      for(const side of [-1,1])for(const off of [.616,.82,1.02]){
+        const socket=new ie(.083,.083,.044,12);
+        socket.rotateX(Math.PI*.5);socket.translate(off*side,.986,a+.18-.104*off*off);
+        n.push(nn(socket,"#090d13"));
+      }
     }
   }
   function EM(n, t) {
-    de(n, 0, 0.29, t, 1.78, 0.42, 1.85, _e.dark);
-    for (let e of [-0.94, 0.94])
+    de(n, 0, 0.29, t, 1.83, 0.42, 1.91, _e.dark);
+    for (let e of [-0.7175, 0.7175])
       for (let i of [-0.6, 0.6]) {
         let s = new ie(0.29, 0.29, 0.16, 10);
         (s.rotateZ(Math.PI / 2),
@@ -14180,27 +14211,36 @@ ${P.fragmentShader}`.replace(
           c.add(g),
           (c.userData.pantograph = g));
       }
-      let h = Du("ION");
+      let h = Du("ION","#155fa0","#edede8",256,144);
+      const number=r?Du(String(n)+(s===4?"A":"B"),"#eff2f3","#131e24"):null;
       for (let d of [-1, 1]) {
-        let f = Bu(h.texture, .62, .235);
+        let f = Bu(h.texture,.448,.312);
         ((f.rotation.y = (d * Math.PI) / 2),
-          f.position.set(d * 1.327, 0.98, r ? -1.1 : 1.29),
+          f.position.set(d * 1.344, 1.002, r ? -1.1 : 1.29),
           c.add(f));
+        if(number){
+          const code=Bu(number.texture,.352,.132);
+          code.rotation.y=d*Math.PI/2;
+          code.position.set(d*1.346,2.586,1.54);
+          c.add(code);
+        }
       }
       if (r) {
         let d = Du("Conestoga", "#f7bf57", "#243941"),
           f = Bu(d.texture, 1.75, 0.24);
-        (f.position.set(0, 2.95, o / 2 - 1.02),
-          (f.rotation.x = -0.5),
+        (f.position.set(0, 2.835, o / 2 - .569),
+          (f.rotation.x = -.637),
           c.add(f));
-        let g = Du(`${n}${s === 4 ? "A" : "B"}`, "#e8ede5", "#243941"),
-          A = Bu(g.texture, 0.46, 0.18);
-        (A.position.set(0, 0.98, o / 2 + 0.238), c.add(A));
-        let m = new we(new Rn(0.068, 10), bM, 4),
+        let A = Bu(number.texture,.438,.16);
+        (A.position.set(0, .99, o / 2 + .176), c.add(A));
+        const rear=s===0;
+        let m = new we(new Rn(.054, 10), rear?new Ce({color:"#d92829"}):bM, rear?2:4),
           p = new pe();
-        for (let y = 0; y < 4; y++)
-          (p.makeTranslation([-.91,-.7,.7,.91][y], 0.99, o / 2 + 0.242),
-            m.setMatrixAt(y, p));
+        for (let y = 0; y < m.count; y++){
+          const offset=(rear?[-.82,.82]:[-.82,-.616,.616,.82])[y];
+          p.makeTranslation(offset,.986,o/2+.205-.104*offset*offset);
+          m.setMatrixAt(y,p);
+        }
         (c.add(m), (c.userData.destination = d));
       }
       let u = i + o / 2;
@@ -14336,7 +14376,7 @@ ${P.fragmentShader}`.replace(
       p = g ? "#87928e" : "#687d7c",
       y = g ? "#2c879b" : "#72877c",
       x = g ? "#4d656b" : "#596d69";
-    IM(n, s, o - 0.52, 0.52, "#bec5b6");
+    IM(n, s, o - .76, .76, "#bdbeb7");
     let v = 0;
     for (let E = 0; E < s.length; E++) {
       let T = s[E],
@@ -14491,7 +14531,7 @@ ${P.fragmentShader}`.replace(
           s(L.x, L.z) - 0.3,
           s(P, I) - 0.3,
         );
-      (Jn(h, [P, D, I], [P, z + 0.12, I], 0.095, "#657c7b"),
+      (Jn(h, [P, D-.33, I], [P, z + 0.12, I], 0.095, "#657c7b"),
         Jn(h, [P, z, I], [L.x - T * 0.7, z, L.z - C * 0.7], 0.055, "#657c7b"),
         Jn(h, [M.x, o(M.x, M.z), M.z], [M.x, z, M.z], 0.025, "#657c7b"));
     }
@@ -14617,6 +14657,9 @@ ${P.fragmentShader}`.replace(
       s = J0(n, t, i),
       o = s.group;
     o.name = "301 ION campus service";
+    const trainShade=contactShadows("ION underbody shade",n.lines.length*5,.75);
+    const underframe=new ze();
+    o.add(trainShade);
     let r = s.stations,
       a = new Map(r.map((E) => [E.id, E])),
       c = n.lines.map((E, T) => {
@@ -14651,6 +14694,7 @@ ${P.fragmentShader}`.replace(
     }
     function A(E) {
       let T = i[E.lineIndex];
+      let slot=5*E.lineIndex;
       for (let D of E.vehicle.modules) {
         let L = T.sample(E.s + D.offset);
         (D.group.position.set(L.x, L.y + 0.19, L.z),
@@ -14659,10 +14703,17 @@ ${P.fragmentShader}`.replace(
           N = T.sample(E.s + D.offset + D.length * 0.35),
           Z = Math.atan2(N.y - z.y, D.length * 0.7);
         D.group.rotation.x = D.reverse ? Z : -Z;
+        underframe.position.set(L.x,L.y+.104,L.z);
+        underframe.rotation.set(-Z,L.yaw,0,"YXZ");
+        underframe.scale.set(3.45,1,D.length+2.86);
+        underframe.updateMatrix();
+        trainShade.setMatrixAt(slot++,underframe.matrix);
       }
       let C = T.sample(E.s),
         P = Math.min(C.y + 5.8, (t.ceilingHeight?.(C.x, C.z) ?? 1 / 0) - 0.35);
       E.vehicle.setContactHeight(P - C.y - 0.19);
+      trainShade.instanceMatrix.needsUpdate=true;
+      trainShade.count=Math.max(trainShade.count,slot);
       let I = g(E);
       E.destination !== I && ((E.destination = I), E.vehicle.setDestination(I));
     }
@@ -18636,6 +18687,7 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
         WaterlooDaylight.animateLeaves(node.material,c.sky.uTime);
     });
     r.add(h.group);
+    WaterlooION.glazing(Q0,c.sky);
     let g = K0(ls, h),
       A = $0(ls, h, g),
       m = am(n, h, A),

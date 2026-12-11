@@ -2,6 +2,26 @@
 // remain owned by the transit system. Local z runs toward Conestoga.
 window.WaterlooION = (() => {
   const steel="#889394", dark="#30363b", bright="#e0e1dc", blue="#165595";
+  // Keep the track bed continuous over the steep east embankment. HRDEM
+  // transects put the platform at ~4.05 m and both rails near 3.68 m.
+  // The 4 m low-pass terrain otherwise bleeds the bank onto the track.
+  function grade(height) {
+    const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+    return (x,z)=>{
+      const y=height(x,z);
+      if(x<169||x>291||z< -261||z> -125)return y;
+      const dx=x-229.06,dz=z+192.5;
+      const u=dx*.81915-dz*.57358,along=-dx*.57358-dz*.81915;
+      const weight=(1-ease((Math.abs(u)-5.52)/3.45))*
+        (1-ease((Math.abs(along)-43)/19));
+      if(weight===0)return y;
+      const base=3.515+.06*ease((along-35)/18)-.08*ease((-along-34)/16);
+      // Taper down to the paths beyond the ends of the platform.
+      const ramp=Math.max(0,1-Math.abs(Math.abs(along)-39)/7.5);
+      const crest=base+ramp*(4.05-base)*(1-ease((Math.abs(u)-.91)/1.25));
+      return y+weight*(crest-y);
+    };
+  }
   function prepare({world,buildings,obstacles}) {
     for (const b of buildings) {
       if(b.tags?.railway!=="signal_box")continue;
@@ -132,5 +152,34 @@ window.WaterlooION = (() => {
       beam(0,1.35,z,.19,.05,.22,"#96b945");
     }
   }
-  return {prepare,build(){},station,signalBoxes};
+  // Restrict sky and highlight reflections to tinted vehicle glazing. The
+  // winding of the windshield and doors follows the five articulated bodies.
+  function glazing(material,sky) {
+    material.customProgramCacheKey=()=>"ion-coach-glazing-v1";
+    material.onBeforeCompile=shader=>{
+      Object.assign(shader.uniforms,{uCloud:sky.uClouds,uHorizon:sky.uHorizon,
+        uMiddle:sky.uMiddle,uLight:sky.uSunDirection,uClock:sky.uTime});
+      shader.vertexShader="varying vec3 vTrain; varying float vHeight;\n"+shader.vertexShader.replace(
+        "#include <begin_vertex>", "#include <begin_vertex>\nvTrain=(modelMatrix*vec4(position,1.)).xyz;vHeight=position.y;");
+      shader.fragmentShader="varying vec3 vTrain; varying float vHeight; uniform sampler2D uCloud; uniform vec3 uHorizon,uMiddle,uLight; uniform float uClock;\n"+
+        shader.fragmentShader.replace("#include <opaque_fragment>",[
+          "vec3 nv=inverseTransformDirection(normal,viewMatrix);",
+          "vec3 v=normalize(vTrain-cameraPosition);",
+          "vec3 ray=reflect(v,nv);",
+          "float pane=(1.-smoothstep(.085,.16,vColor.b))*smoothstep(.004,.018,vColor.b-vColor.r);",
+          "pane*=smoothstep(1.05,1.23,vHeight)*(1.-smoothstep(2.76,2.82,vHeight));",
+          "float fresnel=pow(1.-abs(dot(v,nv)),3.);",
+          "vec2 uv=ray.xz*vec2(.094,.13)/max(.063,ray.y+.045)+vec2(.00041,.00017)*uClock+vec2(.35,.215);",
+          "vec4 cloud=texture2D(uCloud,uv);",
+          "vec3 sky=mix(uHorizon,uMiddle,smoothstep(.08,.67,ray.y));",
+          "sky=mix(sky,uHorizon*cloud.r,cloud.a);",
+          "float horizon=texture2D(uCloud,ray.xz*vec2(.47,1.97)).a;",
+          "sky*=.11+.89*smoothstep(-.04,.14,ray.y-.135*horizon);",
+          "outgoingLight+=pane*sky*(.092+.28*fresnel);",
+          "outgoingLight+=pane*pow(max(0.,dot(uLight,ray)),200.)*.36;",
+          "#include <opaque_fragment>"
+        ].join("\n"));
+    };
+  }
+  return {prepare,grade,build(){},station,signalBoxes,glazing};
 })();
