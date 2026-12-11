@@ -9420,7 +9420,7 @@ ${P.fragmentShader}`.replace(
       };
 
     // Prepare the same footprints used by the collision index, stairs, and render passes.
-    const districts = [window.WaterlooMath, window.WaterlooCentral, window.WaterlooEast, window.WaterlooION, window.WaterlooGrounds, window.WaterlooWater].filter(Boolean);
+    const districts = [window.WaterlooMath, window.WaterlooCentral, window.WaterlooEast, window.WaterlooION, window.WaterlooGrounds, window.WaterlooWater, window.WaterlooPlaza].filter(Boolean);
     const district = {
       THREE: CampusThree, world: x, buildings: r, scene: s, ground: o,
       obstacles: [], quality: t, historicalDavis: i,
@@ -9452,7 +9452,9 @@ ${P.fragmentShader}`.replace(
             !Oo(j, $, xt.voids, 0.35),
         ),
       b = (j, $) => {
-        let xt = w(j, $)?.pad ?? o(j, $);
+        const building=w(j,$);
+        // Avoid folding the terrain toward a single pad height under a long retail strip.
+        let xt = building && !building.plazaShell ? building.pad : o(j, $);
         if (!h || j < 105 || j > 190 || $ < -158 || $ > -110) return xt;
         let [mt, pt] = $f(j, $),
           It = Math.max(0, 166.1 - mt, mt - 215.1, -66.8 - pt, pt + 53.6);
@@ -9691,12 +9693,25 @@ ${P.fragmentShader}`.replace(
     return {
       group: s,
       stairs: S,
+      plaza: district.plaza,
       constructionAprons: R,
       groundHeight: J,
       inTransitCorridor: p,
       blocked: C,
       ceilingHeight: P,
       location: (j, $) => {
+        if (district.plaza && j>350 && j<795 && $>-210 && $<18) {
+          let name="", distance=9;
+          for(const shop of district.plaza.parts) {
+            if(!shop.name)continue;
+            const dx=j-shop.middle[0], dz=$-shop.middle[1];
+            const offset=St.clamp(dx*shop.dx+dz*shop.dz, -shop.width/2, shop.width/2);
+            // At a shared corner prefer the primary entrance over side windows.
+            const d=Math.hypot(dx-offset*shop.dx,dz-offset*shop.dz)+(shop.secondary?1.3:0);
+            if(d<distance){distance=d;name=shop.name;}
+          }
+          if(name)return name;
+        }
         let xt = S.location(j, $);
         if (xt) return xt;
         if (h && on(j, $, sl)) return "Davis Centre atrium";
@@ -12648,13 +12663,12 @@ ${P.fragmentShader}`.replace(
     ((v.width = Math.ceil(y * w)), (v.height = Math.ceil(x * w)));
     let b = v.getContext("2d"),
       S = new Set(t.map((tt) => tt.building.id)),
-      R = n.buildings
-        .filter((tt) => !tt.part || tt.mapPlace)
+      R = [...(n.plaza?.locations || []), ...n.buildings.filter(tt=>!tt.plazaShell && (!tt.part || tt.mapPlace))]
         .map((tt) => ({ building: tt, ...Vo(tt) })),
       _ = R.filter(
         (tt) => tt.building.name || tt.building.short || tt.building.ref,
       ),
-      M = _l(n),
+      M = [..._l(n), ...(n.plaza?.places || [])],
       E = new Map(),
       T = (i?.lines || []).filter((tt) => tt.points?.length > 1),
       C = T.flatMap((tt) =>
@@ -12727,6 +12741,11 @@ ${P.fragmentShader}`.replace(
     b.fillStyle = "#a6bd92";
     for (let tt of n.trees)
       (b.beginPath(), b.arc(tt[0], tt[1], 2.4, 0, Math.PI * 2), b.fill());
+    // The map base includes the complete shells even where two tenants
+    // share a building. The smaller polygons remain independently selectable.
+    for (const Q of n.buildings.filter(item=>item.plazaShell)) {
+      b.beginPath();Go(b,Q.ring);b.fillStyle=Te.building;b.fill();
+    }
     for (let tt of R) {
       let Q = tt.building;
       (b.beginPath(), Go(b, Q.ring));
@@ -12941,6 +12960,31 @@ ${P.fragmentShader}`.replace(
           (c.font = "700 12px Inter, 'Segoe UI', Arial, sans-serif"),
           c.fillText(Kt.code, Wt.x, Wt.y + 0.5));
       }
+      if(n.plaza && rt>=1.55){
+        // Draw directly on the canvas to keep close-up shop divisions sharp.
+        c.save();
+        c.lineWidth=.9;c.strokeStyle="#453d2f99";c.fillStyle="#304438";
+        for(const place of n.plaza.locations){
+          const p=H(place.x,place.z);
+          if(p.x<-38||p.y<-38||p.x>st+38||p.y>lt+38)continue;
+          c.beginPath();
+          place.ring.forEach(([x,z],i)=>{
+            const pt=H(x,z);
+            i?c.lineTo(pt.x,pt.y):c.moveTo(pt.x,pt.y);
+          });
+          c.closePath();c.stroke();
+          c.beginPath();c.arc(p.x,p.y,1.55,0,Math.PI*2);c.fill();
+        }
+        if(K?.shop){
+          const p=H(K.x,K.z);
+          c.font="700 13px Inter, Segoe UI, Arial, sans-serif";
+          c.strokeStyle=Te.paper;c.lineWidth=4;c.lineJoin="round";
+          c.strokeText(K.name,p.x,p.y+16);c.fillText(K.name,p.x,p.y+16);
+          c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);
+          c.lineWidth=2;c.fillStyle="#ad512e";c.fill();c.stroke();
+        }
+        c.restore();
+      }
       let yt = H(N.x, N.z);
       (c.beginPath(),
         c.arc(yt.x, yt.y, 20, 0, Math.PI * 2),
@@ -13026,7 +13070,7 @@ ${P.fragmentShader}`.replace(
         );
       if (Q) {
         let ct = Vo(tt);
-        ((nt = { x: ct.x, z: ct.z }), (rt = Math.max(rt, 0.9)));
+        ((nt = { x: ct.x, z: ct.z }), (rt = Math.max(rt, tt.shop ? 3.2 : 0.9)));
       }
       wt();
     }
@@ -13063,9 +13107,10 @@ ${P.fragmentShader}`.replace(
         (Q.dataset.building = String(tt.building.id)));
       let ct = tt.building.short || tt.building.ref;
       return (
-        (Q.textContent = ct
+        (Q.textContent = tt.building.shop ? tt.building.name : ct
           ? `${ct} \xB7 ${tt.building.name || "Campus building"}`
           : tt.building.name),
+        tt.building.shop && Q.append(Object.assign(document.createElement("small"),{textContent:ct})),
         Q.addEventListener("click", () => Dt(tt.building)),
         Q
       );
@@ -13078,6 +13123,7 @@ ${P.fragmentShader}`.replace(
             .trim()
             .toLocaleLowerCase(),
         Q = tt(u.value);
+      d.parentElement.classList.toggle("searching",!!Q);
       if ((d.replaceChildren(), !Q)) return;
       for (let _t of M)
         [_t.name, ..._t.aliases].some((yt) => tt(yt).includes(Q)) &&
@@ -13101,6 +13147,7 @@ ${P.fragmentShader}`.replace(
           +((yt.building.short || "").toLocaleLowerCase() === Q) -
           +((_t.building.short || "").toLocaleLowerCase() === Q),
       );
+      const limit=ct.length>14 && ct.every(t=>t.building.shop) ? ct.length : 14;
       let Tt = new Set();
       for (let _t of ct) {
         let yt = _t.building.name || _t.building.short;
@@ -13113,7 +13160,7 @@ ${P.fragmentShader}`.replace(
           )
             ? d.prepend(Mt)
             : d.append(Mt),
-          Tt.size >= 14)
+          Tt.size >= limit)
         )
           break;
       }
@@ -13121,7 +13168,7 @@ ${P.fragmentShader}`.replace(
         let _t = document.createElement("p");
         ((_t.className = "map-empty"),
           (_t.textContent =
-            "No matching buildings, outdoor places or stations."),
+            "No matching buildings, shops, outdoor places or stations."),
           d.append(_t));
       }
     }
@@ -13229,6 +13276,14 @@ ${P.fragmentShader}`.replace(
             );
           if (Tt) Et(Tt, !1);
           else if (_t) Dt(_t.building, !1);
+          else if(n.plaza && ct.x>350 && ct.x<795 && ct.z>-210 && ct.z<18) {
+            // A split frontage leaves a shared rear of house. Pick the nearest tenant.
+            const ids=new Set(n.buildings.filter(p=>p.plazaShell&&qs(ct.x,ct.z,p.ring)).map(p=>p.id));
+            const dist=p=>Math.hypot(p.x-ct.x,p.z-ct.z);
+            const place=n.plaza.locations.filter(p=>ids.has(p.way)).sort((a,b)=>dist(a)-dist(b))[0] ||
+              n.plaza.places.find(p=>qs(ct.x,ct.z,p.ring));
+            if(place)Dt(place,false);
+          }
           else {
             let yt = M.find((Mt) => qs(ct.x, ct.z, Mt.ring));
             yt && Dt(yt, !1);
@@ -16492,6 +16547,10 @@ ${P.fragmentShader}`.replace(
           (d.push(_), R++, y.set(_.lotId, (y.get(_.lotId) || 0) + 1));
       }
     }
+    const plazaCars=t.plaza?.cars || [];
+    // Replace the old sparse car sample in the shops' lots. Other campus
+    // parking and the road network use the original sampler.
+    if (plazaCars.length) d=d.filter(q=>![194640137,39606000,267330447,267330457,267330463,1285232019].includes(q.lotId));
     let x = [];
     function v(S, R) {
       let _ = R[0] - S[0],
@@ -16533,7 +16592,7 @@ ${P.fragmentShader}`.replace(
     return (
       (b.name = "Marked parking bays near engineering and residences"),
       (b.receiveShadow = !0),
-      { stalls: d, markings: b }
+      { stalls: d.concat(plazaCars), markings: b }
     );
   }
   var KM = new Set([
@@ -16669,7 +16728,7 @@ ${P.fragmentShader}`.replace(
       s = $M(n, i),
       o = om(191901),
       r = 150,
-      a = im(r + 108),
+      a = im(r + 108 + (t.plaza?.cars.length || 0)),
       c = [],
       l = om(20240391),
       h = sm(n, t, l);
@@ -16949,7 +17008,7 @@ ${P.fragmentShader}`.replace(
       for (let q of st) {
         if (q.waiting) y++;
         const distanceSq = (q.x-A.x)**2+(q.z-A.z)**2;
-        if (q.parked || distanceSq > 500*500) continue;
+        if (q.parked || distanceSq > (q.plaza ? 220*220 : 500*500)) continue;
         const J = a.batches[q.type], B = J.count++;
         if (J.occupants[B] !== q) {
           J.occupants[B] = q;
@@ -18451,6 +18510,7 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
       if (h.name==="Tree trunks and boughs") WaterlooSurfaces.wood(h.material,grain);
       if (!h.isMesh || !h.geometry.attributes.color) return;
       let u = h.userData.landmark;
+      if (h.userData.plazaProbe) e.set(u,h.userData.plazaProbe);
       (!u && h.parent.name.startsWith("Davis Centre") && (u = "DC"),
         !u && h.parent.name.startsWith("Quantum-Nano") && (u = "QNC"),
         !u && h.parent.name.startsWith("Engineering 5") && (u = "E5"),
@@ -18621,10 +18681,15 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
       n.areas.push(...h.constructionAprons));
     // Search, walking routes and the map must use the same outlines as collision.
     // Copy only the geographical fields, leaving renderer state out of the index.
+    if(h.plaza) n.plaza={locations:h.plaza.locations,places:h.plaza.places};
     const corrected = new Map(h.buildings.map(b => [b.id,b]));
     for (const b of n.buildings) {
       const source = corrected.get(b.id);
       if (!source || source===b || b.short==="NRB") continue;
+      if(source.plazaShell) {
+        b.plazaShell=true;
+        b.name=source.name;
+      }
       for (const key of ["ring","height","minHeight","renderHeight","aliases"])
         if (source[key] !== undefined) b[key]=source[key];
     }
@@ -19041,6 +19106,7 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
         return;
       }
       (b.set(Yt[0], h.groundHeight(...Yt), Yt[1]), (S = it.yaw), (M = S));
+      if(F.shop)R=.23;
       let se =
         t.find((ee) => ee.building.id === F.id)?.name || F.name || F.short;
       ((lt = { id: F.id, x: Yt[0], z: Yt[1], y: b.y, name: se }),
@@ -19748,6 +19814,13 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
             location.hash === "#st-jeromes" ? "sju-courtyard" : "sju-choate",
           At = _l(n).find((Ht) => Ht.placeId === ot);
         At && (Ut(At), En(0));
+        return;
+      }
+      const plaza = n.plaza?.places.find(place=>"#"+place.placeId===location.hash);
+      if (plaza) {
+        Ut(plaza);
+        R = .035;
+        En(0);
         return;
       }
       if (location.hash === "#m4" && u) {

@@ -13,7 +13,7 @@ window.WaterlooShops = (() => {
   row(170, "rail");
   shop(39606069,21,"1A","Hakka Nation","red","HAKKA NATION","",[],[0,.47]);
   shop(39606069,21,"1B","Indian Sweet Master","gold","Indian Sweet Master","",[],[.47,1]);
-  shop(39606068,21,"4–6A","Farah Foods","green","FARAH FOODS","24 HOURS",["Farah's Food Mart","6IX Vape University"]);
+  shop(39606068,21,"4–6A","Farah Foods","green","FARAH FOODS","24 HOURS",["Farah's Food Mart","6IX Vape University","Canada Post","post office","BMO ATM","Bank of Montreal"]);
   shop(626283191,10,"6B","Izna Poké Plus","ink","IZNA","POKÉ PLUS",["Izna Poke"],[0,.5]);
   shop(626283191,10,"7","The Alley","black","THE ALLEY","鹿角巷",["bubble tea"],[.5,1]);
   shop(626283190,10,"8","Waterloo BBQ House","red","WATERLOO BBQ","HOUSE",["Wah Kee BBQ House"],[0,.43]);
@@ -67,7 +67,7 @@ window.WaterlooShops = (() => {
   shop(39606011,3,"22–23","Souper Hot Pot & Tea","cream","SOUPER","HOT POT & TEA",["Souper Hotpot"]);
 
   row(160, "kitchen");
-  shop(39606010,30,"16","Aunty's Kitchen","ink","AUNTY'S KITCHEN","",["Cluck Clucks","Cluck Cluck's","Cheesecake & Desserts","Aunties"]);
+  shop(39606010,30,"16","Aunty's Kitchen","ink","AUNTY'S KITCHEN","",["Cluck Clucks","Cluck Cluck's","Cheesecake & Desserts","Handmade Burgers","Aunties"]);
   shop(520926519,1,"17B","Shawerma Plus","red","SHAWERMA PLUS","",["Shawarma Plus"]);
   shop(39606008,23,"17A","Rooster's Fried Chicken","yellow","ROOSTER'S","FRIED CHICKEN & MORE");
   row(158, "optical");
@@ -89,7 +89,7 @@ window.WaterlooShops = (() => {
   shop(555850422,3,"6A","iPho","red","iPho","VIETNAMESE CUISINE");
   shop(555850419,3,"6B","Gol's Lanzhou Noodle","ink","GOL'S","LANZHOU NOODLE",["Gol Lanzhou"]);
   shop(555850420,10,"8B","Mizu Restaurant","black","MIZU","RESTAURANT");
-  shop(555850421,23,"","Asakusa","red","ASAKUSA");
+  shop(555850421,23,"8A","Asakusa","red","ASAKUSA","",["Asakusa Ramen"]);
 
   row(140, "diner");
   shop(553610427,3,"7","Mel's Diner","aqua","Mel's","DINER");
@@ -145,18 +145,19 @@ window.WaterlooShops = (() => {
       if(!s.name)continue;
       const {point,width,dx,dz}=face;
       const [x,z]=point(width/2,3.25),placeId="shop-"+s.way+"-"+s.unit;
-      const short=s.address+" University W"+(s.unit?" · "+s.unit:"");
+      const short=s.address+" University Ave W"+(s.unit?" · "+s.unit:"");
       const aliases=[...s.aliases,s.sign,s.subtitle,s.address+" University Ave W",s.address+" University Avenue West",
-        s.address>=158?"University Shops Plaza":"Campus Court", "University Plaza"];
-      const ring=s.slice[1]-s.slice[0]<1||s.way===555850424||s.way===39606053?
+        s.address>=158?"University Shops Plaza":"Campus Court", "University Plaza", "UW Plaza"];
+      const ring=(s.slice[1]-s.slice[0]<1&&s.way!==555850418)||s.way===555850424||s.way===39606053?
         [point(0),point(width),point(width,-4),point(0,-4)]:b.ring;
       locations.push({id:placeId,placeId,shop:true,name:s.name,short,aliases,ring,x,z,
-        yaw:Math.atan2(dz,-dx),address:s.address,unit:s.unit});
+        yaw:Math.atan2(dz,-dx),way:s.way,address:s.address,unit:s.unit});
     }
     const places=[
       district("plaza","University Shops Plaza",432,-66,419,-89,["University Plaza","UW Plaza","The Plaza","USP"]),
       district("campus-court","Campus Court",696,-132,687,-156,["Campus Court Plaza"]),
     ];
+    for(const part of parts)part.middle=part.point(part.width/2,2);
     ctx.plaza={parts,locations,places,byId};
   }
   return {prepare,front,heights};
