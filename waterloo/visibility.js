@@ -43,7 +43,8 @@ window.WaterlooVisibility = (() => {
     const list=[];
     root.traverse(mesh=>{
       if(!mesh.isMesh)return;
-      const cutoff=mesh.name==="ION sleepers"?240:mesh.name==="Mapped campus furniture"?310:
+      const cutoff=mesh.name==="ION sleepers"?240:mesh.name==="Mapped campus furniture"?247:
+        mesh.name==="Creek banks"?165:
         mesh.name.startsWith("buildings-windows-")?520:0;
       if(!cutoff)return;
       if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();

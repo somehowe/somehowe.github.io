@@ -23,7 +23,7 @@ window.makeMapView = function makeMapView(canvas, world) {
     ['#e7d5b9','#c7835c','#aa6046','#774237','#5d5052'],
     ['#aecbd1','#66a4b6','#4a859c','#305a75','#225578']
   ];
-  const prominent = new Set(['E7','DP','MC','DC','SLC','CMH','PAC','QNC','CIF','SCH','STC','REV']);
+  const prominent = new Set(['E7','DP','MC','DC','SLC','CMH','PAC','QNC','CIF','SCH','STC','REV','M3','M4','E5','RCH','UWP']);
   function feature(data,i) {
     const pts = data.ring || data.points;
     const path = new Path2D();

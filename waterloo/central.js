@@ -137,7 +137,7 @@
 
   // Project gravel, paving and furniture onto the terrain. Keep paths free at
   // both ends and at the transverse brick path between the two pairs of tables.
-  function artsQuad(world, ground, batch, obstacles) {
+  function artsQuad(world, ground, batch, obstacles, addFloor) {
     const b = world.buildings.find((b) => b.short === "DP" && !b.part);
     const path = world.paths.find((p) => p.id === 572462128);
     if (!b || !path) return;
@@ -234,8 +234,13 @@
           box(side * 0.69, 0.163, z, 0.085, 0.445, 0.1, frameColour);
         }
       }
-      const count = Math.ceil(L / 0.91);
-      for (let i = 0; i < count; i++) block(axis.pt(x, 0, s + ((i + 0.5) * L) / count), 0.73);
+      // The gaps between consecutive picnic tables are also pedestrian aisles.
+      // Use individual rows of blockers so a single large radius cannot close them.
+      const count = Math.ceil(L / 0.62);
+      for (let i = 0; i < count; i++) {
+        const z = s + ((i + 0.5) * L) / count;
+        for (const dx of [-0.565, 0, 0.565]) block(axis.pt(x + dx, 0, z), 0.28);
+      }
     }
     for (const side of [-1, 1]) {
       for (const [s, t] of [
@@ -278,12 +283,32 @@
     for (let x = -3.92; x <= 3.92; x += 0.54) block(plinth.pt(x, 0, 0), 0.29);
     waterlooLetters((a, b, c, d) => plinth.quad(a, b, c, d, "#191818"));
 
-    const deck = frame(batch, 195.32, ground(195.32, 219.13), 218.28, -0.144);
+    const deckBase = ground(195.32, 219.13);
+    const deck = frame(batch, 195.32, deckBase, 218.28, -0.144);
+    const northEdge = (x) => -5.45 - 0.291 * x;
+    const southEdge = (x) => 6.12 - 0.155 * x;
+    const left = -5.419;
+    const right = 5.4;
+    const outline = [
+      [left, northEdge(left)],
+      [right, northEdge(right)],
+      [right, southEdge(right)],
+      [left, southEdge(left)],
+    ];
+    // Close the visible gap under the board ends on the low side of the lawn.
+    for (let i = 0; i < outline.length; i++) {
+      const [a, b] = outline[i], [c, d] = outline[(i + 1) % outline.length];
+      deck.quad([a, 0.012, b], [c, 0.012, d], [c, -0.42, d], [a, -0.42, b], "#72634f");
+    }
+    addFloor?.(outline.map(([x, z]) => {
+      const [east, , south] = deck.pt(x, 0, z);
+      return [east, south];
+    }), deckBase + 0.143, "Arts Quad terrace");
     // Parallel planks cut back to the angled northern walk.
     for (let i = 0; i < 88; i++) {
       const x = -5.36 + i * 0.123;
-      const start = -5.45 - 0.291 * x,
-        end = 6.12 - 0.155 * x;
+      const start = northEdge(x),
+        end = southEdge(x);
       deck.box(
         x,
         0.069,
@@ -294,10 +319,32 @@
         ["#9e917f", "#a69681", "#958671", "#a7937b", "#a08c72"][i % 5],
       );
     }
-    deck.box(5.525, 0.01, -0.55, 0.322, 0.368, 12.37, "#c4bbaa");
+    deck.box(5.525, -0.105, -0.55, 0.322, 0.598, 12.37, "#c4bbaa");
     deck.box(5.54, 0.2, -0.55, 0.352, 0.061, 12.37, "#dbd6c8");
+    // Two concrete end walls with yellow insets frame the triangle of lawn
+    // behind the sign. Keep the full length of Two Row Path clear.
+    function seatWall(outline) {
+      const centre = outline.reduce(([x,z], [u,v]) => [x + u / 4, z + v / 4], [0,0]);
+      const height = ground(...centre) + 0.448;
+      const lip = outline.map(([x,z]) => [x, height, z]);
+      for (let i = 0; i < 4; i++) {
+        const a = lip[i], b = lip[(i + 1) % 4];
+        batch.quad(a,b,[b[0], height - 0.86, b[2]], [a[0], height - 0.86, a[2]], "#b2ab9c");
+        const count = Math.ceil(Math.hypot(a[0] - b[0], a[2] - b[2]) / 0.55);
+        for (let j = 0; j < count; j++) {
+          const t = (j + 0.5) / count;
+          block([a[0] * (1-t) + b[0] * t, 0, a[2] * (1-t) + b[2] * t], 0.12);
+        }
+      }
+      batch.quad(...lip, "#d0c9bb");
+      const inset = lip.map(([x,y,z]) => [x * 0.705 + centre[0] * 0.295, y + 0.015, z * 0.705 + centre[1] * 0.295]);
+      batch.quad(...inset, "#edc61d");
+      block([centre[0],0,centre[1]], 0.7);
+    }
+    seatWall([[201.92,211.26],[205.19,211.09],[205.78,210.02],[203.83,207.67]]);
+    seatWall([[213.09,226.67],[217.54,226.78],[216.78,224.54],[215.96,223.46]]);
     function chair(x, z, angle) {
-      const { box, bar, pt } = frame(batch, x, ground(195.32, 219.13) + 0.14, z, angle);
+      const { box, bar, pt } = frame(batch, x, deckBase + 0.143, z, angle);
       const white = "#e9dabe";
       for (let i = -3; i <= 3; i++) {
         const xx = i * 0.073,
@@ -313,10 +360,12 @@
       block(pt(0, 0, 0), 0.38);
     }
     function umbrella(x, z, rotation) {
-      const { box, bar, pt, quad } = frame(batch, x, ground(195.32, 219.13) + 0.14, z, rotation);
+      const { box, bar, pt, quad } = frame(batch, x, deckBase + 0.143, z, rotation);
       const black = "#343130";
       box(0, 0.035, 0, 0.64, 0.07, 0.64, "#736e64");
-      box(0, 1.626, 0, 0.094, 3.25, 0.094, black);
+      box(0, 1.823, 0, 0.094, 3.59, 0.094, black);
+      box(0, 3.448, 0, 0.185, 0.104, 0.185, black);
+      box(0, 2.51, 0, 0.161, 0.12, 0.161, "#474138");
       block(pt(0, 0, 0), 0.16);
       // Square tensile fabric. The perimeter curves in toward the centre
       // between tips and the corners rise gently toward the canopy peak.
@@ -367,17 +416,33 @@
     ]) {
       const lamp = frame(batch, x, ground(x, z), z, 0);
       const black = "#222625";
-      lamp.box(0, 0.095, 0, 0.416, 0.31, 0.416, "#c4bfb1");
       lamp.box(0, 1.956, 0, 0.083, 3.55, 0.083, black);
       lamp.box(0, 0.279, 0, 0.222, 0.11, 0.222, black);
       for (let i = 0; i < 12; i++) {
         const p = (j, r, y) => [r * Math.cos((j * Math.PI) / 6), y, r * Math.sin((j * Math.PI) / 6)];
+        lamp.quad(p(i,.232,-.11),p(i+1,.232,-.11),p(i+1,.223,.247),p(i,.223,.247),"#b9b3a5");
+        lamp.quad(p(i,.223,.247),p(i+1,.223,.247),[0,.247,0],[0,.247,0],"#ccc6b6");
         lamp.quad(p(i, 0.32, 4.115), p(i + 1, 0.32, 4.115), p(i + 1, 0.246, 3.99), p(i, 0.246, 3.99), black);
         lamp.quad(p(i, 0.32, 4.115), p(i + 1, 0.32, 4.115), [0, 4.128, 0], [0, 4.128, 0], black);
         lamp.quad(p(i, 0.246, 3.99), p(i + 1, 0.246, 3.99), [0, 3.98, 0], [0, 3.98, 0], "#eee5ce");
         if (i % 3 === 0) lamp.bar([0, 3.67, 0], p(i, 0.236, 3.995), 0.023, black);
       }
       block([x, 0, z], 0.214);
+    }
+    // Low slatted benches at the planted edge east of the Porter ramp.
+    for (const [x, z] of [[160.06,223.74],[164.37,221.76]]) {
+      const seat = frame(batch, x, ground(x,z), z, 0.457);
+      for (let i = 0; i < 6; i++) {
+        const tint = ["#999184","#a9a091","#a79a8c"][i%3];
+        seat.box(0,.449,-.211+i*.088,2.158,.053,.081,tint);
+        if (i<4) seat.box(0,.628+i*.092,-.272-i*.019,2.158,.082,.061,tint);
+      }
+      for (const side of [-1,1]) {
+        const u = .78*side;
+        seat.box(u,.214,0,.169,.427,.391,"#a29a8b");
+        seat.bar([u,.409,-.235],[u,.963,-.358],.059,"#514e42");
+      }
+      for (let i = -1; i <= 1; i++) block(seat.pt(i*.729,0,0),.318);
     }
   }
 
@@ -1208,11 +1273,14 @@
     const parapet = 6.59 - pac.pad;
     pac.renderHeight = parapet;
     for (const b of world.buildings) {
-      if (b.id < 1029165514 || b.id > 1029165526) continue;
+      if (!Number.isInteger(b.id) || b.id < 1029165514 || b.id > 1029165526) continue;
       b.renderBottom = parapet;
-      // The upper roof is a set of pitched surfaces, not planar extrusions.
-      b.renderHeight = parapet;
-      if (b.id === 1029165526) b.height = 16.52 - pac.pad;
+      // Our mesh supplies the pitched surfaces. Retain the upper envelope of
+      // each section for airborne followers, which sample these same volumes.
+      b.skipRendering = true;
+      const cap = b.id === 1029165526 ? 16.52 : b.id >= 1029165522 ? 19.25 :
+        b.id >= 1029165518 ? 14.4 : b.id === 1029165514 ? 7.63 : 6.65;
+      b.renderHeight = b.height = cap - pac.pad;
     }
   }
 
@@ -1508,7 +1576,7 @@
     studentLife(ctx);
     gatheringCircle(ctx);
     const quad = localMesh(ctx.THREE, ctx.scene, "Arts Quad • Progress Pride walkway and Waterloo sign");
-    artsQuad(ctx.world, ctx.ground, quad, ctx.obstacles);
+    artsQuad(ctx.world, ctx.ground, quad, ctx.obstacles, ctx.addFloor);
     quad.finish();
   }
   window.WaterlooCentral = { prepare, build, pacShell: true };

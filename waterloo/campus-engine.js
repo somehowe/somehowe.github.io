@@ -5213,6 +5213,7 @@
     f([-720, -620, 940, 660], 2);
     f([-353, -313, 421, 389], 4);
     f([530, -62, 815, 280], 4);
+    f([-190, 32, -32, 158], 4);
     f([273, 140, 297, 163], 16);
     for (let v of t.runs)
       if (
@@ -8894,6 +8895,7 @@ ${P.fragmentShader}`.replace(
         rs[_.type] || rs.grass,
       );
     }
+    WaterlooWater.streams(CampusThree,R,n,t);
     return (S.finish(e), R.finish(e), { texture: A, updateSurface: w });
   }
   function JA(n, t, e, i) {
@@ -9197,6 +9199,7 @@ ${P.fragmentShader}`.replace(
               width: w,
               y1: Math.max(e(...x) + 0.14, b + 0.35),
               y2: Math.max(e(...v) + 0.14, b + 0.35),
+              arch: WaterlooWater.campusBridges.has(o.id),
               name: o.name || d?.name || "Campus footbridge",
               bounds: [
                 Math.min(x[0], v[0]) - w,
@@ -9215,6 +9218,7 @@ ${P.fragmentShader}`.replace(
     let i = Xs(e, "campus-bridges"),
       s = new O(0, 1, 0);
     for (let o of n) {
+      if (o.arch) { WaterlooWater.bridge(CampusThree,i,o); continue; }
       let { a: r, b: a, width: c, y1: l, y2: h } = o,
         u = Math.hypot(a[0] - r[0], a[1] - r[1]);
       if (u < 0.1) continue;
@@ -9458,7 +9462,7 @@ ${P.fragmentShader}`.replace(
       };
 
     // Prepare the same footprints used by the collision index, stairs, and render passes.
-    const districts = [window.WaterlooMath, window.WaterlooCentral, window.WaterlooEast, window.WaterlooION, window.WaterlooGrounds].filter(Boolean);
+    const districts = [window.WaterlooMath, window.WaterlooCentral, window.WaterlooEast, window.WaterlooION, window.WaterlooGrounds, window.WaterlooWater].filter(Boolean);
     const district = {
       THREE: CampusThree, world: x, buildings: r, scene: s, ground: o,
       obstacles: [], quality: t, historicalDavis: i,
@@ -9655,7 +9659,7 @@ ${P.fragmentShader}`.replace(
             0,
             1,
           );
-        return St.lerp(mt.y1, mt.y2, Xt);
+        return St.lerp(mt.y1, mt.y2, Xt) + WaterlooWater.crown(mt,Xt);
       },
       B = o0(x, { groundHeight: J, blocked: C }),
       k =
@@ -10643,13 +10647,7 @@ ${P.fragmentShader}`.replace(
       Pn([0, -0.025, -0.445], [0.19, 0.1, 0.21], "#eeeada"),
       Pn([0, 0, 0.37], [0.09, 0.091, 0.22], "#222c29"),
       Pn([0, 0.045, 0.64], [0.059, 0.065, 0.3], "#222c29"),
-      Pn([0, 0.053, 0.94], [0.109, 0.099, 0.145], "#202925"),
-      Pn([0, 0.02, 1.095], [0.066, 0.038, 0.12], "#1c2622"),
-      Pn([-0.101, 0.025, 0.935], [0.015, 0.062, 0.084], "#f0efe1"),
-      Pn([0.101, 0.025, 0.935], [0.015, 0.062, 0.084], "#f0efe1"),
-      Pn([0, -0.034, 0.945], [0.083, 0.026, 0.075], "#f0efe1"),
-      Pn([-0.105, 0.085, 0.985], [0.013, 0.014, 0.015], "#070d0a", 7),
-      Pn([0.105, 0.085, 0.985], [0.013, 0.014, 0.015], "#070d0a", 7),
+      gooseHead().scale(1.42,1.42,1.42).translate(0,.053,.94),
     ];
     for (let t = -2; t <= 2; t++) {
       let e = new Qe(1, 7, 4);
@@ -11175,41 +11173,186 @@ ${P.fragmentShader}`.replace(
     let s = new Qe(1, i, 6);
     return (s.scale(...t), s.translate(...n), El(s, e));
   }
-  function lM() {
-    let n = [
-      Ne([0, 0.56, -0.03], [0.32, 0.29, 0.55], "#a39477"),
-      Ne([0, 0.45, 0.14], [0.27, 0.2, 0.4], "#e7dfc6"),
-      Ne([0, 0.47, -0.46], [0.2, 0.12, 0.22], "#f3e9cf"),
-      Ne([-0.265, 0.62, -0.09], [0.09, 0.2, 0.44], "#6a6351"),
-      Ne([0.265, 0.62, -0.09], [0.09, 0.2, 0.44], "#6a6351"),
-      Ne([0, 0.54, -0.57], [0.19, 0.085, 0.22], "#363b37"),
-      Ne([0, 0.8, 0.29], [0.14, 0.26, 0.15], "#252f2c"),
-      Ne([0, 1.08, 0.36], [0.075, 0.32, 0.085], "#252f2c"),
-      Ne([0, 1.35, 0.44], [0.13, 0.13, 0.18], "#222d29"),
-      Ne([-0.119, 1.32, 0.42], [0.018, 0.075, 0.105], "#fff5db"),
-      Ne([0.119, 1.32, 0.42], [0.018, 0.075, 0.105], "#fff5db"),
-      Ne([0, 1.33, 0.62], [0.085, 0.047, 0.13], "#202a27"),
-      Ne([-0.119, 1.39, 0.49], [0.018, 0.02, 0.02], "#080e0b", 6),
-      Ne([0.119, 1.39, 0.49], [0.018, 0.02, 0.02], "#080e0b", 6),
-    ];
-    for (let t of [-1, 1])
-      for (let e = 0; e < 3; e++) {
-        let i = new Zt(0.015, 0.024, 0.27 - e * 0.025);
-        (i.rotateX(-0.25),
-          i.translate(t * (0.33 - e * 0.005), 0.66 - e * 0.075, -0.12),
-          n.push(El(i, "#a99b7b")));
+  // Branta canadensis, local +Z forward, +Y upright. The rings follow the
+  // silhouette of a standing adult. All birds share the same mesh buffers.
+  // Plumage reference: https://www.allaboutbirds.org/guide/Canada_Goose/id
+  function goosePatch(rows, cols, sample, reverse = false, closed = false) {
+    const positions = [], colours = [], faces = [];
+    const stride = closed ? cols : cols + 1;
+    const colour = new Pt();
+    for (let row = 0; row <= rows; row++) {
+      for (let col = 0; col < stride; col++) {
+        const [x, y, z, tint] = sample(row / rows, col / cols, row);
+        positions.push(x, y, z);
+        colours.push(...colour.set(tint).toArray());
+        if (!row || col >= cols) continue;
+        const a = row * stride + col;
+        const b = row * stride + (col + 1) % stride;
+        if (reverse) faces.push(a - stride, b, a, a - stride, b - stride, b);
+        else faces.push(a - stride, a, b, a - stride, b, b - stride);
       }
-    return Cu(n);
+    }
+    const mesh = new qt();
+    mesh.setAttribute("position", new ne(new Float32Array(positions), 3));
+    mesh.setAttribute("color", new ne(new Float32Array(colours), 3));
+    mesh.setIndex(faces);
+    mesh.computeVertexNormals();
+    return mesh;
+  }
+  function gooseProfile(rings, segments, paint, upright = false) {
+    return goosePatch(rings.length - 1, segments, (u, v, row) => {
+      const [distance, centre, width, depth] = rings[row];
+      const a = v * Math.PI * 2;
+      const x = Math.sin(a) * width, d = Math.cos(a) * depth;
+      const tint = paint(distance, Math.cos(a));
+      return upright ? [x, distance, centre - d, tint] : [x, centre + d, distance, tint];
+    }, false, true);
+  }
+  function gooseHead() {
+    // High rounded crown, broad flat bill and continuous cream chinstrap.
+    const skull = [
+      [-.098,-.006,0,0],[-.084,.003,.043,.042],[-.055,.004,.061,.058],
+      [-.014,.003,.068,.064],[.026,.004,.066,.061],[.061,.001,.055,.05],
+      [.082,-.009,.042,.033],[.094,-.017,.028,.018],
+    ];
+    const parts = [
+      gooseProfile(skull, 12, (z, c) => c > .47 ? "#222224" : "#17191c"),
+      gooseProfile([
+        [.066,-.009,.036,.032],[.086,-.018,.042,.027],
+        [.126,-.029,.038,.017],[.152,-.032,.029,.013],[.162,-.035,.014,.008],
+        [.163,-.036,0,0],
+      ], 10, (z,c) => c < -.68 ? "#373438" : c < -.1 ? "#15151a" : "#24262c"),
+    ];
+    for (const side of [-1,1]) {
+      parts.push(goosePatch(6, 5, (u,v) => {
+        const theta = 1.045 + 1.99 * u;
+        const rear = -.065 + .023 * u;
+        const front = -.034 + .097 * Math.sin(1.66*u);
+        const z = rear + v * (front - rear);
+        const j = skull.findIndex(p => p[0] > z);
+        const a = skull[j-1], b = skull[j];
+        const t = (z-a[0])/(b[0]-a[0]);
+        const q = i => a[i] + (b[i] - a[i]) * t;
+        return [side*(q(2)+.0038)*Math.sin(theta),q(1)+(q(3)+.0038)*Math.cos(theta),z,u>.86?"#ded7c8":"#f4efe4"];
+      }, side>0));
+      parts.push(
+        Ne([side*.061,.025,.021],[.008,.013,.012],"#574333",6),
+        Ne([side*.065,.026,.021],[.007,.009,.009],"#0a0b0b",6),
+        Ne([side*.0718,.029,.023],[.0017,.002,.002],"#e1dfce",4),
+        Ne([side*.036,-.014,.104],[.0025,.0031,.008],"#101014",5),
+      );
+    }
+    return Cu(parts);
+  }
+  function gooseNeck() {
+    const head = gooseHead().translate(0,.367,.08);
+    const neck = gooseProfile([
+      [-.055,-.021,.077,.078],[-.004,-.005,.069,.063],[.052,-.008,.056,.054],
+      [.117,-.029,.045,.046],[.181,-.041,.043,.04],[.238,-.038,.042,.039],
+      [.294,-.021,.045,.043],[.338,.004,.048,.049],[.367,.036,.047,.045],
+    ], 10, (d,c) => c>.68 ? "#222325" : c<-.72 ? "#2c2a2b" : "#181a1c", true);
+    return Cu([neck,head]);
+  }
+  function lM() {
+    const body = [
+      [-.508,.293,0,0],[-.438,.313,.091,.053],[-.312,.342,.145,.093],
+      [-.208,.37,.18,.139],[-.072,.399,.201,.186],[.059,.416,.198,.203],
+      [.181,.441,.175,.167],[.296,.48,.142,.12],[.371,.498,.099,.093],
+      [.422,.503,.058,.061],[.435,.511,0,0],
+    ];
+    const parts = [gooseProfile(body,16,(z,c)=>{
+      if (z<-.175 && c<-.21) return "#faf4e7";
+      if (c<-.69) return z<.04 ? "#e4d9c8" : "#ebddc8";
+      if (z>.29) return c>0 ? "#d4c3a8" : "#e0d4bc";
+      if (c<-.04) return z>.16 ? "#bca990" : "#998471";
+      return z>.175 ? "#a8957e" : "#786555";
+    })];
+    for (const side of [-1,1]) {
+      parts.push(gooseProfile([
+        [.182,.004,.012,.016],[.201,.015,.028,.032],
+        [.224,.023,.041,.054],[.282,.052,.063,.078],
+      ],8,y=>y>.22?"#b5a084":"#84745e",true).translate(side*.088,0,0));
+      // Scalloped rows of overlapping coverts curve around the flanks.
+      // Darker primaries extend over the white rump, just above the tail.
+      for(let layer=0;layer<4;layer++) {
+        const count = 5 + layer;
+        for(let j=0;j<count;j++) {
+          parts.push(goosePatch(3, 3, (u,v,row) => {
+            const t = (j+v)/count;
+            const theta = .046 + t*(1.83-.14*layer) + u*.092;
+            const rear = [-.47,-.276,-.146,-.042][layer];
+            const leading = [-.218,-.079,.027,.163][layer];
+            const z = rear + (leading-rear)*u + .087*Math.pow(t,2) +
+              .033*Math.pow(2*v-1,2)*(1-u);
+            const i = body.findIndex(b=>b[0]>z), a = body[i-1], b = body[i];
+            const q = k => a[k]+(b[k]-a[k])*(z-a[0])/(b[0]-a[0]);
+            const lift = .008+layer*.0026 + .006*Math.sin(v*Math.PI);
+            const colour = layer===0 ? (row===0?"#504b44":"#403b38") :
+              row===0 ? "#b39b80" : ["#866d58","#715947","#705c4f","#917862"][(j+layer)%4];
+            return [side*(q(2)+lift)*Math.sin(theta),q(1)+(q(3)+lift)*Math.cos(theta),z,colour];
+          },side<0));
+        }
+      }
+    }
+    for(let j=-2;j<=2;j++){
+      const feather = new Qe(1,6,3);
+      feather.scale(.043,.012,.125);
+      feather.rotateX(-.167);
+      feather.rotateY(-j*.065);
+      feather.translate(.045*j,.299,-.429+Math.abs(j)*.014);
+      parts.push(El(feather,j%2?"#262627":"#343234"));
+    }
+    return Cu(parts);
   }
   function hM() {
-    let n = new ie(0.022, 0.026, 0.24, 5);
-    n.translate(0, 0.13, 0);
-    let t = new Qe(1, 5, 3);
-    return (
-      t.scale(0.065, 0.023, 0.115),
-      t.translate(0, 0.025, 0.05),
-      Cu([El(n, "#29332e"), El(t, "#29332e")])
-    );
+    // The ankle stays independent of the three-toed webbed foot.
+    const foot = [Ne([0,.02,0],[.025,.018,.031],"#353339",6)];
+    const toes = [[-.059,.106],[0,.145],[.059,.11]];
+    for(let i=0;i<3;i++){
+      const [x,z]=toes[i];
+      const toe=new ie(.006,.011,Math.hypot(x,z),5);
+      toe.rotateX(Math.PI/2);
+      toe.rotateY(Math.atan2(x,z));
+      toe.translate(x/2,.012,z/2);
+      foot.push(El(toe,"#302f32"));
+      if(!i)continue;
+      const [x0,z0]=toes[i-1];
+      foot.push(goosePatch(1,2,(u,v)=>[
+        u*(x0+(x-x0)*v),.015-.004*u,u*(z0+(z-z0)*v-.057*v*(1-v)),"#444046"
+      ]));
+    }
+    return Cu(foot);
+  }
+  function gooseShank() {
+    const shin = new ie(.015,.018,1,7);
+    shin.translate(0,.5,0);
+    return Cu([
+      El(shin,"#3a3635"),
+      Ne([0,.81,0],[.021,.089,.021],"#494240",5),
+      Ne([0,.057,0],[.02,.083,.02],"#373337",5),
+    ]);
+  }
+  function distantGoose() {
+    // At more than 42 m a foot is only a few screen pixels wide. Retain the
+    // adult silhouette and chinstrap in one draw without separate toe motion.
+    const parts = [
+      gooseProfile([
+        [-.54,.274,.024,.014],[-.26,.357,.152,.104],[.012,.401,.203,.212],
+        [.27,.459,.15,.143],[.43,.509,.023,.022],
+      ],8,(z,c)=>c<-.4?"#e7d8c3":z>.26?"#d0baa0":"#705948"),
+      gooseProfile([
+        [.515,.317,.076,.074],[.714,.295,.046,.044],
+        [.836,.31,.039,.043],[.899,.361,.051,.057],
+        [.93,.406,.067,.085],[.99,.394,.009,.012],
+      ],7,(y,c)=>y>.89&&y<.94&&Math.abs(c)<.8?"#e8e5d9":"#1c1d1e",true),
+      gooseProfile([[.443,.91,.042,.024],[.568,.892,.019,.007]],6,()=>"#151519"),
+    ];
+    for(const side of [-1,1]){
+      const leg=new ie(.015,.016,.23,4,1,true);
+      leg.translate(side*.083,.115,0);
+      parts.push(El(leg,"#393535"));
+    }
+    return Cu(parts);
   }
   function uM(n) {
     let t = n >>> 0;
@@ -11231,13 +11374,26 @@ ${P.fragmentShader}`.replace(
       a = new zt({ vertexColors: !0 }),
       c = new we(lM(), a, r),
       l = new we(hM(), a, r * 2),
-      h = new Rn(0.48, 10);
+      necks = new we(gooseNeck(), a, r),
+      shins = new we(gooseShank(), a, r * 2),
+      distant = new we(distantGoose(), a, r),
+      h = new Rn(0.349, 16);
     h.rotateX(-Math.PI / 2);
+    const shadow = document.createElement("canvas");
+    shadow.height = shadow.width = 64;
+    const paint = shadow.getContext("2d");
+    const gradient = paint.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.57, "rgba(255,255,255,.62)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+    paint.fillStyle = gradient;
+    paint.fillRect(0, 0, 64, 64);
     let u = new we(
       h,
       new Ce({
         color: "#24382b",
-        opacity: 0.16,
+        map: new CampusThree.CanvasTexture(shadow),
+        opacity: 0.29,
         transparent: !0,
         depthWrite: !1,
       }),
@@ -11250,6 +11406,16 @@ ${P.fragmentShader}`.replace(
       (l.frustumCulled = !1),
       (u.frustumCulled = !1),
       i.add(c, l, u));
+    c.name = "Canada geese • mantle, folded wings and tail";
+    necks.name = "Canada geese • head and neck";
+    shins.name = "Canada geese • legs";
+    l.name = "Canada geese • webbed feet";
+    distant.name = "Remote Canada geese";
+    for(const part of [necks,shins,distant]){
+      part.frustumCulled=false;
+      part.instanceMatrix.setUsage(pn);
+      i.add(part);
+    }
     let d = (B, k) =>
         t.blocked(B, k) ||
         (t.isWater?.(B, k) && !t.hasBridge?.(B, k)) ||
@@ -11382,36 +11548,68 @@ ${P.fragmentShader}`.replace(
       nt = { x: 0, z: 0 },
       rt = 28900,
       st = 0;
+    const localRoll = new $t(), localPitch = new $t(), gaze = new $t();
+    const ankle = new O(), shank = new O(), hip = new O();
+    let strideTime = 0;
     function lt(B, k) {
-      let X = f(B.x, B.z),
-        H = Math.min(1, B.speed / 1.4),
-        et = Math.sin(B.phase),
-        at = Math.abs(et) * H * 0.045;
-      (D.set(B.x, X + at, B.z),
-        I.setFromAxisAngle(z, B.yaw),
-        L.set(
-          B.size,
-          B.size * (1 + Math.sin(B.voice * Math.PI) * 0.06),
-          B.size,
-        ),
-        P.compose(D, I, L),
-        c.setMatrixAt(k, P));
-      let dt = Math.cos(B.yaw),
-        gt = Math.sin(B.yaw);
-      for (let wt = 0; wt < 2; wt++) {
-        let vt = wt === 0 ? -1 : 1,
-          ht = et * vt * H,
-          Gt = vt * 0.11 * B.size,
-          Rt = ht * 0.13 * B.size;
-        (D.set(
-          B.x + Gt * dt + Rt * gt,
-          X + Math.max(0, ht) * 0.09 * B.size,
-          B.z - Gt * gt + Rt * dt,
-        ),
-          N.setFromAxisAngle(Z, ht * 0.35),
-          N.premultiply(I),
-          P.compose(D, N, L),
-          l.setMatrixAt(k * 2 + wt, P));
+      const X = f(B.x, B.z), size = B.size;
+      const gait = St.smoothstep(B.speed,.02,.51);
+      const sin = Math.sin(B.phase), pulse = Math.sin(B.voice*Math.PI);
+      const sway = -.012*gait*sin;
+      const bob = .018*gait*sin*sin;
+      const twist = .044*gait*sin;
+      I.setFromAxisAngle(z,B.yaw);
+      localRoll.setFromAxisAngle(R0,twist);
+      N.copy(I).multiply(localRoll);
+      D.set(sway+twist*.39,bob,0).multiplyScalar(size).applyQuaternion(I);
+      D.x += B.x;
+      D.y += X;
+      D.z += B.z;
+      L.setScalar(size);
+      P.compose(D,N,L);
+      c.setMatrixAt(k,P);
+
+      // Swivelling and reaching from the base of the neck gives the call a
+      // distinct pose without stretching the torso, feet or white facial patch.
+      const nod = Math.cos(B.phase*2)*.085*gait +
+        Math.sin(strideTime*1.61+B.phase)*.043*(1-gait) - pulse*.164;
+      const scan = Math.sin(strideTime*.93+B.phase*.61)*(.26-.16*gait)*(1-pulse);
+      Y.set(0,.56,.329).multiplyScalar(size).applyQuaternion(N).add(D);
+      gaze.setFromAxisAngle(z,scan);
+      localPitch.setFromAxisAngle(Z,nod);
+      N.multiply(gaze).multiply(localPitch);
+      P.compose(Y,N,L);
+      necks.setMatrixAt(k,P);
+
+      // Alternating stance and swing. During stance the planted foot moves
+      // back locally at walking speed. The ankle lifts during the return.
+      for(let side=-1;side<=1;side+=2){
+        const leg = 2*k+(side===1?1:0);
+        const phase = (B.phase/(2*Math.PI)+(side===1?.5:0))%1;
+        const swing = Math.max(0,phase-.5)*Math.PI*2;
+        const reach = gait*(phase<.5?.124-.496*phase:-.124*Math.cos(swing));
+        const lift = gait*.074*Math.sin(swing);
+        const x = side*.089;
+        ankle.set(x,.021+lift,reach-.017).multiplyScalar(size).applyQuaternion(I);
+        ankle.x+=B.x;
+        const footHeight = f(ankle.x,ankle.z);
+        ankle.y+=X + St.clamp(footHeight-X,-.061,.061);
+        ankle.z+=B.z;
+        localPitch.setFromAxisAngle(Z,gait*.32*Math.sin(swing*2));
+        N.copy(I).multiply(localPitch);
+        L.setScalar(size);
+        P.compose(ankle,N,L);
+        l.setMatrixAt(leg,P);
+        hip.set(x+sway,.215+bob,-.006-.031*Math.sin(swing)).multiplyScalar(size).applyQuaternion(I);
+        hip.x+=B.x;
+        hip.y+=X;
+        hip.z+=B.z;
+        ankle.y+=.021*size;
+        shank.copy(hip).sub(ankle);
+        L.set(size,shank.length(),size);
+        N.setFromUnitVectors(z,shank.normalize());
+        P.compose(ankle,N,L);
+        shins.setMatrixAt(leg,P);
       }
       if (
         (D.set(B.x, X + 0.027, B.z),
@@ -11433,7 +11631,7 @@ ${P.fragmentShader}`.replace(
           (B.shadowZ = B.z));
       }
       (I.setFromAxisAngle(z, B.yaw).premultiply(B.shadowRotation),
-        L.set(B.size, 1, B.size * 1.25),
+        L.set(B.size*.85, 1, B.size * 1.827),
         P.compose(D, I, L),
         u.setMatrixAt(k, P));
     }
@@ -11453,11 +11651,27 @@ ${P.fragmentShader}`.replace(
       return ((nt.x = V ? et.x : Gt), (nt.z = V ? et.z : Rt), nt);
     }
     function G(B) {
-      st = 0;
-      for (let k of g)
-        k.air || (k.x - B.x) ** 2 + (k.z - B.z) ** 2 > rt || lt(k, st++);
-      (_.refreshVisible(B), (c.count = st), (l.count = st * 2), (u.count = st));
-      for (let k of [c, l, u])
+      let nearCount = 0, farCount = 0;
+      for(const bird of g){
+        if(bird.air)continue;
+        const r2=(bird.x-B.x)**2+(bird.z-B.z)**2;
+        if(r2>rt)continue;
+        if(r2<42*42){
+          lt(bird,nearCount++);
+        }else{
+          D.set(bird.x,f(bird.x,bird.z),bird.z);
+          I.setFromAxisAngle(z,bird.yaw);
+          L.setScalar(bird.size);
+          P.compose(D,I,L);
+          distant.setMatrixAt(farCount++,P);
+        }
+      }
+      _.refreshVisible(B);
+      st=nearCount+farCount;
+      c.count=necks.count=u.count=nearCount;
+      l.count=shins.count=2*nearCount;
+      distant.count=farCount;
+      for (let k of [c, l, u, necks, shins, distant])
         (k.instanceMatrix.clearUpdateRanges(),
           k.count && k.instanceMatrix.addUpdateRange(0, k.count * 16),
           (k.instanceMatrix.needsUpdate = !0));
@@ -11466,6 +11680,7 @@ ${P.fragmentShader}`.replace(
       ((B = Math.min(Math.max(B, 1e-4), 0.05)),
         M && !X.airborne && ((b.length = 0), b.push({ x: k.x, z: k.z })),
         (M = !!X.airborne));
+      strideTime += B;
       let H = k.x - E,
         et = k.z - T,
         at = Math.hypot(H, et);
@@ -11543,7 +11758,7 @@ ${P.fragmentShader}`.replace(
           ((ht.x = mt),
             (ht.z = pt),
             (ht.speed = It / Rt),
-            (ht.phase += It * 9));
+            (ht.phase += Math.min(It*Math.PI/(.248*ht.size),Rt*27)));
         } else ht.speed *= Math.exp(-Rt * 9);
       }
       G(k);
@@ -11588,12 +11803,7 @@ ${P.fragmentShader}`.replace(
       Ne([0, -0.085, 0], [0.2, 0.11, 0.44], "#e9dfc9"),
       Ne([0, 0, -0.57], [0.19, 0.07, 0.24], "#303a32"),
       Ne([0, 0.035, 0.52], [0.074, 0.082, 0.43], "#26302b"),
-      Ne([0, 0.035, 0.96], [0.11, 0.1, 0.16], "#26302b"),
-      Ne([0, 0.02, 1.13], [0.075, 0.04, 0.12], "#202923"),
-      Ne([-0.102, 0.015, 0.94], [0.014, 0.062, 0.088], "#fcf1d8"),
-      Ne([0.102, 0.015, 0.94], [0.014, 0.062, 0.088], "#fcf1d8"),
-      Ne([-0.105, 0.075, 1.005], [0.014, 0.014, 0.014], "#0c110e", 6),
-      Ne([0.105, 0.075, 1.005], [0.014, 0.014, 0.014], "#0c110e", 6),
+      gooseHead().scale(1.44,1.44,1.44).translate(0,.035,.96),
     ]);
   }
   function pM(n) {
@@ -15771,91 +15981,83 @@ ${P.fragmentShader}`.replace(
     1506932195: { oneway: "yes", lanes: "3", maxspeed: "60" },
     1534120354: { lanes: "4", maxspeed: "60" },
   };
-  var GM = new zt({ vertexColors: !0 }),
-    em = new zt({ vertexColors: !0 }),
-    Tl = "#294d5a",
-    Wo = "#26383b",
+  const GM = new CampusThree.MeshStandardMaterial({
+      vertexColors: true, roughness: .32, metalness: .17,
+    }),
+    em = new Ss({ vertexColors: true, shininess: 33, specular: "#474b4e" }),
+    Wo = "#242c31",
     nm = "#aab9b6",
-    VM = "#fff4c7";
-  function WM(n, t, e, i, s, o, r) {
-    let a = [
-      [-t, s, i],
-      [t, s, i],
-      [t, s, e],
-      [-t, s, e],
-      [-t * 0.94, o, i + 0.2],
-      [t * 0.94, o, i + 0.2],
-      [t * 0.94, o, e - 0.27],
-      [-t * 0.94, o, e - 0.27],
+    VM = "#fff4d3";
+
+  // Body sections are clockwise as seen from below. Front is +Z. Keep the
+  // outward winding on both sides so back-face culling never opens the car.
+  function carSection(width, front, rear, y, radius) {
+    const x = width / 2;
+    return [
+      [-x+radius,y,front],[x-radius,y,front],[x,y,front-radius],
+      [x,y,rear+radius],[x-radius,y,rear],[-x+radius,y,rear],
+      [-x,y,rear+radius],[-x,y,front-radius],
     ];
-    for (let [c, l, h, u] of [
-      [0, 3, 2, 1],
-      [0, 1, 5, 4],
-      [1, 2, 6, 5],
-      [2, 3, 7, 6],
-      [3, 0, 4, 7],
-      [4, 5, 6, 7],
-    ])
-      bn(n, a[c], a[l], a[h], a[u], r);
   }
-  function XM(
-    n,
-    t,
-    {
-      width: e,
-      rear: i,
-      front: s,
-      roofRear: o,
-      roofFront: r,
-      belt: a,
-      roof: c,
-    },
-  ) {
-    let l = e / 2,
-      h = l * 0.84,
-      u = [-l, a, i],
-      d = [l, a, i],
-      f = [-l, a, s],
-      g = [l, a, s],
-      A = [-h, c, o],
-      m = [h, c, o],
-      p = [-h, c, r],
-      y = [h, c, r];
-    (bn(n, A, m, y, p, "#ffffff"),
-      bn(t, f, p, y, g, Tl),
-      bn(t, d, m, A, u, Tl),
-      bn(t, u, A, p, f, Tl),
-      bn(t, g, y, m, d, Tl));
-    for (let x of [-1, 1]) {
-      let v = x * (l + 0.012),
-        w = x * (h + 0.012),
-        b = 0.105;
-      de(n, v, a + 0.045, (s + i) / 2, 0.045, 0.13, s - i, "#ffffff");
-      let S = new Zt(b, c - a + 0.025, 0.095);
-      (S.translate((x * (l + h)) / 2, (a + c) / 2, (o + r) / 2 - 0.12),
-        n.push(nn(S, "#ffffff")));
-      let R = new O(v, a, s),
-        _ = new O(w, c, r),
-        M = new ie(0.043, 0.043, R.distanceTo(_), 5);
-      (M.applyQuaternion(
-        new $t().setFromUnitVectors(
-          new O(0, 1, 0),
-          _.clone().sub(R).normalize(),
-        ),
-      ),
-        M.translate(...R.add(_).multiplyScalar(0.5).toArray()),
-        n.push(nn(M, "#ffffff")),
-        de(t, x * (e / 2 + 0.16), a + 0.19, s - 0.19, 0.22, 0.13, 0.28, Wo),
-        de(
-          t,
-          x * (e / 2 + 0.011),
-          a - 0.16,
-          (s + i) / 2 - 0.25,
-          0.035,
-          0.04,
-          0.23,
-          nm,
-        ));
+  function carBand(parts, lower, upper, paint) {
+    for (let i = 0; i < lower.length; i++) {
+      const j = (i + 1) % lower.length;
+      bn(parts,lower[i],lower[j],upper[j],upper[i],paint);
+    }
+  }
+  function carTop(parts, ring, paint) {
+    bn(parts,ring[7],ring[2],ring[3],ring[6],paint);
+    bn(parts,ring[0],ring[1],ring[2],ring[7],paint);
+    bn(parts,ring[6],ring[3],ring[4],ring[5],paint);
+  }
+  function carPanel(parts,x,y,z,width,height,color,side=false) {
+    const right=side?0:Math.sign(z)*width/2;
+    const forward=side?-Math.sign(x)*width/2:0;
+    const hi=y+height/2, lo=y-height/2;
+    bn(parts,[x-right,lo,z-forward],[x+right,lo,z+forward],
+      [x+right,hi,z+forward],[x-right,hi,z-forward],color);
+  }
+  function WM(parts, halfWidth, front, rear, belt) {
+    const width = halfWidth * 2;
+    const lower = carSection(width*.93, front-.072, rear+.072, .26, .214);
+    const bumper = carSection(width, front, rear, .397, .184);
+    const shoulder = carSection(width, front-.042, rear+.02, belt-.114, .195);
+    const hood = carSection(width*.958, front-.206, rear+.105, belt, .202);
+    carBand(parts,lower,bumper,"#bfc3c6");
+    carBand(parts,bumper,shoulder,"#efefee");
+    carBand(parts,shoulder,hood,"#ffffff");
+    carTop(parts,hood,"#fafafa");
+  }
+  function XM(body, trim, cabin) {
+    const {width,rear,front,roofRear,roofFront,belt,roof} = cabin;
+    const bottom = carSection(width,front,rear,belt-.004,.111);
+    const top = carSection(width*.834,roofFront,roofRear,roof-.054,.099);
+    const crown = carSection(width*.772,roofFront-.083,roofRear+.087,roof,.103);
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8;
+      if(i%2===1){
+        bn(body,bottom[i],bottom[j],top[j],top[i],"#fefefe");
+        continue;
+      }
+      // Shade from the darker sill to the brighter sky at the roofline.
+      bn(trim,bottom[i],bottom[j],top[j],top[i],i===0?"#24383f":"#1a282f");
+      const sky = new Pt(i===0?"#658092":"#425b6a");
+      const colors = trim.at(-1).attributes.color;
+      for(const k of [2,4,5])colors.setXYZ(k,sky.r,sky.g,sky.b);
+    }
+    carBand(body,top,crown,"#ffffff");
+    carTop(body,crown,"#ffffff");
+    for(const side of [-1,1]){
+      const pillarZ = (front+rear)/2+.045;
+      const lo = side*(width/2+.008), hi=side*(width*.417+.008);
+      const corners=[[lo,belt,pillarZ+.045],[lo,belt,pillarZ-.045],
+        [hi,roof-.05,pillarZ-.045],[hi,roof-.05,pillarZ+.045]];
+      if(side<0)corners.reverse();
+      bn(trim,...corners,"#18232b");
+      carPanel(trim,lo,belt+.013,pillarZ-.045,front-rear-.27,.041,"#8c969a",true);
+      de(trim,lo+side*.074,belt+.122,front-.15,.166,.047,.079,Wo);
+      de(trim,lo+side*.154,belt+.168,front-.14,.167,.102,.134,Wo);
+      carPanel(trim,lo+side*.154,belt+.168,front-.212,.139,.075,"#81a0b1");
     }
   }
   var Xo = [
@@ -15882,12 +16084,31 @@ ${P.fragmentShader}`.replace(
       s = n.length / 2,
       o = n.width / 2,
       r = t === 2 || t === 3 ? 1.05 : 0.89;
-    (WM(e, o, s, -s, 0.34, r, "#ffffff"),
-      de(i, 0, 0.34, 0, n.width * 0.89, 0.23, n.length * 0.9, Wo),
-      de(i, 0, 0.52, s + 0.012, n.width * 0.59, 0.22, 0.05, Wo),
-      de(i, 0, 0.53, -s - 0.012, n.width * 0.63, 0.12, 0.04, nm),
-      de(i, 0, 0.48, s + 0.047, 0.3, 0.13, 0.016, "#f6f0dd"),
-      de(i, 0, 0.49, -s - 0.038, 0.29, 0.13, 0.016, "#f6f0dd"));
+    WM(e,o,s,-s,r);
+    de(i,0,.247,0,n.width*.87,.113,n.length*.83,"#1f2428");
+    de(i,0,.404,s+.004,n.width*.59,.161,.044,Wo);
+    de(i,0,r-.191,s-.021,n.width*.47,.127,.046,"#1a242b");
+    carPanel(i,0,r-.149,s+.01,n.width*.46,.023,nm);
+    carPanel(i,0,r-.186,s+.018,.069,.066,"#bac4c5");
+    de(i,0,.34,-s-.009,n.width*.81,.073,.045,Wo);
+    for (const side of [-1,1]) {
+      const y = side>0?.436:r-.185;
+      const z = side>0?s+.034:-s-.013;
+      de(i,0,y,z,.317,.149,.021,"#e5ece9");
+      carPanel(i,0,y+.051,z+side*.014,.293,.023,"#587296");
+    }
+    // The hood and tail end at the same height as the window beltline.
+    // Lens planes follow the sloping bumper instead of floating ahead of it.
+    for (const side of [-1,1]) {
+      const a = side*o*.48, b = side*(o-.199);
+      const front = [[a,r-.238,s-.014],[b,r-.216,s-.015],[b,r-.116,s-.03],[a,r-.134,s-.03]];
+      const rear = [[a,r-.23,-s-.009],[a,r-.119,-s+.008],[b,r-.103,-s+.004],[b,r-.253,-s-.01]];
+      if(side<0) { front.reverse(); rear.reverse(); }
+      bn(i,...front,VM);
+      bn(i,...rear,"#ba2421");
+      carPanel(i,side*(o-.232),r-.182,s-.009,.055,.092,"#dd963a");
+      carPanel(i,side*(o-.245),r-.179,-s-.012,.087,.034,"#e7bfaa");
+    }
     let a =
       t === 3
         ? {
@@ -15937,20 +16158,25 @@ ${P.fragmentShader}`.replace(
     if (t === 2)
       for (let c of [-1, 1])
         de(i, c * 0.6, n.roof + 0.045, -0.2, 0.07, 0.06, 1.72, Wo);
-    for (let c of [-1, 1]) {
-      (de(i, c * (o * 0.71), r - 0.17, s - 0.1, 0.42, 0.17, 0.1, VM),
-        de(
-          i,
-          c * (o * 0.78),
-          r - 0.12,
-          -s + 0.06,
-          0.28,
-          0.28,
-          0.08,
-          "#c43836",
-        ));
-      for (let l of [-n.wheelbase / 2, n.wheelbase / 2])
-        de(i, c * (o + 0.015), 0.54, l, 0.06, 0.4, 0.81, Wo);
+    for (const side of [-1,1]) {
+      const x=side*(o+.007);
+      const split=(a.front+a.rear)*.5+.045;
+      for(const z of [split+.212,...(t===3?[]:[split-.648])])
+        carPanel(i,x,r-.179,z,.16,.037,nm,true);
+      carPanel(i,x,r/2+.13,split,.013,r-.39,"#444b50",true);
+      carPanel(i,x,.335,0,n.wheelbase-.763,.072,Wo,true);
+      // Dark arches follow the wheels and retain the side panel between axles.
+      for (const hub of [-n.wheelbase/2,n.wheelbase/2]){
+        for(let j=0;j<8;j++){
+          const arch=(k,radius)=>{
+            const angle=Math.PI*k/8;
+            return [x,.338+radius*Math.sin(angle),hub+radius*Math.cos(angle)];
+          };
+          const arc=[arch(j,.244),arch(j,.386),arch(j+1,.386),arch(j+1,.244)];
+          if(side>0)arc.reverse();
+          bn(i,...arc,Wo);
+        }
+      }
     }
     return { body: rn(e), details: rn(i) };
   }
@@ -15971,30 +16197,61 @@ ${P.fragmentShader}`.replace(
           (l.frustumCulled = h.frustumCulled = !1),
           (l.count = h.count = 0),
           t.add(l, h),
-          { paint: l, details: h, count: 0 }
+          { paint: l, details: h, count: 0, occupants: [], tintChanged: false }
         );
       }),
       i = [],
-      s = new ie(0.335, 0.335, 0.18, 10);
-    (s.rotateZ(Math.PI / 2), i.push(nn(s, "#253438")));
-    for (let r of [-1, 1]) {
-      let a = new ie(0.185, 0.185, 0.014, 8);
-      (a.rotateZ(Math.PI / 2),
-        a.translate(r * 0.099, 0, 0),
-        i.push(nn(a, "#bcc7c6")));
-      let c = new Zt(0.016, 0.065, 0.3);
-      (c.translate(r * 0.11, 0, 0), i.push(nn(c, "#53666b")));
+      tire = new ie(.335,.335,.185,12);
+    tire.rotateZ(Math.PI / 2);
+    i.push(nn(tire,"#202429"));
+    const hub = new ie(.062,.062,.218,8);
+    hub.rotateZ(Math.PI/2);
+    i.push(nn(hub,"#b5bdbf"));
+    for(const side of [-1,1]){
+      const point=(angle,radius)=>[side*.101,Math.cos(angle)*radius,Math.sin(angle)*radius];
+      const section=(inner,outer,a,b,shade)=>{
+        const q=[point(a,inner),point(a,outer),point(b,outer),point(b,inner)];
+        if(side<0)q.reverse();
+        bn(i,...q,shade);
+      };
+      for(let j=0;j<12;j++)section(.176,.207,j*Math.PI/6,(j+1)*Math.PI/6,"#aab4b9");
+      for(let j=0;j<5;j++){
+        const angle=j*Math.PI*2/5;
+        section(.046,.184,angle-.169,angle+.169,"#c3cacc");
+      }
     }
-    let o = new we(rn(i), em, n * 4);
-    return (
-      (o.name = "Rolling car wheels"),
-      (o.count = 0),
-      (o.frustumCulled = !1),
-      (o.castShadow = !0),
-      o.instanceMatrix.setUsage(pn),
-      t.add(o),
-      { group: t, batches: e, wheels: o }
-    );
+    const wheels = new we(rn(i), em, n * 4);
+    wheels.name = "Rolling car wheels";
+    wheels.count = 0;
+    wheels.frustumCulled = false;
+    wheels.receiveShadow = true;
+    wheels.instanceMatrix.setUsage(pn);
+    const distant = new ie(.335,.335,.18,8);
+    distant.rotateZ(Math.PI/2);
+    const farWheels = new we(nn(distant,"#24272a"),em,n*4);
+    farWheels.name = "Distant tires";
+    farWheels.count = 0;
+    farWheels.frustumCulled = false;
+    farWheels.instanceMatrix.setUsage(pn);
+    const shadows = contactShadows("Vehicle contact shadows", n, .58);
+    t.add(wheels,farWheels,shadows);
+    return { group: t, batches: e, wheels, farWheels, shadows };
+  }
+  // Traffic and pedestrians use pools sized for the busiest camera angle.
+  // Submit the visible prefix only, and keep unmodified colours on the GPU.
+  function uploadActorInstances(mesh, count, tintChanged = false) {
+    mesh.count = count;
+    if (!count) return;
+    const matrices = mesh.instanceMatrix;
+    matrices.clearUpdateRanges();
+    matrices.addUpdateRange(0, count * 16);
+    matrices.needsUpdate = true;
+    if (tintChanged && mesh.instanceColor) {
+      const colours = mesh.instanceColor;
+      colours.clearUpdateRanges();
+      colours.addUpdateRange(0, count * 3);
+      colours.needsUpdate = true;
+    }
   }
   var cs = 2.85,
     yi = 5.5,
@@ -16282,16 +16539,16 @@ ${P.fragmentShader}`.replace(
       "tertiary_link",
     ]),
     Rl = [
-      "#d9e0df",
-      "#c84435",
-      "#267cae",
-      "#f4efdc",
-      "#3e5c79",
-      "#bdc7cc",
-      "#dcae45",
-      "#497664",
-      "#6c536b",
-      "#e77842",
+      "#dce2e4",
+      "#a93132",
+      "#286692",
+      "#f4f3ed",
+      "#435675",
+      "#bcc4cd",
+      "#7b838a",
+      "#455961",
+      "#525861",
+      "#2e3037",
     ];
   function om(n) {
     let t = n >>> 0;
@@ -16675,37 +16932,59 @@ ${P.fragmentShader}`.replace(
       nt = new O(0, 1, 0),
       rt = new O(1, 0, 0),
       st = [...c, ...u];
+    const carSlope = new dn(), shadeSize = new O(), steer = new $t(), turned = new $t();
     function lt() {
-      for (let q of a.batches) q.count = 0;
-      let G = 0;
+      for (const batch of a.batches) {
+        batch.count = 0;
+        batch.tintChanged = false;
+      }
+      let G = 0, farCount = 0;
       ((m = 0), (p = 0), (y = 0));
       for (let q of st) {
-        if (
-          (q.waiting && y++, q.parked || Math.hypot(q.x - A.x, q.z - A.z) > 500)
-        )
-          continue;
-        let J = a.batches[q.type],
-          B = J.count++,
-          k = q.fixed
+        if (q.waiting) y++;
+        const distanceSq = (q.x-A.x)**2+(q.z-A.z)**2;
+        if (q.parked || distanceSq > 500*500) continue;
+        const J = a.batches[q.type], B = J.count++;
+        if (J.occupants[B] !== q) {
+          J.occupants[B] = q;
+          J.paint.setColorAt(B, q.paint);
+          J.tintChanged = true;
+        }
+        const nearby = distanceSq < 85*85;
+        // Retain the exact road pitch near the observer. At longer range
+        // only resample after a metre of travel or a turn.
+        if (q.roadPitch === undefined || (!q.fixed && (nearby ||
+          (q.x-q.gradeX)**2 + (q.z-q.gradeZ)**2 > 1 || Math.abs(q.yaw-q.gradeYaw) > .08))) {
+          const k = q.fixed
             ? { x: q.x + Math.sin(q.yaw) * 2, z: q.z + Math.cos(q.yaw) * 2 }
-            : M(q, 2),
-          X = t.groundHeight(
-            q.x - Math.sin(q.yaw) * 1.7,
-            q.z - Math.cos(q.yaw) * 1.7,
-          ),
-          H = t.groundHeight(k.x, k.z),
-          et = St.clamp(Math.atan2(H - X, 3.7), -0.15, 0.15);
-        (I.setFromEuler(new dn(-et, q.yaw, 0, "YXZ")),
-          D.set(q.x, q.y, q.z),
+            : M(q, 2);
+          const rear = t.groundHeight(q.x - Math.sin(q.yaw) * 1.7, q.z - Math.cos(q.yaw) * 1.7);
+          q.roadPitch = St.clamp(Math.atan2(t.groundHeight(k.x, k.z) - rear, 3.7), -.15, .15);
+          q.gradeX = q.x;
+          q.gradeZ = q.z;
+          q.gradeYaw = q.yaw;
+        }
+        let roll = 0;
+        if (nearby) {
+          const sx = .83*Math.cos(q.yaw), sz = -.83*Math.sin(q.yaw);
+          roll = St.clamp(Math.atan2(t.groundHeight(q.x+sx,q.z+sz) -
+            t.groundHeight(q.x-sx,q.z-sz),1.66),-.12,.12);
+        }
+        (I.setFromEuler(carSlope.set(-q.roadPitch,q.yaw,roll,"YXZ")),
+          D.set(q.x, q.y-.032, q.z),
           P.compose(D, I, L),
           J.paint.setMatrixAt(B, P),
-          J.paint.setColorAt(B, q.paint),
           J.details.setMatrixAt(B, P),
           q.fixed ? p++ : m++,
           z.copy(I),
-          Y.set(q.x, q.y, q.z),
+          Y.copy(D),
           Z.setFromAxisAngle(rt, q.distance / 0.335),
           N.copy(z).multiply(Z));
+        const yawError = q.fixed ? 0 : q.targetYaw - q.yaw;
+        steer.setFromAxisAngle(nt,St.clamp(Math.sin(yawError)*.91,-.39,.39));
+        turned.copy(z).multiply(steer).multiply(Z);
+        shadeSize.set(q.style.width*1.52,1,q.style.length*1.42);
+        a.shadows.setMatrixAt((G+farCount)/4, P.compose(Y,I,shadeSize));
         for (let at of [-1, 1])
           for (let dt of [-1, 1])
             (D.set(
@@ -16715,16 +16994,16 @@ ${P.fragmentShader}`.replace(
             )
               .applyQuaternion(z)
               .add(Y),
-              P.compose(D, N, L),
-              a.wheels.setMatrixAt(G++, P));
+              P.compose(D, dt>0?turned:N, L),
+              nearby ? a.wheels.setMatrixAt(G++, P) : a.farWheels.setMatrixAt(farCount++,P));
       }
-      for (let q of a.batches)
-        ((q.paint.count = q.details.count = q.count),
-          (q.paint.instanceMatrix.needsUpdate =
-            q.details.instanceMatrix.needsUpdate =
-              !0),
-          q.paint.instanceColor && (q.paint.instanceColor.needsUpdate = !0));
-      ((a.wheels.count = G), (a.wheels.instanceMatrix.needsUpdate = !0));
+      for (const batch of a.batches) {
+        uploadActorInstances(batch.paint, batch.count, batch.tintChanged);
+        uploadActorInstances(batch.details, batch.count);
+      }
+      uploadActorInstances(a.farWheels, farCount);
+      uploadActorInstances(a.shadows, (G+farCount)/4);
+      uploadActorInstances(a.wheels, G);
     }
     for (let G of c) E(G);
     function K(G, q) {
@@ -17306,6 +17585,7 @@ ${P.fragmentShader}`.replace(
     for (let c of n.paths) {
       if (
         !["footway", "pedestrian", "path"].includes(c.type) ||
+        c.id === 189317462 || // DP perimeter crosses raised rails and planting.
         c.tunnel ||
         c.points.length < 2
       )
@@ -17334,33 +17614,108 @@ ${P.fragmentShader}`.replace(
     }
     return a;
   }
-  function Cl(n, t, e, i, s, o) {
-    let r = new Qe(1, 8, 5);
-    (r.scale(...s), r.translate(t, e, i), n.push(nn(r, o)));
+  // A shared radial mask keeps contact shadows soft when full sun shadows
+  // are disabled. The unit plane is aligned to the grade by its owner.
+  function contactShadows(name, capacity, opacity) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const paint = canvas.getContext("2d");
+    const gradient = paint.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient.addColorStop(0, "rgba(14,19,22,1)");
+    gradient.addColorStop(.42, "rgba(14,19,22,.79)");
+    gradient.addColorStop(.78, "rgba(14,19,22,.27)");
+    gradient.addColorStop(1, "rgba(14,19,22,0)");
+    paint.fillStyle = gradient;
+    paint.fillRect(0, 0, 64, 64);
+    const mask = new ye(canvas);
+    mask.colorSpace = ce;
+    const shape = new Ie(1, 1);
+    shape.rotateX(-Math.PI / 2);
+    const group = new we(shape, new Ce({
+      map: mask, transparent: true, depthWrite: false, opacity,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    }), capacity);
+    group.name = name;
+    group.count = 0;
+    group.frustumCulled = false;
+    group.instanceMatrix.setUsage(pn);
+    return group;
   }
+
+  // A person is assembled once as a small set of independently instanced
+  // joints. Each profile row describes height, two radii and forward offset.
+  function clothing(parts, rows, color = "#ffffff", sides = 8) {
+    const vertices = [], faces = [];
+    for (let j = 0; j < rows.length; j++) {
+      const [y, width, depth, z = 0] = rows[j];
+      for (let i = 0; i < sides; i++) {
+        const angle = i * Math.PI * 2 / sides;
+        vertices.push(width * Math.sin(angle), y, z + depth * Math.cos(angle));
+        if (j > 0) {
+          const a = (j - 1) * sides + i;
+          const b = (j - 1) * sides + (i + 1) % sides;
+          faces.push(a, b, b + sides, a, b + sides, a + sides);
+        }
+      }
+    }
+    const last = (rows.length - 1) * sides;
+    for (let i = 1; i + 1 < sides; i++) {
+      faces.push(0, i + 1, i, last, last + i, last + i + 1);
+    }
+    const shape = new qt();
+    shape.setAttribute("position", new Bt(vertices, 3));
+    shape.setIndex(faces);
+    shape.computeVertexNormals();
+    parts.push(nn(shape, color));
+  }
+
   function ob() {
-    let n = [],
-      t = [],
-      e = [],
-      i = [];
-    (de(n, 0, 1.12, 0, 0.45, 0.54, 0.28, "#ffffff"),
-      Cl(n, 0, 1.38, -0.025, [0.21, 0.1, 0.18], "#ffffff"),
-      de(n, 0, 1.13, -0.22, 0.33, 0.41, 0.18, "#3c4b4c"),
-      de(n, 0, 1.05, -0.325, 0.26, 0.13, 0.035, "#b8ab90"));
-    for (let s of [-1, 1])
-      de(n, s * 0.15, 1.19, 0.151, 0.045, 0.39, 0.035, "#5d645d");
-    (Cl(t, 0, 1.65, 0.005, [0.17, 0.2, 0.16], "#ffffff"),
-      Cl(t, 0, 1.76, -0.035, [0.18, 0.12, 0.16], "#3b3027"),
-      de(t, 0, 1.77, 0.1, 0.28, 0.09, 0.07, "#3b3027"));
-    for (let s of [-1, 1])
-      de(t, s * 0.059, 1.68, 0.16, 0.017, 0.025, 0.013, "#1c2828");
-    return (
-      de(e, 0, -0.19, 0, 0.13, 0.41, 0.16, "#ffffff"),
-      Cl(e, 0, -0.42, 0.01, [0.064, 0.073, 0.065], "#cdbba8"),
-      de(i, 0, -0.35, 0, 0.175, 0.69, 0.19, "#354a56"),
-      de(i, 0, -0.73, 0.06, 0.19, 0.12, 0.31, "#e5dfce"),
-      { torso: rn(n), head: rn(t), arms: rn(e), legs: rn(i) }
-    );
+    const coat = [], face = [], hair = [], arm = [], sleeve = [], hand = [];
+    const thigh = [], shin = [], shoe = [];
+    clothing(coat, [
+      [-.079,.215,.164], [-.03,.221,.163], [.165,.18,.13,.008],
+      [.354,.202,.134,.017], [.457,.213,.112,.014], [.506,.109,.091,.024],
+    ], "#ffffff", 10);
+    clothing(coat, [[.445,.131,.094,-.023],[.527,.137,.104,-.025],[.543,.107,.088,-.016]], "#dbd9d6");
+    de(coat, 0, .235, .154, .008, .437, .008, "#868480");
+    // The pack, flap and straps move with the shoulders.
+    clothing(coat, [[.013,.134,.07,-.175],[.068,.164,.097,-.187],
+      [.34,.167,.093,-.182],[.439,.115,.063,-.17]], "#444f59");
+    clothing(coat, [[.059,.114,.048,-.25],[.17,.123,.054,-.25],[.189,.109,.046,-.25]], "#596875");
+    de(coat, 0, .172, -.304, .155, .009, .01, "#cec5ae");
+    for (const sign of [-1,1]) {
+      const x = sign * .126;
+      Jn(coat, [x,.114,.111], [x,.376,.136], .016, "#4a4b49");
+      Jn(coat, [x,.376,.136], [x,.49,.081], .016, "#444440");
+      Jn(coat, [x,.49,.081], [x,.491,-.09], .016, "#393937");
+    }
+    clothing(face, [[.47,.06,.058,.03],[.654,.057,.058,.043]]);
+    clothing(face, [
+      [.576,.05,.047,.078], [.618,.083,.092,.063], [.69,.098,.111,.055],
+      [.758,.099,.105,.043], [.815,.082,.083,.04],[.845,.04,.04,.041],
+    ], "#ffffff", 12);
+    for (const sign of [-1,1]) {
+      de(face, sign*.035,.701,.16,.013,.008,.006,"#241d1b");
+      de(face, sign*.037,.72,.158,.032,.006,.005,"#5b4538");
+      de(face, sign*.097,.67,.042,.018,.047,.027,"#e6d0c3");
+    }
+    de(face, 0,.665,.162,.021,.029,.023,"#f1dfd1");
+    de(face, 0,.634,.157,.04,.005,.008,"#9e6659");
+    clothing(hair, [[-.037,.078,.075,-.051],[.018,.104,.11,-.013],
+      [.08,.113,.12],[.134,.095,.101,.008],[.166,.042,.053,.01]], "#ffffff", 10);
+    clothing(arm, [[-.304,.057,.062],[-.255,.066,.069],[-.064,.073,.077],[.017,.066,.07],[.053,.038,.043]]);
+    clothing(sleeve, [[-.251,.04,.043],[-.202,.051,.055],[-.039,.063,.064],[.045,.051,.051]]);
+    clothing(sleeve, [[-.263,.044,.045],[-.236,.046,.049]], "#c5c1be");
+    clothing(hand, [[-.124,.018,.027,.007],[-.068,.034,.048],[-.012,.032,.035],[.024,.032,.032]]);
+    clothing(thigh, [[-.463,.062,.074],[-.401,.073,.086],[-.173,.083,.098],[.008,.078,.09]]);
+    clothing(shin, [[-.418,.057,.062],[-.348,.061,.07],[-.175,.074,.086,-.015],[.032,.069,.078]]);
+    clothing(shoe, [[-.081,.065,.135,.047],[-.056,.068,.138,.047]], "#dedbd3");
+    clothing(shoe, [[-.058,.068,.135,.047],[-.022,.065,.135,.043],[.036,.056,.08,-.006]], "#373e46");
+    de(shoe, 0,.005,.103,.067,.013,.032,"#aaafb4");
+    return {
+      torso: rn(coat), head: rn(face), hair: rn(hair), arms: rn(arm), sleeves: rn(sleeve),
+      hands: rn(hand), thighs: rn(thigh), shins: rn(shin), shoes: rn(shoe),
+    };
   }
   function dm(n, t) {
     let e = new Ft();
@@ -17434,32 +17789,47 @@ ${P.fragmentShader}`.replace(
         D
       );
     }
-    let d = u("Student jackets and backpacks", l.torso, c),
-      f = u("Student heads", l.head, c),
-      g = u("Student arms", l.arms, c * 2),
-      A = u("Student legs", l.legs, c * 2),
-      m = new Rn(0.31, 8);
-    m.rotateX(-Math.PI / 2);
-    let p = new we(
-      m,
-      new Ce({
-        color: "#263d2d",
-        opacity: 0.14,
-        transparent: !0,
-        depthWrite: !1,
-      }),
-      c,
-    );
-    ((p.count = 0), (p.frustumCulled = !1), e.add(p));
-    let y = new pe(),
-      x = new pe(),
-      v = new pe(),
-      w = new O(),
-      b = new $t(),
-      S = new O(),
-      R = new O(),
-      _ = new Pt(),
-      M = new $t();
+    const d = u("Student jackets and backpacks", l.torso, c);
+    const heads = u("Student heads", l.head, c);
+    const hair = u("Student hair", l.hair, c);
+    const arms = u("Student upper arms", l.arms, c * 2);
+    const sleeves = u("Student sleeves", l.sleeves, c * 2);
+    const hands = u("Student hands", l.hands, c * 2);
+    const thighs = u("Student thighs", l.thighs, c * 2);
+    const shins = u("Student shins", l.shins, c * 2);
+    const shoes = u("Student shoes", l.shoes, c * 2);
+    const groups = [d, heads, hair, arms, sleeves, hands, thighs, shins, shoes];
+    for (const mesh of groups) mesh.receiveShadow = true;
+    d.castShadow = heads.castShadow = thighs.castShadow = shins.castShadow = true;
+    const contact = contactShadows("Student contact shadows", c * 3, .43);
+    e.add(contact);
+    const root = new pe(), local = new pe(), world = new pe();
+    const pos = new O(), axis = new O(), size = new O();
+    const rot = new $t(), yaw = new $t(), tilt = new $t();
+    let newOccupant = false;
+    const legs = ["#313e50", "#2f3436", "#65584f", "#3b5267", "#333035"];
+    const hairColors = ["#271e19", "#4d3528", "#151515", "#77503a", "#b68b56", "#281b15"];
+    for (const [index,person] of o.entries()) {
+      person.jacket = new Pt(person.jacket);
+      person.skin = new Pt(person.skin);
+      person.pants = new Pt(legs[index % legs.length]);
+      person.hair = new Pt(hairColors[index % hairColors.length]);
+      person.hairScale = [.92, 1.3, 1.65, 1.06][index % 4];
+      person.stepLength = .685 * person.scale;
+      person.walk = 0;
+      person.offsetX = person.offsetZ = 0;
+      person.initial = true;
+    }
+
+    // All joints are expressed in the walker's coordinates. A single root
+    // matrix covers body scale and direction. Reuse scratch transforms.
+    function joint(mesh, index, x, y, z, pitch, tint, twist = 0, height = 1) {
+      rot.setFromAxisAngle(lm, pitch);
+      if (twist) rot.premultiply(tilt.setFromAxisAngle(cm, twist));
+      local.compose(pos.set(x, y, z), rot, size.set(1, height, 1));
+      mesh.setMatrixAt(index, world.multiplyMatrices(root, local));
+      if (tint && newOccupant) mesh.setColorAt(index, tint);
+    }
     function E(C) {
       let P = 1;
       for (; P < C.distances.length - 1 && C.distances[P] < C.distance;) P++;
@@ -17476,72 +17846,130 @@ ${P.fragmentShader}`.replace(
         ),
       };
     }
-    function T(C, P) {
-      let I = St.clamp(C, 0, 0.1),
-        D = 0;
-      for (let L of o) {
-        if (L.pause > 0) L.pause -= I;
+    const shown = [];
+    function T(delta, observer) {
+      const dt = St.clamp(delta, 0, .1);
+      const turnWeight = 1 - Math.exp(-dt*7), stepWeight = 1 - Math.exp(-dt*12);
+      let count = 0, remapped = false;
+      for (const person of o) {
+        if (person.pause > 0) person.pause -= dt;
         else {
-          let rt = L.speed * I;
-          ((L.distance += rt * L.direction),
-            (L.phase += rt * 3.1),
-            (L.distance >= L.route.length || L.distance <= 0) &&
-              ((L.distance = St.clamp(L.distance, 0, L.route.length)),
-              (L.direction *= -1),
-              (L.pause = 0.6 + s() * 1.5)));
+          const travel = person.speed * dt;
+          person.distance += travel * person.direction;
+          person.phase = (person.phase + Math.PI * travel / person.stepLength) % (2 * Math.PI);
+          if (person.distance >= person.route.length || person.distance <= 0) {
+            person.distance = St.clamp(person.distance, 0, person.route.length);
+            person.direction *= -1;
+            person.pause = .6 + s() * 1.5;
+          }
         }
-        let z = E(L);
-        if (
-          ((L.x = z.x),
-          (L.z = z.z),
-          (L.yaw +=
-            Math.atan2(Math.sin(z.yaw - L.yaw), Math.cos(z.yaw - L.yaw)) *
-            (1 - Math.exp(-I * 7))),
-          P && Math.hypot(z.x - P.x, z.z - P.z) > 125)
-        )
-          continue;
-        let N = t.groundHeight(z.x, z.z),
-          Z = L.pause <= 0,
-          Y = Z ? Math.sin(L.phase) * 0.4 : 0,
-          nt = Z ? Math.abs(Math.sin(L.phase)) * 0.023 : 0;
-        (w.set(z.x, N + nt, z.z),
-          b.setFromAxisAngle(cm, L.yaw),
-          S.setScalar(L.scale),
-          y.compose(w, b, S),
-          d.setMatrixAt(D, y),
-          f.setMatrixAt(D, y),
-          d.setColorAt(D, _.set(L.jacket)),
-          f.setColorAt(D, _.set(L.skin)));
-        for (let rt of [-1, 1]) {
-          let st = D * 2 + (rt > 0 ? 1 : 0);
-          (M.setFromAxisAngle(lm, Y * rt),
-            w.set(rt * 0.267, 1.37, 0),
-            x.compose(w, M, S.setScalar(1)),
-            v.multiplyMatrices(y, x),
-            g.setMatrixAt(st, v),
-            g.setColorAt(st, _.set(L.jacket)),
-            M.setFromAxisAngle(lm, -Y * rt),
-            w.set(rt * 0.124, 0.84, 0),
-            x.compose(w, M, S),
-            v.multiplyMatrices(y, x),
-            A.setMatrixAt(st, v));
+
+        const path = E(person);
+        person.walk += ((person.pause <= 0 ? 1 : 0) - person.walk) * stepWeight;
+        if (person.initial) person.yaw = path.yaw;
+        const turn = path.yaw - person.yaw;
+        person.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * turnWeight;
+        const rangeSq = observer ? (path.x-observer.x)**2 + (path.z-observer.z)**2 : 0;
+        if (rangeSq > 125*125) continue;
+
+        // Stay close to the path, but use its width when two people pass.
+        const sn = Math.sin(person.yaw), cs = Math.cos(person.yaw);
+        let ox = -.27 * cs, oz = .27 * sn;
+        for (let id = 0; id < count; id++) {
+          const other = shown[id];
+          const dx = path.x + ox - other.x, dz = path.z + oz - other.z;
+          if (dx * dx + dz * dz > .45) continue;
+          const separation = Math.hypot(dx, dz);
+          if (separation < .03) {
+            ox += .64 * cs;
+            oz -= .64 * sn;
+          } else {
+            const push = .665 / separation - 1;
+            ox += dx * push;
+            oz += dz * push;
+          }
         }
-        (R.set(
-          t.groundHeight(z.x - 0.35, z.z) - t.groundHeight(z.x + 0.35, z.z),
-          0.7,
-          t.groundHeight(z.x, z.z - 0.35) - t.groundHeight(z.x, z.z + 0.35),
-        ).normalize(),
-          b.setFromUnitVectors(cm, R),
-          w.set(z.x, N + 0.035, z.z),
-          S.setScalar(L.scale),
-          v.compose(w, b, S),
-          p.setMatrixAt(D, v),
-          D++);
+        const reduction = Math.max(1, Math.hypot(ox, oz) / .59);
+        ox /= reduction;
+        oz /= reduction;
+        if (t.blocked(path.x + ox, path.z + oz, .32)) ox = oz = 0;
+        const smooth = person.initial ? 1 : stepWeight;
+        person.initial = false;
+        person.offsetX += (ox - person.offsetX) * smooth;
+        person.offsetZ += (oz - person.offsetZ) * smooth;
+        person.x = path.x + person.offsetX;
+        person.z = path.z + person.offsetZ;
+        newOccupant = shown[count] !== person;
+        if (newOccupant) remapped = true;
+        shown[count] = person;
+
+        const {x,z,phase,walk,scale} = person;
+        const ground = t.groundHeight(x,z);
+        // The centre follows the exact terrain every frame. The foot slope
+        // changes slowly for distant walkers over a fraction of a stride.
+        if (rangeSq < 30*30 || person.gradeX === undefined ||
+            (x-person.gradeX)**2 + (z-person.gradeZ)**2 > .12*.12) {
+          person.gradeX = x;
+          person.gradeZ = z;
+          person.dx = t.groundHeight(x-.3,z) - t.groundHeight(x+.3,z);
+          person.dz = t.groundHeight(x,z-.3) - t.groundHeight(x,z+.3);
+        }
+        const {dx,dz} = person;
+        axis.set(dx,.6,dz).normalize();
+        yaw.setFromAxisAngle(cm, person.yaw);
+        root.compose(pos.set(x,ground,z), yaw, size.setScalar(scale));
+        const hip = .938 - .074 * Math.cos(phase) ** 2 * walk;
+        const sway = .016 * Math.sin(phase) * walk;
+        const twist = .086 * Math.cos(phase) * walk;
+        joint(d,count,sway,hip,0,.028*walk,person.jacket,twist);
+        joint(heads,count,sway,hip,.014*walk,0,person.skin,twist*.3);
+        const hairY = hip + .705 - .084 * (person.hairScale - 1);
+        joint(hair,count,sway,hairY,.034+.014*walk,0,person.hair,twist*.3,person.hairScale);
+        const groundRot = rot.setFromUnitVectors(cm,axis).multiply(yaw);
+        world.compose(pos.set(x,ground+.03,z),groundRot,size.set(.88*scale,1,1.08*scale));
+        contact.setMatrixAt(count*3,world);
+
+        for (const side of [-1,1]) {
+          const id = count * 2 + (side > 0 ? 1 : 0);
+          const arm = .095 + .31 * side * Math.cos(phase) * walk;
+          const elbow = arm - .32 - .095 * walk;
+          const ax = side * .221 + sway, ay = hip + .432, az = .019 - side * twist * .2;
+          const ey = ay - .287 * Math.cos(arm), ez = az - .287 * Math.sin(arm);
+          joint(arms,id,ax,ay,az,arm,person.jacket);
+          joint(sleeves,id,ax,ey,ez,elbow,person.jacket);
+          joint(hands,id,ax,ey-.26*Math.cos(elbow),ez-.26*Math.sin(elbow),elbow,person.skin);
+
+          // During contact, foot travel cancels root motion. The swing phase
+          // eases the shoe forward and flexes the knee for ground clearance.
+          const cycle = (phase / Math.PI + (side < 0 ? 1 : 0)) % 2;
+          const swing = Math.max(0, cycle - 1);
+          const lift = Math.sin(Math.PI * swing) * walk;
+          const advance = cycle < 1 ? .5 - cycle : swing * swing * (3 - swing * 2) - .5;
+          const footZ = .685 * advance * walk;
+          const footX = side * .094;
+          const floor = St.clamp(-((footX*cs + footZ*sn)*dx + (footZ*cs - footX*sn)*dz) / .6, -.064, .064);
+          const ankle = .08 + .118 * lift + floor;
+          const drop = hip - ankle;
+          const reach = Math.max(.03, Math.hypot(drop,footZ));
+          const upper = .436, lower = .426;
+          const thighAngle = Math.atan2(footZ,drop) + Math.acos(St.clamp(
+            (upper*upper + reach*reach - lower*lower) / (2*upper*reach), -1, 1));
+          const kneeY = hip - upper * Math.cos(thighAngle);
+          const kneeZ = upper * Math.sin(thighAngle);
+          const shinAngle = Math.atan2(footZ - kneeZ,kneeY - ankle);
+          joint(thighs,id,footX,hip,0,-thighAngle,person.pants);
+          joint(shins,id,footX,kneeY,kneeZ,-shinAngle,person.pants);
+          joint(shoes,id,footX,ankle,footZ,.28*lift*Math.cos(swing*Math.PI),null);
+          local.compose(pos.set(footX,floor+.027,footZ+.049),rot.identity(),
+            size.set(.267,1,.46).multiplyScalar(1-.36*lift));
+          contact.setMatrixAt(count*3+1+(side>0?1:0),world.multiplyMatrices(root,local));
+        }
+        count++;
       }
-      ((d.count = f.count = p.count = D), (g.count = A.count = D * 2));
-      for (let L of [d, f, g, A, p])
-        ((L.instanceMatrix.needsUpdate = !0),
-          L.instanceColor && (L.instanceColor.needsUpdate = !0));
+      d.count = heads.count = hair.count = count;
+      arms.count = sleeves.count = hands.count = thighs.count = shins.count = shoes.count = count * 2;
+      uploadActorInstances(contact, count*3);
+      for (const mesh of groups) uploadActorInstances(mesh, mesh.count, remapped);
     }
     return (
       T(0, { x: 150, z: 200 }),
@@ -17835,7 +18263,7 @@ ${P.fragmentShader}`.replace(
     ((o.width = 256), (o.height = 96));
     let r = o.getContext("2d"),
       [a, c] = mm(n.ring),
-      l = e.groundHeight(a, c) + (n.short === "DC" ? 5.8 : 13),
+      l = e.groundHeight(a, c) + (n.type==="water" ? .2 : n.short === "DC" ? 5.8 : 13),
       h = (g) => 96 * (0.5 - Math.atan(g) / Math.PI),
       u = [];
     for (let g of t.buildings) {
@@ -18112,7 +18540,7 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
   async function pb() {
     (Pl(12, "Opening the campus map\u2026"), await Il());
     let n = await fb(),
-      t = r0(n),
+      t,
       e,
       mapView = null;
     try {
@@ -18133,7 +18561,8 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
         "Illustrated University of Waterloo campus",
       );
       document.body.classList.add("map-view");
-      mapView = window.makeMapView(Zn, n);
+      // Build the map after the survey corrections have been applied.
+      mapView = true;
       e = {
         shadowMap: {},
         getContext: () => ({ getExtension: () => null }),
@@ -18169,7 +18598,20 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
     let d = h.buildings.find((F) => F.short === "NRB");
     (d && n.buildings.push({ ...d, ring: du }),
       n.areas.push(...h.constructionAprons));
+    // Search, walking routes and the map must use the same outlines as collision.
+    // Copy only the geographical fields, leaving renderer state out of the index.
+    const corrected = new Map(h.buildings.map(b => [b.id,b]));
+    for (const b of n.buildings) {
+      const source = corrected.get(b.id);
+      if (!source || source===b || b.short==="NRB") continue;
+      for (const key of ["ring","height","minHeight","renderHeight","aliases"])
+        if (source[key] !== undefined) b[key]=source[key];
+    }
+    t = r0(n);
+    if (mapView) mapView = window.makeMapView(Zn,n);
     let f = gm(h, n, c);
+    const strauss = n.areas.find(area=>area.id===39945662);
+    if (!mapView && strauss) WaterlooWater.shade(h,c.sky,lb(strauss,n,h));
     h.group.traverse(node => {
       if (node.isInstancedMesh && /crowns$/.test(node.name))
         WaterlooDaylight.animateLeaves(node.material,c.sky.uTime);
