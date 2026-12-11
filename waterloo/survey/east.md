@@ -36,4 +36,10 @@ The base geometry uses [OpenStreetMap](https://www.openstreetmap.org/copyright) 
 
 ## Checks
 
-Rendered current and previous scenes in Chrome and inspected street-level and overhead viewpoints. Sampled 13 points along each of the four mapped main stairs at a collision radius of 0.34 m. All were unobstructed and moved monotonically through the flight. Tested clear passage under both engineering bridges, collision with the three modelled bridge piers and solids inside all five building groups, and finite vertex attributes in the twelve east-side geometry batches. These checks concern exterior navigation. They do not validate interiors, accessible routes or survey-grade geometry.
+Rendered current and previous scenes in Chrome and inspected street-level and overhead viewpoints. For a repeatable check of the current scene, run `node east-checks.cjs` from `waterloo/survey` with Node, `playwright-core` and Google Chrome installed. Set `PW_CHANNEL` to select another installed Playwright browser channel. Add `--verbose` for individual route results in metres. The script instruments the local page in memory and exits with a nonzero status on failure.
+
+* Sample 21 mapped exterior paths at intervals of at most 0.23 m and four main stair runs at quarter-step intervals. The collision radius is 0.34 m. Six paths terminate against walls, so the checks stop 0.6 m short of those endpoints. Test both engineering underpasses, three bridge piers, building solids and the twelve exterior geometry batches.
+* Compare the simulated walking height with the terrain triangles, landing slabs and stair treads, compensating for the deliberate 4 cm terrain offset. The limit is 0.24 m for both height disagreement and the change between adjacent samples. The finer terrain beside E5 and CMH reduced the largest discrepancy on the E5 terrace from 0.477 to 0.115 m. The largest remaining difference across 3,098 samples was 0.18 m at RCH stair edges.
+* Advance pedestrians and traffic for 600 updates at six viewpoints. Check instance counts, finite transforms, pedestrian separation and obstructions, and a 0.12 m limit on the lower shoe's distance from simulated ground.
+
+These checks concern exterior navigation. They do not validate interiors, accessible routes or survey-grade geometry.
