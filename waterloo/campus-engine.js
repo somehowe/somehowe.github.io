@@ -5039,6 +5039,7 @@
     }
     let c = e(a, 24),
       l = a.find((A) => A.id === 182950655);
+    const couttsNorth = a.find((run) => run.id === 182950660);
     function h(A, m, p, y = !1) {
       let x = -1 / 0,
         v = p;
@@ -5077,6 +5078,21 @@
               Math.max(0, R - b.width / 2),
             );
           ((w *= xl(Li(_ / 0.75, 0, 1))), (v = St.lerp(v, b.y + b.rise, w)));
+        }
+      }
+      // RCH north. The building pad otherwise pushes through the lower
+      // vestibule and the plaza. Register the grade to the averaged north
+      // stair, preserving its individual treads and the clearance beneath.
+      if (couttsNorth && A > 239 && A < 284 && m > 94 && m < 128) {
+        const run = couttsNorth;
+        const along = (A - run.x) * run.dx + (m - run.z) * run.dz;
+        const across = (m - run.z) * run.dx - (A - run.x) * run.dz;
+        const apron = Math.max(across - run.width / 2 - 0.04, along - run.span);
+        const boundary = Math.min(along + 9, run.span + 12 - along, across + 6, 10 - across);
+        if (apron > 0 && boundary > 0) {
+          const blend = xl(Li(apron / 1.25, 0, 1)) * xl(Li(boundary / 2.75, 0, 1));
+          const grade = run.y + run.rise * Li(along / run.span, 0, 1);
+          v = St.lerp(v, grade, blend);
         }
       }
       return v;
@@ -5974,6 +5990,7 @@
     n.box(l, e + 15.08, h, 3.2, 0.18, 3.2, "#bac3bb", c);
   }
   function Yp(n, t) {
+    if (window.WaterlooCentral?.pacShell) return new Ft();
     let e = n.buildings.find((l) => Number(l.id) === yu);
     if (!e) return new Ft();
     let i = Op(),
@@ -8099,15 +8116,15 @@
     return e;
   }
   var rs = {
-    lawn: "#87ad57",
-    grass: "#91b65d",
-    park: "#80a954",
+    lawn: "#728c4e",
+    grass: "#7a9855",
+    park: "#6a8843",
     wood: "#6b9157",
     pitch: "#6d995a",
-    parking: "#777e7d",
-    plaza: "#bdbaac",
+    parking: "#646868",
+    plaza: "#b8b4a9",
     flowerbed: "#746044",
-    water: "#5aafbc",
+    water: "#486d6f",
   };
   function on(n, t, e) {
     let i = !1;
@@ -8769,10 +8786,10 @@
             : w
               ? "#767e77"
               : v
-                ? "#69737a"
+                ? "#55585b"
                 : p.surface === "asphalt" || p.type === "cycleway"
                   ? "#959a9a"
-                  : "#d8cdbb")),
+                  : "#bdb8ad")),
         a.stroke(),
         jp(a, p, t, c, l),
         v &&
@@ -8837,7 +8854,7 @@
       y.push(x.r * T, x.g * T, x.b * T);
     }
     (m.setAttribute("color", new Bt(y, 3)), m.computeVertexNormals());
-    let v = A ? new zt({ map: A, vertexColors: !0 }) : i,
+    let v = A ? new CampusThree.MeshStandardMaterial({ map: A, vertexColors: true, roughness: .94 }) : i,
       w = () => {};
     if (A) {
       let _ = new Le(-64, -64, 64, 64),
@@ -8893,6 +8910,18 @@ ${P.fragmentShader}`.replace(
           float lawn=smoothstep(.015,.07,sampledDiffuseColor.g-sampledDiffuseColor.r);
           float mow=sin(dot(vCampusXZ,vec2(.47,.29))+.35*macroVariation);
           sampledDiffuseColor.rgb*=1.0+speck*mix(.16,.28,lawn)+macroVariation*mix(.025,.16,lawn)+lawn*mow*.026;
+          // Surface grain uses metres so it does not stretch when changing atlas.
+          float road=1.-smoothstep(.105,.185,sampledDiffuseColor.r);
+          float slab=smoothstep(.32,.47,sampledDiffuseColor.r)*(1.-lawn);
+          vec2 paving=dcUV/1.68;
+          vec2 lineWidth=max(fwidth(paving),vec2(.002));
+          vec2 lines=1.-smoothstep(vec2(.002),lineWidth+.005,abs(fract(paving+.5)-.5));
+          float seam=max(lines.x,lines.y)*(1.-smoothstep(.04,.2,max(lineWidth.x,lineWidth.y)));
+          float grit=texture2D(uGrain,vCampusXZ*1.55).r-.5;
+          float patches=texture2D(uGrain,vCampusXZ*.028).r-.5;
+          float blades=texture2D(uGrain,vCampusXZ*vec2(.7,1.55)).r-.5;
+          sampledDiffuseColor.rgb*=1.+grit*(.15+.25*road)+patches*(.10+.26*lawn)
+            +blades*lawn*.36-seam*.18*slab;
           diffuseColor *= sampledDiffuseColor;
         #endif`,
             )));
@@ -11323,7 +11352,7 @@ ${P.fragmentShader}`.replace(
     let y = n.buildings?.find((B) => /Student Life Centre/i.test(B.name || ""));
     if (y) {
       let B = Hi(y, t, n);
-      p.push({ ...B, count: 38, radius: 32 });
+      p.push({ ...B, count: 11, radius: 40 });
     }
     let x = null,
       v = 1 / 0;
@@ -11333,7 +11362,7 @@ ${P.fragmentShader}`.replace(
           let X = (k[0] - 200) ** 2 + (k[1] + 150) ** 2;
           X >= v || d(...k) || ((v = X), (x = k));
         }
-    (x && p.push({ x: x[0], z: x[1], count: 40, radius: 42 }),
+    (x && p.push({ x: x[0], z: x[1], count: 13, radius: 54 }),
       n.areas?.some((B) => B.id === "sju-courtyard") &&
         p.push({ x: -146, z: 231, count: 9, radius: 9 }),
       n.buildings?.some((B) => B.short === "NRB") &&
@@ -17579,18 +17608,18 @@ ${P.fragmentShader}`.replace(
       night: 0,
     },
     afternoon: {
-      top: "#3188d5",
-      middle: "#79bce9",
-      horizon: "#c6e2f4",
+      top: "#2268ad",
+      middle: "#71add7",
+      horizon: "#d7e2e6",
       cloudLight: "#fffef8",
-      cloudShade: "#bacfe2",
+      cloudShade: "#a3b1c0",
       sunColor: "#fff5df",
       skyLight: "#e2f2ff",
       groundLight: "#e0d9cb",
       direction: [-0.35, 0.81, 0.68],
       sun: 2.9,
-      ambient: 2.65,
-      fog: 44e-5,
+      ambient: 1.94,
+      fog: 8.3e-4,
       exposure: 0.95,
       night: 0,
     },
@@ -17627,47 +17656,6 @@ ${P.fragmentShader}`.replace(
       night: 1,
     },
   };
-  function rb() {
-    let n = document.createElement("canvas");
-    ((n.width = 2048), (n.height = 512));
-    let t = n.getContext("2d"),
-      e = 8731,
-      i = () => (
-        (e = (Math.imul(e, 1664525) + 1013904223) >>> 0),
-        e / 4294967296
-      );
-    for (let o = 0; o < 22; o++) {
-      let r = i() * n.width,
-        a = 182 + i() * 57,
-        c = 72 + i() * 125,
-        l = 4 + i() * 8,
-        h = 9 + Math.floor(i() * 7);
-      for (let u = 0; u < h; u++) {
-        let d = r + (i() - 0.5) * c * 1.5,
-          f = a + (i() - 0.5) * l,
-          g = c * (0.16 + i() * 0.2),
-          A = l * (0.45 + i() * 0.65),
-          m = t.createLinearGradient(0, f - A, 0, f + A);
-        (m.addColorStop(0, "rgba(255,255,255,0.64)"),
-          m.addColorStop(0.55, "rgba(225,225,225,0.68)"),
-          m.addColorStop(1, "rgba(130,130,130,0.30)"),
-          (t.fillStyle = m));
-        for (let p of [-n.width, 0, n.width])
-          (t.beginPath(),
-            t.ellipse(d + p, f, g, A, 0, 0, Math.PI * 2),
-            t.fill());
-      }
-    }
-    let s = new ye(n);
-    return (
-      (s.wrapS = Xe),
-      (s.wrapT = hi),
-      (s.colorSpace = oi),
-      (s.minFilter = fn),
-      (s.magFilter = Ze),
-      s
-    );
-  }
   function ab(n) {
     let t = [],
       e = [],
@@ -17719,7 +17707,7 @@ ${P.fragmentShader}`.replace(
       a
     );
   }
-  function pm(n, t) {
+  function pm(n, t, origin) {
     let e = {
         uTop: { value: new Pt() },
         uMiddle: { value: new Pt() },
@@ -17730,7 +17718,7 @@ ${P.fragmentShader}`.replace(
         uSunDirection: { value: new O() },
         uNight: { value: 0 },
         uTime: { value: 0 },
-        uClouds: { value: rb() },
+        uClouds: { value: WaterlooDaylight.clouds(CampusThree) },
       },
       i = new Tn({
         uniforms: e,
@@ -17758,13 +17746,13 @@ ${P.fragmentShader}`.replace(
         float sunAlignment = max(dot(direction, uSunDirection), 0.0);
         float glow = pow(sunAlignment, 10.0) * 0.12 + pow(sunAlignment, 90.0) * 0.18;
         color += uSunColor * glow * mix(1.0, 0.12, uNight);
-        vec2 cloudUV = vec2(atan(direction.z, direction.x) / 6.2831853 + 0.5 + uTime * 0.00035,
-          asin(clamp(direction.y, -1.0, 1.0)) / 3.1415927 + 0.5);
+        vec2 cloudUV = direction.xz * vec2(.094,.13) / max(.063, height + .045)
+          + vec2(.00041,.00017) * uTime + vec2(.35,.215);
         vec4 cloud = texture2D(uClouds, cloudUV);
         vec3 cloudColor = mix(uCloudShade, uCloudLight, smoothstep(0.20, 1.0, cloud.r));
-        float cloudAlpha = cloud.a * smoothstep(0.01, 0.10, direction.y);
-        color = mix(color, cloudColor, cloudAlpha * mix(0.87, 0.58, uNight));
-        float disc = smoothstep(0.99975, 0.99991, sunAlignment);
+        float cloudAlpha = cloud.a * smoothstep(0.025, 0.20, direction.y);
+        color = mix(color, cloudColor, cloudAlpha * mix(0.87, 0.33, uNight));
+        float disc = smoothstep(0.999977, 0.999993, sunAlignment);
         color += uSunColor * disc * mix(1.7, 0.72, uNight) * (1.0 - cloudAlpha * 0.8);
         gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
@@ -17772,7 +17760,7 @@ ${P.fragmentShader}`.replace(
     `,
       }),
       s = new Nt(new Qe(1, 48, 28), i);
-    ((s.name = "Painted summer sky"),
+    ((s.name = "Waterloo sky"),
       (s.frustumCulled = !1),
       (s.renderOrder = -100),
       n.add(s));
@@ -17804,10 +17792,16 @@ ${P.fragmentShader}`.replace(
       d = new O(),
       f = new O(0, 1, 0),
       g = performance.now(),
-      A = "afternoon";
+      A = "afternoon", live = false, nextMinute = 0;
     function m(y) {
-      let x = Object.hasOwn(fm, y) ? y : "afternoon",
-        v = fm[x];
+      live = y === "live";
+      nextMinute = Date.now() + 60000;
+      const sample = WaterlooDaylight.sample(y, origin);
+      const x = Object.hasOwn(fm, sample.key) ? sample.key : "afternoon";
+      const v = fm[x];
+      // Below the horizon retain a weak, cool night fill for navigation.
+      const daylight = sample.altitude > 0;
+      const direction = daylight ? sample.direction : fm.night.direction;
       ((A = x),
         e.uTop.value.set(v.top),
         e.uMiddle.value.set(v.middle),
@@ -17815,11 +17809,11 @@ ${P.fragmentShader}`.replace(
         e.uCloudLight.value.set(v.cloudLight),
         e.uCloudShade.value.set(v.cloudShade),
         e.uSunColor.value.set(v.sunColor),
-        (e.uNight.value = v.night),
-        l.fromArray(v.direction).normalize(),
+        (e.uNight.value = daylight ? 0 : 1),
+        l.fromArray(direction).normalize(),
         e.uSunDirection.value.copy(l),
         a.color.set(v.sunColor),
-        (a.intensity = v.sun),
+        (a.intensity = daylight ? v.sun * Math.min(1, sample.altitude / 5) : .52),
         r.color.set(v.skyLight),
         r.groundColor.set(v.groundLight),
         (r.intensity = v.ambient),
@@ -17829,6 +17823,7 @@ ${P.fragmentShader}`.replace(
         (o.visible = v.night > 0));
     }
     function p(y, x) {
+      if (live && Date.now() >= nextMinute) m("live");
       ((e.uTime.value = (performance.now() - g) / 1e3),
         h.copy(x || y.position),
         x || (h.y = 0),
@@ -17852,6 +17847,7 @@ ${P.fragmentShader}`.replace(
         update: p,
         sun: a,
         hemisphere: r,
+        sky: e,
         get time() {
           return A;
         },
@@ -17965,7 +17961,7 @@ ${P.fragmentShader}`.replace(
     let f = new ye(o);
     return ((f.colorSpace = ce), (f.wrapS = Xe), f);
   }
-  function gm(n, t) {
+  function gm(n, t, light) {
     let e = new Map(
         t.buildings.filter((h) => !h.part && h.short).map((h) => [h.short, h]),
       ),
@@ -17974,8 +17970,8 @@ ${P.fragmentShader}`.replace(
       o = { value: new Pt(1, 1, 1) },
       r = { value: new Pt() },
       a = { value: new Pt() };
-    function c(h, u) {
-      let d = h.uuid + "-" + u;
+    function c(h, u, mask) {
+      let d = h.uuid + "-" + u + "-" + mask;
       if (s.has(d)) return s.get(d);
       i.has(u) || i.set(u, lb(e.get(u) || e.get("DP"), t, n));
       let f = h.clone();
@@ -17983,27 +17979,34 @@ ${P.fragmentShader}`.replace(
         (f.onBeforeCompile = (g) => {
           (Object.assign(g.uniforms, {
             uProfile: { value: i.get(u) },
+            campusClouds: light.sky.uClouds, campusTime: light.sky.uTime,
+            campusSun: light.sky.uSunDirection, campusDark: light.sky.uNight,
             uSkyLow: r,
             uSkyHigh: a,
             uWindowLight: o,
           }),
             (g.vertexShader =
+              (mask==="vertex" ? "attribute float glazing; varying float vGlazing;\n" : "") +
               `varying vec3 vGlassPosition;
 ` +
               g.vertexShader.replace(
                 "#include <project_vertex>",
                 `#include <project_vertex>
- vGlassPosition=(modelMatrix*vec4(transformed,1.)).xyz;`,
+ vGlassPosition=(modelMatrix*vec4(transformed,1.)).xyz;
+ ${mask==="vertex" ? "vGlazing=glazing;" : ""}`,
               )),
             (g.fragmentShader =
+              (mask==="vertex" ? "varying float vGlazing;\n" : "") +
               `varying vec3 vGlassPosition; uniform sampler2D uProfile; uniform vec3 uSkyLow,uSkyHigh,uWindowLight;
+uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform vec3 campusSun;
 ` +
               g.fragmentShader.replace(
                 "#include <opaque_fragment>",
                 `
         #ifdef USE_COLOR
           // Blue-green panes are authored separately from neutral mullions, frit and brick.
-          float glaze=smoothstep(.025,.15,vColor.b-vColor.r)*smoothstep(.018,.115,vColor.g-vColor.r);
+          float glaze=${mask==="vertex" ? "vGlazing" : mask==="all" ? "1." :
+            "smoothstep(.025,.15,vColor.b-vColor.r)*smoothstep(.018,.115,vColor.g-vColor.r)"};
           if(glaze>.005){
             vec3 viewRay=normalize(vGlassPosition-cameraPosition);
             vec3 surfaceNormal=inverseTransformDirection(normal,viewMatrix);
@@ -18011,16 +18014,21 @@ ${P.fragmentShader}`.replace(
             vec2 uv=vec2(atan(ray.z,ray.x)/6.2831853+.5,asin(clamp(ray.y,-1.,1.))/3.14159265+.5);
             vec4 skyline=texture2D(uProfile,uv);
             vec3 sky=mix(uSkyLow,uSkyHigh,smoothstep(-.04,.68,ray.y));
+            vec2 projection=ray.xz*vec2(.094,.13)/max(.063,ray.y+.045)
+              +vec2(.00041,.00017)*campusTime+vec2(.35,.215);
+            vec4 cloud=texture2D(campusClouds,projection);
+            sky=mix(sky,uWindowLight*(.62+.22*cloud.r),.5*cloud.a*smoothstep(.03,.25,ray.y));
+            sky+=pow(max(dot(campusSun,ray),0.),240.)*.59*(1.-campusDark);
             vec3 reflected=mix(sky,skyline.rgb*uWindowLight,skyline.a);
             float fresnel=pow(1.-abs(dot(viewRay,surfaceNormal)),3.);
-            float coverage=glaze*(.44+.26*fresnel);
+            float coverage=glaze*(.40+.42*fresnel);
             outgoingLight=mix(outgoingLight*.90,reflected*(.64+.36*vColor),coverage);
           }
         #endif
         #include <opaque_fragment>`,
               )));
         }),
-        (f.customProgramCacheKey = () => "campus-window-reflections"),
+        (f.customProgramCacheKey = () => "campus-window-reflections-" + mask),
         s.set(d, f),
         f
       );
@@ -18032,9 +18040,10 @@ ${P.fragmentShader}`.replace(
         !u && h.parent.name.startsWith("Quantum-Nano") && (u = "QNC"),
         !u && h.parent.name.startsWith("Engineering 5") && (u = "E5"),
         !u && h.name.startsWith("buildings-") && (u = "general"),
-        u && (h.material = c(h.material, u)));
+        u && (h.material = c(h.material, u, h.geometry.hasAttribute("glazing") ? "vertex" : h.userData.glazing ? "all" : "colour")));
     });
     function l(h) {
+      if(h==="live") h=light.time;
       let u = {
         afternoon: ["#b6d6e9", "#699fca", "#ffffff"],
         morning: ["#d4e0de", "#82b4d1", "#f4ecd8"],
@@ -18176,7 +18185,7 @@ ${P.fragmentShader}`.replace(
       r = new Ar(),
       a = new un(55, 1, 0.16, 3300);
     (r.add(a), (e.outputColorSpace = ce), (e.shadowMap.type = Fr));
-    let c = pm(r, e);
+    let c = pm(r, e, n.origin);
     (Pl(34, "Building the campus and its landmarks\u2026"), await Il());
     let l = location.hash === "#dc-streetview";
     jt("exit-dc-2014").hidden = !l;
@@ -18193,7 +18202,11 @@ ${P.fragmentShader}`.replace(
     let d = h.buildings.find((F) => F.short === "NRB");
     (d && n.buildings.push({ ...d, ring: du }),
       n.areas.push(...h.constructionAprons));
-    let f = gm(h, n);
+    let f = gm(h, n, c);
+    h.group.traverse(node => {
+      if (node.isInstancedMesh && /crowns$/.test(node.name))
+        WaterlooDaylight.animateLeaves(node.material,c.sky.uTime);
+    });
     r.add(h.group);
     let g = K0(ls, h),
       A = $0(ls, h, g),
@@ -19226,7 +19239,7 @@ ${P.fragmentShader}`.replace(
           cycling: K,
           riding: g.riding,
           flock: E.following,
-          time: Ue.time,
+          time: c.time,
           jacket: Ue.jacket,
           course: sky.active ? sky.course : null,
           gate: sky.index,
