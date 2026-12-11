@@ -37,6 +37,77 @@ window.WaterlooGrounds = (() => {
       return best;
     };
   }
+  // The campus panels are schematics, redrawn at runtime from the local map.
+  // No map tiles, logos or University photographs are used as textures.
+  function signTexture(T,world,board) {
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=512;
+    const ctx=canvas.getContext("2d");
+    if(!board){
+      ctx.fillStyle="#b5231e";ctx.fillRect(0,0,512,512);
+      ctx.strokeStyle="#fff";ctx.lineWidth=13;
+      ctx.beginPath();
+      for(let i=0;i<8;i++){
+        const a=Math.PI*(i+.5)/4;
+        ctx.lineTo(256+258*Math.cos(a),256+258*Math.sin(a));
+      }
+      ctx.closePath();ctx.stroke();
+      ctx.fillStyle="#fff";ctx.font="bold 175px Arial";ctx.textAlign="center";
+      ctx.fillText("STOP",256,319,386);
+    }else{
+      const {x,z,name}=board;
+      ctx.fillStyle="#e9eadd";ctx.fillRect(0,0,512,512);
+      ctx.save();ctx.translate(256-x,282-z);
+      for(const p of world.paths){
+        if(p.tunnel||p.points.length<2)continue;
+        ctx.beginPath();for(const point of p.points)ctx.lineTo(...point);
+        ctx.lineWidth=Math.max(1.5,p.width||2.5);
+        ctx.strokeStyle=p.type==="water"?"#63b0c0":roads.has(p.type)?"#949c9c":"#fff";ctx.stroke();
+      }
+      for(const b of world.buildings){
+        if(b.part)continue;
+        ctx.beginPath();for(const point of b.ring)ctx.lineTo(...point);
+        ctx.fillStyle="#626c70";ctx.fill();
+        if(!b.short||b.short.length>4 || !b.bounds)continue;
+        const [l,t,r,d]=b.bounds;if(r-l<20||d-t<10)continue;
+        ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillStyle="#fff";
+        ctx.fillText(b.short,(l+r)*.5,(t+d)*.5+3);
+      }
+      ctx.beginPath();ctx.arc(x,z,9,0,Math.PI*2);ctx.fillStyle="#d8472d";ctx.fill();
+      ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
+      ctx.restore();ctx.fillStyle="#1f2324";ctx.fillRect(0,0,512,87);
+      ctx.font="bold 35px Arial";ctx.fillStyle="#fcfcf7";ctx.fillText(name,17,57,475);
+      ctx.fillStyle="#f6c940";ctx.fillRect(0,87,512,9);
+    }
+    const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+    texture.anisotropy=4;return texture;
+  }
+  function stopSigns(T,scene,world,near,ground,add){
+    // OSM stop nodes sit on the travel line. Derive right-hand verge positions
+    // from way order and the mapped forward, backward or both direction tag.
+    const faces=[], frame=new T.CylinderGeometry(.5,.5,1,8,1,false,Math.PI/8);
+    for(const [kind,x,z,id,tags] of world.furniture||[]) {
+      if(kind!=="stop")continue;
+      const road=near(x,z,true);
+      if(!road||road.d>road.width*.5+3)continue;
+      for(const dir of tags.direction==="both"?[1,-1]:[tags.direction==="backward"?-1:1]){
+        const {dx,dz}=road, side=road.d<1?(road.width*.5+.57)*dir:0;
+        const a=x-dz*side, b=z+dx*side, base=ground(a,b);
+        const yaw=Math.atan2(-dx*dir,-dz*dir);
+        add(frame,a,base+1.225,b,.066,2.69,.066,yaw,"#a5a7a1");
+        add(frame,a,base+2.32,b,.79,.041,.79,yaw,"#bcbfbb",Math.PI*.5);
+        const o=new T.Object3D();
+        o.rotation.y=yaw;o.position.set(a-.023*dx*dir,base+2.32,b-.023*dz*dir);o.updateMatrix();
+        faces.push(o.matrix);
+      }
+    }
+    if(!faces.length)return;
+    const panel=new T.CircleGeometry(.396,8,Math.PI/8);
+    const mesh=new T.InstancedMesh(panel,new T.MeshLambertMaterial({map:signTexture(T,world)}),faces.length);
+    faces.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.name="Mapped campus furniture";
+    mesh.computeBoundingSphere();mesh.receiveShadow=true;scene.add(mesh);
+    return frame;
+  }
   function build({THREE:T,world,scene,ground,blocked,obstacles}) {
     const near=indexPaths(world), tiles=new Map();
     const mat=new T.MeshStandardMaterial({roughness:.78,metalness:.12});
@@ -44,14 +115,16 @@ window.WaterlooGrounds = (() => {
     const steel="#414948", silver="#9ea7a3", bronze="#443c36";
     const o=new T.Object3D();
     const add=(g,x,y,z,w,h,d,angle,colour,pitch=0)=>{
-      const key=Math.floor((x+90)/300)*100+Math.floor((z+80)/300)+(g===pole?10000:0);
+      const key=Math.floor((x+90)/300)*100+Math.floor((z+80)/300)+(g===pole?10000:g===cube?0:20000);
       if(!tiles.has(key))tiles.set(key,{geo:g,items:[]});
       o.position.set(x,y,z); o.rotation.set(pitch,angle,0,"YXZ"); o.scale.set(w,h,d); o.updateMatrix();
       tiles.get(key).items.push([o.matrix.clone(),colour]);
     };
+    stopSigns(T,scene,world,near,ground,add);
     world.crosswalks=[];
     const footprints=[];
     for(const [kind,x,z,id,tags] of world.furniture||[]) {
+      if(kind==="stop" || (kind==="board" && tags.name==="Peter Russell Rock Garden"))continue;
       const road=near(x,z,true), walk=near(x,z,false);
       if(kind==="crossing"){
         if(road && road.d<.9)
@@ -59,7 +132,7 @@ window.WaterlooGrounds = (() => {
         continue;
       }
       if(custom(x,z) || blocked(x,z,.12))continue;
-      const e=(kind==="stop"||kind==="street_lamp")?road||walk:walk||road;
+      const e=kind==="street_lamp"?road||walk:walk||road;
       if(!e) continue;
       const direction=compass.indexOf(tags.direction);
       const deg=direction!==-1?direction*22.5:parseFloat(tags.direction);
@@ -116,14 +189,13 @@ window.WaterlooGrounds = (() => {
         post(0,0,1.09,.65,steel,1.025);
         part(0,.94,-.24,.15,.22,.06,steel);
         obstacle(0,.3);
-      } else if(kind==="stop") {
-        post(0,0,2.56,.064,silver);
-        part(0,2.32,0,.69,.05,.69,"#f6f5ef",pole,Math.PI*.5);
-        part(0,2.32,.025,.64,.038,.64,"#b8281e",pole,Math.PI*.5);
       } else if(kind==="board") {
         for(const a of [-.51,.51])post(a,0,1.92,.068);
         part(0,1.32,0,1.06,1.18,.065,steel);
-        part(0,1.34,.036,.95,.94,.012,"#ddd7be");
+        const panel=new T.Mesh(new T.PlaneGeometry(.96,.96),
+          new T.MeshLambertMaterial({map:signTexture(T,world,{x,z,name:tags.name||"University of Waterloo"})}));
+        panel.position.set(x+.036*s,y+1.32,z+.036*c);
+        panel.rotation.y=yaw;panel.receiveShadow=true;scene.add(panel);
         part(0,1.86,.04,1,.09,.012,"#eebc3c");
       } else if(kind==="bicycle_repair_station"){
         post(0,0,1.18,.21,"#8e4231");

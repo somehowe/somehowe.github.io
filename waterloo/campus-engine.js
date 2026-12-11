@@ -6756,7 +6756,7 @@
           map: RA(),
           color: "#283c32",
           transparent: !0,
-          opacity: 0.25,
+          opacity: 0.38,
           depthWrite: !1,
         }),
         n.length,
@@ -6828,7 +6828,7 @@
             c.scale.set(_.breadth, _.size, _.breadth),
             c.updateMatrix(),
             (_.matrix = c.matrix.clone()),
-            (_.colour = l.clone().set(_.tint)));
+            (_.colour = l.clone().set(_.tint).multiplyScalar(x===2 ? .84 : .64)));
         for (let _ of [w, b, R])
           ((_.frustumCulled = !1), _.instanceMatrix.setUsage(pn));
         return (e.add(w, b, R), { wood: w, leaves: b, far: R, items: y });
@@ -8859,6 +8859,7 @@ ${P.fragmentShader}`.replace(
           float grit=texture2D(uGrain,vCampusXZ*1.55).r-.5;
           float patches=texture2D(uGrain,vCampusXZ*.028).r-.5;
           float blades=texture2D(uGrain,vCampusXZ*vec2(.7,1.55)).r-.5;
+          sampledDiffuseColor.rgb*=mix(vec3(1.),vec3(.86,.90,.94),lawn);
           sampledDiffuseColor.rgb*=1.+grit*(.15+.25*road)+patches*(.10+.26*lawn)
             +blades*lawn*.36-seam*.18*slab;
           diffuseColor *= sampledDiffuseColor;
@@ -18368,6 +18369,7 @@ ${P.fragmentShader}`.replace(
     return ((f.colorSpace = ce), (f.wrapS = Xe), f);
   }
   function gm(n, t, light) {
+    const grain = i0();
     let e = new Map(
         t.buildings.filter((h) => !h.part && h.short).map((h) => [h.short, h]),
       ),
@@ -18383,6 +18385,7 @@ ${P.fragmentShader}`.replace(
       let f = h.clone();
       return (
         (f.onBeforeCompile = (g) => {
+          if(mask==="wall") WaterlooSurfaces.stock(g,grain);
           (Object.assign(g.uniforms, {
             uProfile: { value: i.get(u) },
             campusClouds: light.sky.uClouds, campusTime: light.sky.uTime,
@@ -18411,14 +18414,14 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
                 `
         #ifdef USE_COLOR
           // Blue-green panes are authored separately from neutral mullions, frit and brick.
-          float glaze=${mask==="vertex" ? "vGlazing" : mask==="all" ? "1." :
+          float glaze=${mask==="vertex" ? "vGlazing" : mask==="all" ? "1." : mask==="wall" ? "0." :
             "smoothstep(.025,.15,vColor.b-vColor.r)*smoothstep(.018,.115,vColor.g-vColor.r)"};
           if(glaze>.005){
             vec3 viewRay=normalize(vGlassPosition-cameraPosition);
             vec3 surfaceNormal=inverseTransformDirection(normal,viewMatrix);
             vec3 ray=reflect(viewRay,surfaceNormal);
             vec2 uv=vec2(atan(ray.z,ray.x)/6.2831853+.5,asin(clamp(ray.y,-1.,1.))/3.14159265+.5);
-            vec4 skyline=texture2D(uProfile,uv);
+            vec4 skyline=textureLod(uProfile,uv,0.9);
             vec3 sky=mix(uSkyLow,uSkyHigh,smoothstep(-.04,.68,ray.y));
             vec2 projection=ray.xz*vec2(.094,.13)/max(.063,ray.y+.045)
               +vec2(.00041,.00017)*campusTime+vec2(.35,.215);
@@ -18440,13 +18443,15 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
       );
     }
     n.group.traverse((h) => {
+      if (h.name==="Tree trunks and boughs") WaterlooSurfaces.wood(h.material,grain);
       if (!h.isMesh || !h.geometry.attributes.color) return;
       let u = h.userData.landmark;
       (!u && h.parent.name.startsWith("Davis Centre") && (u = "DC"),
         !u && h.parent.name.startsWith("Quantum-Nano") && (u = "QNC"),
         !u && h.parent.name.startsWith("Engineering 5") && (u = "E5"),
         !u && h.name.startsWith("buildings-") && (u = "general"),
-        u && (h.material = c(h.material, u, h.geometry.hasAttribute("glazing") ? "vertex" : h.userData.glazing ? "all" : "colour")));
+        u && (h.material = c(h.material, u, h.geometry.hasAttribute("glazing") ? "vertex" : h.userData.glazing ? "all" :
+          u==="general" && !h.name.startsWith("buildings-windows-") ? "wall" : "colour")));
     });
     function l(h) {
       if(h==="live") h=light.time;
@@ -18622,7 +18627,10 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
     if (mapView) mapView = window.makeMapView(Zn,n);
     let f = gm(h, n, c);
     const strauss = n.areas.find(area=>area.id===39945662);
-    if (!mapView && strauss) WaterlooWater.shade(h,c.sky,lb(strauss,n,h));
+    if (!mapView && strauss) {
+      const probe=(x,z)=>lb({ring:[[x-4,z-4],[x+4,z-4],[x+4,z+4],[x-4,z+4]],type:"water"},n,h);
+      WaterlooWater.shade(h,c.sky,lb(strauss,n,h),probe(-58,120),probe(-28,406));
+    }
     h.group.traverse(node => {
       if (node.isInstancedMesh && /crowns$/.test(node.name))
         WaterlooDaylight.animateLeaves(node.material,c.sky.uTime);

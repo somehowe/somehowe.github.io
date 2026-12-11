@@ -114,19 +114,20 @@ window.WaterlooWater = (() => {
         const [x,z]=p.points[i-1],[u,v]=p.points[i],dx=u-x,dz=v-z;
         if(x< -850||x>800||z< -450||z>850)continue;
         const length=Math.hypot(dx,dz),count=Math.ceil(length/2.15);
-        const side=(p.width||6)*.49;
+        const side=(p.width||6)*.51;
         const at=(t,d)=>{
           const a=x+t*dx, b=z+t*dz;
-          return [a+dz/length*d,height(a,b)+.086,b-dx/length*d];
+          const ax=a+dz/length*d,bz=b-dx/length*d;
+          return [ax,Math.max(height(a,b)+.089,height(ax,bz)+.072),bz];
         };
         for(let j=0;j<count;j++){
-          const l=(j-.04)/count,r=(j+1.04)/count;
+          const l=(j-.22)/count,r=(j+1.22)/count;
           batch.quad(at(l,side),at(r,side),at(r,-side),at(l,-side),"#32514b");
         }
       }
     }
   }
-  function shade(campus,sky,profile) {
+  function shade(campus,sky,profile,north,south) {
     const mesh=campus.group.getObjectByName("water");
     if(!mesh)return;
     const m=mesh.material;
@@ -134,10 +135,10 @@ window.WaterlooWater = (() => {
     m.customProgramCacheKey=()=>"waterloo-water-ripples";
     m.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,{uCampusTime:sky.uTime,uColour:sky.uHorizon,
-        uHigh:sky.uMiddle,uSolar:sky.uSunDirection,uRipple:sky.uClouds,uView:{value:profile}});
+        uHigh:sky.uMiddle,uSolar:sky.uSunDirection,uRipple:sky.uClouds,uView:{value:profile},uMid:{value:north},uLow:{value:south}});
       shader.vertexShader="varying vec3 vWater;\n"+shader.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\nvWater=position;");
-      shader.fragmentShader="varying vec3 vWater; uniform float uCampusTime; uniform vec3 uColour,uHigh,uSolar; uniform sampler2D uRipple,uView;\n"+
+      shader.fragmentShader="varying vec3 vWater; uniform float uCampusTime; uniform vec3 uColour,uHigh,uSolar; uniform sampler2D uRipple,uView,uMid,uLow;\n"+
         shader.fragmentShader.replace("#include <opaque_fragment>",[
           "vec2 uv=vWater.xz; float t=uCampusTime;",
           "vec3 eye=normalize(vWater-cameraPosition);",
@@ -148,10 +149,12 @@ window.WaterlooWater = (() => {
           "vec3 sky=mix(uColour,uHigh,smoothstep(.03,.64,r.y));",
           "vec2 uvR=vec2(atan(r.z,r.x)/6.283185+.5,asin(clamp(r.y,-1.,1.))/3.141593+.5);",
           "vec4 bank=textureLod(uView,uvR,1.2);",
-          "float profileWeight=1.-smoothstep(25.,105.,distance(uv,vec2(-143.,69.)));",
+          "float lake=1.-smoothstep(22.,66.,distance(uv,vec2(-143.,69.)));",
+          "vec4 creek=mix(textureLod(uMid,uvR,.74),textureLod(uLow,uvR,.74),smoothstep(160.,335.,uv.y));",
+          "bank=mix(creek,bank,lake);float profileWeight=1.-smoothstep(96.,228.,abs(uv.x+93.));",
           "vec3 env=mix(sky,bank.rgb*uColour,profileWeight*bank.a);",
           "float shadows=.55+.16*wave2+.13*wave1;",
-          "outgoingLight=mix(outgoingLight*shadows,env*(.36+.09*wave1),.12+.64*fresnel);",
+          "outgoingLight=mix(outgoingLight*shadows,env*(.53+.10*wave1),.22+.70*fresnel);",
           "outgoingLight+=uColour*pow(max(dot(r,uSolar),0.),460.)*.53;",
           "#include <opaque_fragment>"
         ].join("\n"));
