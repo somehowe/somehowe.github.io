@@ -283,7 +283,7 @@
     for (let x = -3.92; x <= 3.92; x += 0.54) block(plinth.pt(x, 0, 0), 0.29);
     waterlooLetters((a, b, c, d) => plinth.quad(a, b, c, d, "#191818"));
 
-    const deckBase = ground(195.32, 219.13);
+    const deckBase = ground(195.32, 219.13) - 0.094;
     const deck = frame(batch, 195.32, deckBase, 218.28, -0.144);
     const northEdge = (x) => -5.45 - 0.291 * x;
     const southEdge = (x) => 6.12 - 0.155 * x;
@@ -297,13 +297,18 @@
     ];
     // Close the visible gap under the board ends on the low side of the lawn.
     for (let i = 0; i < outline.length; i++) {
-      const [a, b] = outline[i], [c, d] = outline[(i + 1) % outline.length];
+      const [a, b] = outline[i],
+        [c, d] = outline[(i + 1) % outline.length];
       deck.quad([a, 0.012, b], [c, 0.012, d], [c, -0.42, d], [a, -0.42, b], "#72634f");
     }
-    addFloor?.(outline.map(([x, z]) => {
-      const [east, , south] = deck.pt(x, 0, z);
-      return [east, south];
-    }), deckBase + 0.143, "Arts Quad terrace");
+    addFloor?.(
+      outline.map(([x, z]) => {
+        const [east, , south] = deck.pt(x, 0, z);
+        return [east, south];
+      }),
+      deckBase + 0.143,
+      "Arts Quad terrace",
+    );
     // Parallel planks cut back to the angled northern walk.
     for (let i = 0; i < 88; i++) {
       const x = -5.36 + i * 0.123;
@@ -324,25 +329,40 @@
     // Two concrete end walls with yellow insets frame the triangle of lawn
     // behind the sign. Keep the full length of Two Row Path clear.
     function seatWall(outline) {
-      const centre = outline.reduce(([x,z], [u,v]) => [x + u / 4, z + v / 4], [0,0]);
+      const centre = outline.reduce(([x, z], [u, v]) => [x + u / 4, z + v / 4], [0, 0]);
       const height = ground(...centre) + 0.448;
-      const lip = outline.map(([x,z]) => [x, height, z]);
+      const lip = outline.map(([x, z]) => [x, height, z]);
       for (let i = 0; i < 4; i++) {
-        const a = lip[i], b = lip[(i + 1) % 4];
-        batch.quad(a,b,[b[0], height - 0.86, b[2]], [a[0], height - 0.86, a[2]], "#b2ab9c");
+        const a = lip[i],
+          b = lip[(i + 1) % 4];
+        batch.quad(a, b, [b[0], height - 0.86, b[2]], [a[0], height - 0.86, a[2]], "#b2ab9c");
         const count = Math.ceil(Math.hypot(a[0] - b[0], a[2] - b[2]) / 0.55);
         for (let j = 0; j < count; j++) {
           const t = (j + 0.5) / count;
-          block([a[0] * (1-t) + b[0] * t, 0, a[2] * (1-t) + b[2] * t], 0.12);
+          block([a[0] * (1 - t) + b[0] * t, 0, a[2] * (1 - t) + b[2] * t], 0.12);
         }
       }
       batch.quad(...lip, "#d0c9bb");
-      const inset = lip.map(([x,y,z]) => [x * 0.705 + centre[0] * 0.295, y + 0.015, z * 0.705 + centre[1] * 0.295]);
+      const inset = lip.map(([x, y, z]) => [
+        x * 0.705 + centre[0] * 0.295,
+        y + 0.015,
+        z * 0.705 + centre[1] * 0.295,
+      ]);
       batch.quad(...inset, "#edc61d");
-      block([centre[0],0,centre[1]], 0.7);
+      block([centre[0], 0, centre[1]], 0.7);
     }
-    seatWall([[201.92,211.26],[205.19,211.09],[205.78,210.02],[203.83,207.67]]);
-    seatWall([[213.09,226.67],[217.54,226.78],[216.78,224.54],[215.96,223.46]]);
+    seatWall([
+      [201.92, 211.26],
+      [205.19, 211.09],
+      [205.78, 210.02],
+      [203.83, 207.67],
+    ]);
+    seatWall([
+      [213.09, 226.67],
+      [217.54, 226.78],
+      [216.78, 224.54],
+      [215.96, 223.46],
+    ]);
     function chair(x, z, angle) {
       const { box, bar, pt } = frame(batch, x, deckBase + 0.143, z, angle);
       const white = "#e9dabe";
@@ -420,8 +440,14 @@
       lamp.box(0, 0.279, 0, 0.222, 0.11, 0.222, black);
       for (let i = 0; i < 12; i++) {
         const p = (j, r, y) => [r * Math.cos((j * Math.PI) / 6), y, r * Math.sin((j * Math.PI) / 6)];
-        lamp.quad(p(i,.232,-.11),p(i+1,.232,-.11),p(i+1,.223,.247),p(i,.223,.247),"#b9b3a5");
-        lamp.quad(p(i,.223,.247),p(i+1,.223,.247),[0,.247,0],[0,.247,0],"#ccc6b6");
+        lamp.quad(
+          p(i, 0.232, -0.11),
+          p(i + 1, 0.232, -0.11),
+          p(i + 1, 0.223, 0.247),
+          p(i, 0.223, 0.247),
+          "#b9b3a5",
+        );
+        lamp.quad(p(i, 0.223, 0.247), p(i + 1, 0.223, 0.247), [0, 0.247, 0], [0, 0.247, 0], "#ccc6b6");
         lamp.quad(p(i, 0.32, 4.115), p(i + 1, 0.32, 4.115), p(i + 1, 0.246, 3.99), p(i, 0.246, 3.99), black);
         lamp.quad(p(i, 0.32, 4.115), p(i + 1, 0.32, 4.115), [0, 4.128, 0], [0, 4.128, 0], black);
         lamp.quad(p(i, 0.246, 3.99), p(i + 1, 0.246, 3.99), [0, 3.98, 0], [0, 3.98, 0], "#eee5ce");
@@ -430,19 +456,22 @@
       block([x, 0, z], 0.214);
     }
     // Low slatted benches at the planted edge east of the Porter ramp.
-    for (const [x, z] of [[160.06,223.74],[164.37,221.76]]) {
-      const seat = frame(batch, x, ground(x,z), z, 0.457);
+    for (const [x, z] of [
+      [160.06, 223.74],
+      [164.37, 221.76],
+    ]) {
+      const seat = frame(batch, x, ground(x, z), z, 0.457);
       for (let i = 0; i < 6; i++) {
-        const tint = ["#999184","#a9a091","#a79a8c"][i%3];
-        seat.box(0,.449,-.211+i*.088,2.158,.053,.081,tint);
-        if (i<4) seat.box(0,.628+i*.092,-.272-i*.019,2.158,.082,.061,tint);
+        const tint = ["#999184", "#a9a091", "#a79a8c"][i % 3];
+        seat.box(0, 0.449, -0.211 + i * 0.088, 2.158, 0.053, 0.081, tint);
+        if (i < 4) seat.box(0, 0.628 + i * 0.092, -0.272 - i * 0.019, 2.158, 0.082, 0.061, tint);
       }
-      for (const side of [-1,1]) {
-        const u = .78*side;
-        seat.box(u,.214,0,.169,.427,.391,"#a29a8b");
-        seat.bar([u,.409,-.235],[u,.963,-.358],.059,"#514e42");
+      for (const side of [-1, 1]) {
+        const u = 0.78 * side;
+        seat.box(u, 0.214, 0, 0.169, 0.427, 0.391, "#a29a8b");
+        seat.bar([u, 0.409, -0.235], [u, 0.963, -0.358], 0.059, "#514e42");
       }
-      for (let i = -1; i <= 1; i++) block(seat.pt(i*.729,0,0),.318);
+      for (let i = -1; i <= 1; i++) block(seat.pt(i * 0.729, 0, 0), 0.318);
     }
   }
 
@@ -573,6 +602,11 @@
 
   function prepare({ world, ground }) {
     preparePac(world);
+    const centre = world.buildings.find((b) => b.id === 130348900);
+    if (centre?.ring.length === 12) {
+      centre.skipRendering = true;
+      centre.renderHeight = 19.04 - centre.pad;
+    }
     const porter = world.buildings.find((b) => b.short === "DP" && !b.part);
     world.paths = world.paths.map((p) =>
       p.id === 145079162
@@ -612,6 +646,10 @@
 
     function pave(ring, tint, name = "") {
       world.areas.push({ type: name === "Arts Quad" ? "courtyard" : "plaza", name, tint, hardscape: true, ring });
+    }
+    // The campus path ends at the north jamb of TC's projecting entrance.
+    if (centre?.ring.length === 12) {
+      pave([centre.ring[4], [239.79, 283.77], [244.02, 293.09], centre.ring[5]], "#918e88");
     }
     const circle = Array.from({ length: 32 }, (_, i) => [
       -85.02 + 8.59 * Math.cos((i * Math.PI) / 16),
@@ -1278,8 +1316,16 @@
       // Our mesh supplies the pitched surfaces. Retain the upper envelope of
       // each section for airborne followers, which sample these same volumes.
       b.skipRendering = true;
-      const cap = b.id === 1029165526 ? 16.52 : b.id >= 1029165522 ? 19.25 :
-        b.id >= 1029165518 ? 14.4 : b.id === 1029165514 ? 7.63 : 6.65;
+      const cap =
+        b.id === 1029165526
+          ? 16.52
+          : b.id >= 1029165522
+            ? 19.25
+            : b.id >= 1029165518
+              ? 14.4
+              : b.id === 1029165514
+                ? 7.63
+                : 6.65;
       b.renderHeight = b.height = cap - pac.pad;
     }
   }
@@ -1571,7 +1617,201 @@
     batch.finish();
   }
 
+  // The Tatham end wall and east gallery are prominent in the Arts Quad
+  // sightline. Elevations below use the same datum as the PAC sections.
+  function tatham({ scene, THREE, world, ground }) {
+    const building = world.buildings.find((b) => b.id === 130348900);
+    if (!building || building.ring.length !== 12) return;
+    const brick = localMesh(THREE, scene, "Tatham Centre • red brick", null, masonry(THREE));
+    const batch = localMesh(THREE, scene, "Tatham Centre • gallery and office windows", "TC");
+    const ring = building.ring;
+    const roof = 15.02,
+      sill = 6.35,
+      trim = "#c8cec9";
+    const glass = ["#547884", "#547282", "#628997", "#547884", "#436371"];
+    const outline = ring.map(([x, z]) => new THREE.Vector2(x, z));
+    const top = (i) => [ring[i][0], roof, ring[i][1]];
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(outline, [])) {
+      batch.quad(top(a), top(b), top(c), top(c), "#837e73");
+    }
+    for (let i = 0; i < ring.length; i++) {
+      const [x, z] = ring[i],
+        [xx, zz] = ring[(i + 1) % ring.length];
+      const angle = Math.atan2(z - zz, xx - x);
+      const length = Math.hypot(xx - x, zz - z);
+      const { panel, box, pt } = frame(batch, x, 0, z, angle);
+      const wall = frame(brick, x, 0, z, angle);
+      wall.panel(0, length, 1.22, roof, 0, "#a25a49");
+      box(length * 0.5, roof - 0.025, 0.007, length + 0.034, 0.149, 0.137, "#bbbbb5");
+      function curtain(a, b, base, high, cols, frost = false) {
+        const step = (b - a) / cols;
+        if (step <= 0) return;
+        for (let k = 0; k < cols; k++) {
+          const x0 = a + k * step,
+            x1 = x0 + step;
+          panel(x0, x1, base, high, -0.047, frost ? "#6991a0" : glass[(3 * k + i) % 5]);
+          if (!frost && k % 3 === 1) panel(x0, x0 + step * 0.22, base, high, -0.061, "#aac0bd");
+          box(x0, (base + high) / 2, -0.096, 0.067, high - base, 0.127, frost ? "#536363" : trim);
+        }
+        box(b - 0.029, (base + high) / 2, -0.096, 0.067, high - base, 0.127, trim);
+        if (!frost) {
+          for (const h of [base + 0.035, base + 0.857, 10.34, 10.82, 14.16, high - 0.037]) {
+            if (h >= base && h < high) box((a + b) / 2, h, -0.102, b - a, 0.067, 0.098, trim);
+          }
+        }
+      }
+      function windowRow(base, spans) {
+        for (const [a, w] of spans) {
+          const b = a + w;
+          if (b > length + 0.15) continue;
+          panel(a, b, base, base + 0.976, -0.047, glass[Math.round(w * 7 + a) % 5]);
+          for (const y of [base, base + 0.976]) box((a + b) / 2, y, -0.081, w + 0.069, 0.061, 0.136, trim);
+          for (const x0 of [a, a + 0.379, b]) box(x0, base + 0.484, -0.098, 0.066, 0.993, 0.105, trim);
+          if (w > 3) box((a + b) / 2, base + 0.484, -0.098, 0.083, 0.993, 0.105, trim);
+        }
+      }
+      curtain(0, length, 1.43, sill, Math.max(1, Math.round(length / 1.37)), true);
+      box(length * 0.5, sill, -0.07, length, 0.062, 0.117, "#6b635b");
+      if (i === 0) {
+        curtain(length * 0.325, length, sill, roof, 7);
+      } else if (i === 1) {
+        // North corner, longitudinal gallery and elevated stair lantern.
+        curtain(0, 1.05, sill, roof, 1);
+        windowRow(11.39, [
+          [3.13, 4.21],
+          [8.12, 2.12],
+          [11.07, 2.12],
+        ]);
+        windowRow(7.55, [
+          [2.75, 1.97],
+          [5.6, 2.07],
+          [8.24, 1.89],
+          [10.24, 2.15],
+          [13.17, 1.87],
+          [15.93, 1.75],
+        ]);
+        curtain(14.24, 26.2, 10.19, roof, 10);
+        curtain(18.42, length, sill, 10.19, 28);
+        windowRow(11.39, [
+          [26.71, 2.16],
+          [29.64, 2.12],
+          [32.68, 4.33],
+          [38, 2.15],
+          [41.3, 2.33],
+          [44.75, 4.23],
+          [49.17, 2.02],
+          [53.11, 1.89],
+        ]);
+        box(15.94, 16.318, 2.13, 3.437, 2.61, 4.29, "#bfc3bd");
+        curtain(14.24, 17.66, roof, 17.67, 3);
+        for (let j = 0; j < 14; j++) box(14.206, 16.316, 0.147 + j * 0.311, 0.055, 2.52, 0.017, "#9aa199");
+        // Low interleaved hedges along the gallery. Use overlapping,
+        // bevelled crowns so the ground stays visible below the foliage.
+        const gold = ["#8d8833", "#a29b39", "#bbb451", "#858a36"];
+        const wine = ["#57423b", "#674237", "#693935", "#613e36"];
+        for (const [start, end, offset, shades] of [
+          [1.2, 11.4, 1.15, wine],
+          [12, 51.9, 1.35, gold],
+          [4, 14.3, 5.3, gold],
+          [15.1, 28.6, 5.4, wine],
+          [29.6, 41.1, 5.2, gold],
+          [42.3, 49, 5.2, wine],
+        ]) {
+          for (let u = start; u < end; u += 0.74) {
+            const v = -offset + 0.09 * Math.sin(u * 17);
+            const p = pt(u, 0, v);
+            const h = ground(p[0], p[2]) + 0.68 + 0.084 * Math.sin(u * 9);
+            const point = (k, top) => {
+              const a = (Math.PI * k) / 3 + u;
+              const r = top ? 0.43 : 0.66;
+              return pt(u + r * Math.cos(a), h - (top ? 0 : 0.62), v + r * Math.sin(a));
+            };
+            for (let k = 0; k < 6; k++) {
+              batch.quad(
+                point(k, false),
+                point(k + 1, false),
+                point(k + 1, true),
+                point(k, true),
+                shades[(k + Math.floor(u)) % 4],
+              );
+            }
+            for (const k of [1, 4]) {
+              batch.quad(
+                point(k, true),
+                point(k + 1, true),
+                point(k + 2, true),
+                point(k + 3, true),
+                shades[(k + Math.floor(u)) % 3],
+              );
+            }
+          }
+        }
+      } else if (i >= 2 && i <= 5) {
+        curtain(0, length, sill, roof, Math.max(2, Math.round(length / 1.32)));
+        if (i === 4) {
+          const centre = 1.615,
+            p = pt(centre, 0, -0.2);
+          const y = ground(p[0], p[2]);
+          for (const sign of [-1, 1]) {
+            const x0 = centre + 0.467 * sign;
+            box(x0, y + 1.191, -0.219, 0.943, 2.411, 0.145, trim);
+            panel(x0 - 0.373, x0 + 0.373, y + 0.187, y + 2.24, -0.299, "#2f5054");
+            panel(x0 - 0.373, x0 + 0.373, y + 0.187, y + 1.507, -0.315, "#e0bc38");
+            box(x0 - 0.294 * sign, y + 1.129, -0.337, 0.041, 0.501, 0.054, "#d5d1bd");
+          }
+        }
+      } else if (i === 6) {
+        curtain(length - 1.62, length, sill, roof, 2);
+        windowRow(11.39, [
+          [1.2, 2.18],
+          [4.68, 4.32],
+          [10.41, 2.11],
+          [13.09, 2.09],
+          [16.63, 2.27],
+          [19.84, 2.36],
+        ]);
+        windowRow(7.55, [
+          [1.57, 2.12],
+          [5.2, 2.11],
+          [9.46, 2.18],
+          [11.68, 2.2],
+          [13.94, 2.23],
+          [16.2, 2.14],
+          [18.38, 2.11],
+          [20.53, 1.9],
+        ]);
+      } else if (i === 11) {
+        // Broad brick return at the north end, visible along the Pride path.
+        windowRow(7.55, [
+          [1.23, 2.18],
+          [4.51, 2.22],
+          [8.04, 2.63],
+        ]);
+        windowRow(11.39, [
+          [1.23, 2.18],
+          [4.51, 2.22],
+          [8.04, 2.63],
+        ]);
+      } else if (i === 8 || i === 9) {
+        curtain(0, length, 6.35, 10.5, Math.round(length / 1.42));
+        for (let u = 1; u < length - 2.3; u += 4.016) windowRow(11.39, [[u, 2.23]]);
+      }
+    }
+    const [x, z] = ring[10],
+      [xx, zz] = ring[8];
+    const length = Math.hypot(xx - x, zz - z);
+    const upper = frame(batch, x, 0, z, Math.atan2(z - zz, xx - x));
+    upper.box(length / 2, 16.948, -5.18, length, 3.927, 10.13, "#c1c5c1");
+    upper.box(length / 2, 18.93, -5.18, length + 0.16, 0.169, 10.26, "#cfcdc4");
+    upper.box(length / 2, 19.04, -5.18, length - 0.23, 0.091, 9.91, "#77766b");
+    for (let i = 0; i < 107; i++)
+      upper.box(((i + 0.5) * length) / 107, 16.931, -0.103, 0.029, 3.845, 0.045, "#a7aaa7");
+    brick.finish();
+    batch.finish();
+  }
+
   function build(ctx) {
+    tatham(ctx);
     library(ctx);
     studentLife(ctx);
     gatheringCircle(ctx);
