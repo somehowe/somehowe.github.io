@@ -1535,6 +1535,10 @@
     volume("dc-east-door-canopy", 211.69, -62.28, 215.19, -57.72, 3.18, 3.52);
     volume("dc-east-transom", 211.78, -62.35, 211.97, -57.65, 2.48, 3.21);
     volume("dc-west-transom", 169.44, -62.35, 169.62, -57.65, 2.48, 3.21);
+    // Keep a continuous floor beneath the stair galleries while stopping
+    // the third-person camera at the underside of each first landing.
+    volume("dc-west-gallery-landing", 170.41, -65.6, 173.12, -54.15, 3.53, 3.84);
+    volume("dc-east-gallery-landing", 208.28, -65.6, 210.99, -54.15, 3.53, 3.84);
     areas.push({
       type: "plaza",
       name: "",

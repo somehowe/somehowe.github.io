@@ -45,6 +45,7 @@ References include the [IKOY project gallery](https://www.ikoy.com/project/willi
 * Both entrance courts have stepped bronze wings to the south. Their first steps end at different depths. Lidar sections place the roof levels near 4.2, 7.8 and 11.6 m. The paired glazed strips rise to roughly 16 m. The old model had a full-height wall on the east and filled the long centre of the roof. These areas now follow the measured steps, recesses and higher central crosshall.
 * Comparing both courts led to lighter hooked ducts with collars, tighter curtain-wall divisions, visible gallery stairs, stayed red canopies, red bicycle racks and three transverse beams on each sloped lecture pavilion. The bicycle positions follow local grade. The public crosshall and the underpass at the western link remain open.
 * The side doors are fixed glazing around a clear central game passage. Upper stairs are visual geometry. Canopy dimensions, temporary cladding, interior details, fine glazing counts and bicycle locations remain approximate.
+* The [University's accessibility guide](https://uwaterloo.ca/accessibility/catalogs/building-accessibility/dc-wg-davis-computer-research-centre) places the food court and library on the first floor. The [directions to DC 2568](https://cs.uwaterloo.ca/~cdimarco/cs697f15) describe an internal staircase beside Tim Hortons Express. They do not identify either upper flight visible above the entrance doors as a street-level stair. The model keeps the public ground-floor passage continuous below both galleries. Each first gallery deck starts about 3.85 m above the floor and has a separate overhead camera collision surface.
 
 ## Reproducible camera checks
 
@@ -66,3 +67,7 @@ These are selected Chrome WebGL renders at 896 × 504. Each triple is X, Y, Z in
 | DC atrium | 138.75, 3.51, -136.11 | 119.12, 5.6, -126.4 | 48 |
 
 Chrome probes covered 1,441 sample points in the construction view and 1,344 in the historical view. Checks included open paths, solid doors and supports, a 0.35 m collision radius, overhead clearance and finite terrain heights. The current-view sweep includes 365 samples through DC, 361 along William Tutte Way and 151 in the MC west portico. Repeated points on separate test routes count separately. The five models added by math.js use 17 indexed mesh batches totalling 56,566 triangles. That count excludes the existing engine's Davis shell, curved glass and public interior.
+
+## Run the checks locally
+
+With Node.js, `playwright-core` and Chrome installed, run `node math-checks.cjs` from this survey directory. Use `--verbose` to see rise and maximum step by route. Set the `PW_CHANNEL` environment variable to `msedge` or `chromium` to select a different installed Playwright browser channel. The test opens the local simulator twice, intercepts the engine script in memory and checks the built game world before animation starts. It writes no files and exits with a nonzero status on failure.
