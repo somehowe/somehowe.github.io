@@ -25,3 +25,15 @@
 .campus-link:hover { color: #ffdfbc; text-decoration: underline; text-underline-offset: .35em; }
 .campus-link:focus-visible { outline: 2px solid #dab58e; outline-offset: 3px; border-radius: 3px; }
 .campus-link span { font-size: 1rem; }
+
+.home-scenes { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: .25rem; }
+.home-scenes .campus-link { margin: 0; padding: 0 clamp(9px, 2.5vw, 18px); }
+.home-scenes .campus-link + .campus-link { position: relative; }
+.home-scenes .campus-link + .campus-link::before {
+  content: ""; position: absolute; left: -1px; width: 2px; height: 2px;
+  background-color: #998876; border-radius: 50%;
+}
+@media (max-height: 415px) {
+  #contact { top: 61%; }
+  .home-scenes, #contact nav { margin-top: 0; }
+}
