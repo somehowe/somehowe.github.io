@@ -17892,7 +17892,18 @@ ${P.fragmentShader}`.replace(
         const reduction = Math.max(1, Math.hypot(ox, oz) / .59);
         ox /= reduction;
         oz /= reduction;
-        if (t.blocked(path.x + ox, path.z + oz, .32)) ox = oz = 0;
+        // A cleared 50 cm circle still contains a 32 cm walker after
+        // 17 cm of travel. Near a wall, retain the exact collision check.
+        const nextX = path.x + ox, nextZ = path.z + oz;
+        if (person.clearX === undefined ||
+            (nextX-person.clearX)**2 + (nextZ-person.clearZ)**2 > .17*.17) {
+          if (!t.blocked(nextX, nextZ, .5)) {
+            person.clearX = nextX;
+            person.clearZ = nextZ;
+          } else if (t.blocked(nextX, nextZ, .32)) {
+            ox = oz = 0;
+          }
+        }
         const smooth = person.initial ? 1 : stepWeight;
         person.initial = false;
         person.offsetX += (ox - person.offsetX) * smooth;
