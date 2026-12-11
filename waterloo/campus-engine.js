@@ -8202,57 +8202,8 @@
       ((t ^ (t >>> 14)) >>> 0) / 4294967296
     );
   }
-  function Xs(n, t) {
-    let e = [],
-      i = [],
-      s = [],
-      o = new Pt();
-    return {
-      add(r, a) {
-        let c = r.index ? r.toNonIndexed() : r,
-          l = c.getAttribute("position"),
-          h = c.getAttribute("normal");
-        o.set(a);
-        for (let u = 0; u < l.count; u++)
-          (e.push(l.getX(u), l.getY(u), l.getZ(u)),
-            s.push(
-              Math.round(h.getX(u) * 127),
-              Math.round(h.getY(u) * 127),
-              Math.round(h.getZ(u) * 127),
-            ),
-            i.push(
-              Math.round(o.r * 255),
-              Math.round(o.g * 255),
-              Math.round(o.b * 255),
-            ));
-        (c !== r && c.dispose(), r.dispose());
-      },
-      quad(r, a, c, l, h) {
-        let u = new qt();
-        (u.setAttribute(
-          "position",
-          new Bt([...r, ...a, ...c, ...r, ...c, ...l], 3),
-        ),
-          u.computeVertexNormals(),
-          this.add(u, h));
-      },
-      finish(r) {
-        if (!e.length) return null;
-        let a = new qt();
-        (a.setAttribute("position", new Bt(e, 3)),
-          a.setAttribute("normal", new fr(s, 3, !0)),
-          a.setAttribute("color", new pr(i, 3, !0)),
-          a.computeBoundingSphere());
-        let c = new Nt(a, n);
-        return (
-          (c.name = t),
-          (c.receiveShadow = !0),
-          (c.castShadow = t.includes("building") || t.includes("prop")),
-          r.add(c),
-          c
-        );
-      },
-    };
+  function Xs(material, name) {
+    return WaterlooVisibility.batch(CampusThree,material,name);
   }
   function Fn(n, t = 60) {
     let e = new Map(),
@@ -14462,9 +14413,8 @@ ${P.fragmentShader}`.replace(
       r = (_, M) => Math.min(o(_, M) + 0.5, s(_, M) - 0.2),
       a = new Ft();
     a.name = "ION rail corridor";
-    let c = [],
-      l = [],
-      h = [],
+    const sections = WaterlooVisibility.railSegments(CampusThree,a);
+    let h = [],
       u = [],
       d = [],
       f = [],
@@ -14490,8 +14440,8 @@ ${P.fragmentShader}`.replace(
           T = _.sample(Math.min(M + 5, _.length)),
           C = i(E.x, E.z),
           P = i(T.x, T.z);
-        Hu(
-          c,
+        sections.box(
+          true,
           [E.x, C - 0.005, E.z],
           [T.x, P - 0.005, T.z],
           3.3,
@@ -14503,13 +14453,14 @@ ${P.fragmentShader}`.replace(
             L = E.z - Math.sin(E.yaw) * 0.7175 * I,
             z = T.x + Math.cos(T.yaw) * 0.7175 * I,
             N = T.z - Math.sin(T.yaw) * 0.7175 * I;
-          Hu(l, [D, C + 0.123, L], [z, P + 0.123, N], 0.074, 0.105, "#5d514c");
-          Hu(l, [D, C + 0.178, L], [z, P + 0.178, N], 0.083, 0.022, "#bfc3c4");
+          sections.box(false, [D, C + 0.123, L], [z, P + 0.123, N], 0.074, 0.105, "#5d514c");
+          sections.box(false, [D, C + 0.178, L], [z, P + 0.178, N], 0.083, 0.022, "#bfc3c4");
         }
         (f.push(E.x, o(E.x, E.z), E.z, T.x, o(T.x, T.z), T.z),
           f.push(E.x, r(E.x, E.z), E.z, T.x, r(T.x, T.z), T.z));
       }
     }
+    sections.finish();
     A.count = v;
     WaterlooVisibility.splitSleepers(CampusThree,a,A);
     let w = e[0],
@@ -14561,8 +14512,7 @@ ${P.fragmentShader}`.replace(
         S.push(T));
     }
     for (let [_, M, E] of [
-      [c, "ION ballast", Sl],
-      [l, "ION rails", Sl],
+
       [h, "ION catenary poles", Sl],
       [u, "ION platforms and shelters", Sl],
     ]) {
