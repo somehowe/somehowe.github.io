@@ -9,6 +9,7 @@ This is an unofficial outdoor simulation. A campus visitor should use [Waterloo'
 | [Math and science](math.md) | MC, M3, M4, QNC, both DC entrances and the atrium |
 | [Central campus](central.md) | Dana Porter Library, the Arts Quad, Tatham Centre, SLC, PAC and the Gathering Circle |
 | [Eastern campus](east.md) | E5, Pearl Sullivan Engineering (E7 or PSE), RCH, CMH, UW Place towers and courts |
+| [University Shops Plaza and Campus Court](plaza/) | Shop names, evidence for 70 destinations, covered walks and exterior references |
 | [Light rail, bridges and landscape](#transit-and-water) | University of Waterloo station, rolling stock, Laurel Creek and pond edges |
 
 The district logs distinguish mapped features and visible counts from estimates. The strongest checks use multiple photographs, building corners and roof profiles together. Still photographs usually lack camera calibration. A matched view is an approximate reconstruction of a sightline. Historical panorama poses come from the simulator's earlier observations. Some references have moved or may change over time.
@@ -45,6 +46,7 @@ node smoke.cjs .. check
 node math-checks.cjs
 node central-checks.cjs
 node east-checks.cjs
+node plaza-checks.cjs
 node camera.cjs .. shots QuadCanopy MC DCE2 M3 M4E QNC1 E5 E7 RCHwide CMH UWP IONW1
 ~~~
 
