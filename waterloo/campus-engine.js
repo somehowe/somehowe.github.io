@@ -4858,7 +4858,10 @@
   function Lp(n, t = () => 0) {
     let e = new Ft();
     e.name = "Waterloo landmarks";
-    let i = { DP: iA, MC: oA, E7: cA, CMH: lA };
+    let i = {};
+    if (!window.WaterlooCentral) i.DP = iA;
+    if (!window.WaterlooMath) i.MC = oA;
+    if (!window.WaterlooEast) Object.assign(i, { E7:cA, CMH:lA });
     for (let [s, o] of Object.entries(i)) {
       let r = n.landmarks?.[s] || Dp[s],
         a =
@@ -5262,6 +5265,10 @@
           c[T] = Math.max(c[T], w);
         }
     }
+    // Refine shared-edge grid around campus and the creek, retain distant LOD.
+    f([-720, -620, 940, 660], 2);
+    f([-353, -313, 421, 389], 4);
+    f([530, -62, 815, 280], 4);
     f([273, 140, 297, 163], 16);
     for (let v of t.runs)
       if (
@@ -5744,6 +5751,7 @@
         !(c.length < 5))
       )
         if (t.id === 1027588310 && c.length > 55 && c.nx > 0.65) {
+          if (window.WaterlooCentral) continue;
           (ai(n, c, 0, c.length, e + 0.25, e + 5, 1.4, !0, 0.12),
             ai(n, c, 0, c.length, e + 5.35, a - 0.32, 1.1, !0, 0.22),
             Nn(n, c, 0, c.length, a - 1.55, a - 0.32, "#b6c9c5", 0.245),
@@ -6031,7 +6039,7 @@
           Math.hypot(u[0] + 165, u[2] + 42) - Math.hypot(d[0] + 165, d[2] + 42)
         );
       })[0];
-    if (a) {
+    if (a && !window.WaterlooCentral) {
       let l = Math.min(a.length - 3, Math.max(3, a.length * 0.7));
       (Nn(i, a, l - 3.6, l + 3.6, s + 0.6, s + 5.2, "#69644e", 0.16),
         Gp(i, a, l, s + 0.65, 5),
@@ -6393,8 +6401,8 @@
       [-82.5, -92],
     ])
       g(y, x);
-    let m = -87.8,
-      p = -89.8;
+    let m = -92.35,
+      p = -97.7;
     if (typeof document < "u" && u(m, p, 0.65, 0.65, 0)) {
       let b = function (_, M) {
           ((w.fillStyle = "#c2ab2a"),
@@ -8077,7 +8085,7 @@
                   !o.skipRendering,
               )
               .sort((o, r) => r.height - o.height)[0] || i;
-          e.add(kA(s, t));
+          if (!window.WaterlooMath) e.add(kA(s, t));
         }
         if (i.id === p0) {
           let s =
@@ -8085,7 +8093,7 @@
               (o) =>
                 o.styleParent?.id === p0 && o.height >= 22 && !o.skipRendering,
             ) || i;
-          e.add(GA(s, t, n));
+          if (!window.WaterlooEast) e.add(GA(s, t, n));
         }
       }
     return e;
@@ -8300,6 +8308,21 @@
   }
   function WA(n) {
     if (!n?.heights?.length) return () => 0;
+    // Preserve the low-resolution outskirts. The inner HRDEM grid fades to the
+    // same datum around its border, so walking and flight use one surface.
+    if (n.detail) {
+      const {detail, ...outer} = n;
+      const coarse = WA(outer);
+      const {bounds, columns, rowDeltaCm} = detail;
+      let value = 0;
+      const heights = Float32Array.from(rowDeltaCm, (delta, i) => {
+        value = i % columns === 0 ? delta : value + delta;
+        return value / 100;
+      });
+      const fine = WA({...detail, heights});
+      return (x,z) => x<bounds[0] || x>bounds[2] || z<bounds[1] || z>bounds[3]
+        ? coarse(x,z) : fine(x,z);
+    }
     let { bounds: t, columns: e, rows: i, heights: s } = n;
     return (o, r) => {
       let a = St.clamp(((o - t[0]) / (t[2] - t[0])) * (e - 1), 0, e - 1),
@@ -8786,6 +8809,7 @@
       }
       a.restore();
     }
+    window.WaterlooGrounds.surface(a,n,t,c,l);
     let m = s || new ye(r);
     return ((m.colorSpace = ce), (m.anisotropy = 8), (m.needsUpdate = !0), m);
   }
@@ -9064,6 +9088,10 @@ ${P.fragmentShader}`.replace(
       h(d, f, A / (g === 2 ? 11.3 : g === 1 ? 8.8 : 10), !0, g, m);
     let u = c.length;
     for (let d of n.trees || []) h(d[0], d[1], 0.85 + a() * 0.8, !0);
+    for (const [x,z,height] of n.canopyPeaks || [])
+      h(x,z,Math.min(1.96,Math.max(.56,height/10.8)),false,height<8?1:0);
+    u = c.length;
+    // In the surveyed core favour inventory trees and filtered lidar peaks.
     for (let d of n.areas || []) {
       if (!["wood", "park", "grass"].includes(d.type)) continue;
       let f = Mn(d.ring),
@@ -9078,17 +9106,12 @@ ${P.fragmentShader}`.replace(
         let y = f[0] + a() * (f[2] - f[0]),
           x = f[1] + a() * (f[3] - f[1]);
         if (
-          (on(y, x, d.ring) && h(y, x, 0.7 + a() * 0.85),
+          ((y < -694 || y >= 905 || x < -650 || x >= 636) &&
+            on(y, x, d.ring) && h(y, x, 0.7 + a() * 0.85),
           p % 9 === 8 && p / 9 >= m)
         )
           break;
       }
-    }
-    for (let d = 0; d < 450; d++) {
-      let f = (a() - 0.5) * 1200,
-        g = (a() - 0.5) * 1250;
-      for (let A = 0; A < 3; A++)
-        h(f + (a() - 0.5) * 35, g + (a() - 0.5) * 35, 0.72 + a() * 0.6);
     }
     return n0(c, t, s, o);
   }
@@ -9110,7 +9133,7 @@ ${P.fragmentShader}`.replace(
             m = (l.width || 2.5) / 2 + 2,
             p = (u[0] + d[0]) / 2 + g * m,
             y = (u[1] + d[1]) / 2 + A * m;
-          if (e(p, y, 1)) continue;
+          if (e(p, y, 1) || (p>-481 && p<804 && y>-495 && y<600)) continue;
           let x = t(p, y),
             v = Math.atan2(g, A);
           (a(p, x + 0.5, y, 2.15, 0.14, 0.52, "#9b7950", v),
@@ -9466,8 +9489,22 @@ ${P.fragmentShader}`.replace(
             let mt = j.points[xt + 1] || $;
             return p(($[0] + mt[0]) / 2, ($[1] + mt[1]) / 2);
           }),
-      },
-      v = Fn(
+      };
+
+    // Prepare the same footprints used by the collision index, stairs, and render passes.
+    const districts = [window.WaterlooMath, window.WaterlooCentral, window.WaterlooEast, window.WaterlooGrounds].filter(Boolean);
+    const district = {
+      THREE: CampusThree, world: x, buildings: r, scene: s, ground: o,
+      obstacles: [], quality: t, historicalDavis: i,
+    };
+    if (window.WaterlooMath) {
+      const customized = new Set([1342934521,154056476,1029157887,182091547,1027581484,
+        1027581485,1027581486,1027581487,1027581488,1027581489,1027581490,1027581491]);
+      for (const building of r) if (customized.has(+building.id)) building.skipRendering = true;
+    }
+    for (const area of districts) area.prepare?.(district);
+    for (const building of r) building.bounds = Mn(building.ring);
+    let v = Fn(
         r.map((j) => ({
           ...j,
           bounds: [
@@ -9664,11 +9701,14 @@ ${P.fragmentShader}`.replace(
       et = Pp(x, { groundHeight: J, blocked: C, stairs: S }),
       at = Tp(x, { groundHeight: J, blocked: C, stairs: S }),
       dt = h ? Sp(h) : new Ft();
+    Object.assign(district, { ground: J, stairs: S, blocked: C, addFloor: q });
+    for (const area of districts) area.build(district);
     (s.add(at.group, dt),
-      h && s.add(i ? lp(h) : dp(h)),
+      h && (i || !window.WaterlooMath) && s.add(i ? lp(h) : dp(h)),
       s.add(B.group, k.group, X.group, H.group, et.group),
       (T = Fn(
         [
+          ...district.obstacles,
           ...B.obstacles,
           ...k.obstacles,
           ...X.obstacles,
@@ -9676,7 +9716,7 @@ ${P.fragmentShader}`.replace(
           ...Mu(x),
           ...et.obstacles,
           ...(h ? eu : []),
-          ...(h && !i ? ru : []),
+          ...(h && !i && !window.WaterlooMath ? ru : []),
           ...(dt.userData.obstacles || []),
         ].map((j) => ({
           ...j,
@@ -11269,11 +11309,11 @@ ${P.fragmentShader}`.replace(
             B.type,
           ),
       ),
-      p = [{ x: e.x, z: e.z, count: 30, radius: 28 }];
+      p = [{ x: e.x, z: e.z, count: 10, radius: 37 }];
     for (let [B, k] of [
-      ["MC", 42],
-      ["E7", 48],
-      ["CMH", 48],
+      ["MC", 12],
+      ["E7", 12],
+      ["CMH", 14],
     ]) {
       let X = n.buildings?.find((et) => et.id === n.landmarks?.[B]);
       if (!X) continue;
@@ -12330,7 +12370,7 @@ ${P.fragmentShader}`.replace(
     )
       return null;
     let d = u.focus || [l.x, l.z],
-      f = n.origin.lat - u.z / 111320,
+      f = n.origin.lat - u.z / 110574,
       g =
         n.origin.lon +
         u.x / (111320 * Math.cos((n.origin.lat * Math.PI) / 180)),
@@ -18651,7 +18691,7 @@ ${P.fragmentShader}`.replace(
     let vi = () => ct("credits-dialog");
     (document.querySelectorAll(".credit-link").forEach((F) => (F.onclick = vi)),
       (jt("elevation-credit").textContent =
-        "Ground elevations come from the Ontario Provincial Digital Elevation Model (30 metres). Contains information licensed under the Open Government Licence \u2013 Ontario."),
+        "Beyond the central campus, elevations come from the Ontario Provincial Digital Elevation Model (30 metres). Contains information licensed under the Open Government Licence \u2013 Ontario."),
       (jt("download-ion").onclick = () => {
         let F = document.createElement("a"),
           it = URL.createObjectURL(
@@ -19277,7 +19317,7 @@ ${P.fragmentShader}`.replace(
             (ot - n.origin.lon) *
             111320 *
             Math.cos((n.origin.lat * Math.PI) / 180),
-          kt = (n.origin.lat - At) * 111320,
+          kt = (n.origin.lat - At) * 110574,
           [Ot, Yt] = h.findOpenPoint(Ht, kt, 4);
         (le.disembarkAnywhere(),
           le.reset(),
