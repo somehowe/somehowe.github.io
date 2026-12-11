@@ -185,6 +185,10 @@
   function prepare(ctx) {
     const world=ctx.world, mc=originOf(ctx,"MC"), m3=originOf(ctx,"M3");
     const qnc=originOf(ctx,"QNC"), m4=originOf(ctx,"M4");
+    world.areas = [...(world.areas||[])];
+    world.paths = (world.paths||[]).map(p=>p.id===186942887?{...p,width:7.25}:p);
+    const dc=originOf(ctx,"DC");
+    if(dc) prepareDavis(ctx,dc);
     const bridge=world.buildings.find(b=>b.id===1027581483);
     if(bridge && mc && qnc) {
       bridge.skipRendering=true;
@@ -205,8 +209,6 @@
     }
     if(mc) {
       // Use the game's step sampler and collision system for both entrances.
-      const approach=world.paths.find(p=>p.id===186942887);
-      if(approach) approach.width=7.25;
       const southEntry=rect(19.85,-12.25,25.55,-6.5);
       mc.voids=[...(mc.voids||[]),southEntry];
       if(!world.paths.some(p=>p.id==="mc-south-entry"))
@@ -351,7 +353,7 @@
       g.quad(p(0,22.1,.5),p(side*.99,22.2,.32),p(side*.46,20.95,.29),p(0,20.82,.52),"#e64786");
       g.quad(p(0,20.86,.52),p(side*.47,20.97,.3),p(side*1.58,11.72,.35),p(0,10.46,.6),side>0?"#ed548e":"#f776ae");
       g.quad(p(0,10.46,.6),p(side*1.58,11.72,.35),p(side*1.15,11.09,.38),p(0,10.35,.55),"#d73d73");
-      tower.rail(side*.97,22.16,side*1.36,26.29,.34,.022,"#8f8985");
+      tower.rail(-33.18+side*.97,22.16,-33.18+side*1.36,26.29,.34,.022,"#8f8985");
     }
     const top=heightAt(8.3,-21.58);
     face("W",10.72).doors(-21.57,5.75,top,3,.15);
@@ -792,6 +794,213 @@
     g.finish();
   }
 
+  // South of the atrium entrances the west and east roof steps are offset.
+  // Both reach the third level at v=-27.6. The west link crosses over a path.
+  const dcTerraces = [
+    {side:"W",l:157.72,r:169.63,split:-43.48},
+    {side:"E",l:211.84,r:224.35,split:-38.44},
+  ];
+  function prepareDavis(ctx,dc) {
+    const {buildings,areas}=ctx.world;
+    const template=buildings.find(p=>p.id==="dc-spine-roof");
+    if (!template) return;
+    function volume(id,l,t,r,b,minHeight,height) {
+      const ring=rect(l,t,r,b);
+      const part = buildings.find(p=>p.id===id);
+      if(part) Object.assign(part,{ring,minHeight,height});
+      else buildings.push({...template,id,ring,minHeight,height});
+    }
+    const cut=(...args)=>{
+      const ring=rect(...args);
+      dc.voids.push(ring);
+      dc.renderVoids.push(ring);
+    };
+    dc.height=11.6;
+    volume("dc-spine-roof",169.6,-106.5,182.73,13.9,11.56,16.05);
+    volume("dc-east-spine",197.62,-106.5,211.82,13.9,11.56,16.05);
+    for (const {l,r,side,split} of dcTerraces) {
+      cut(l-.3,-52.35,r+.3,-27.6);
+      volume("dc-lower-"+side,l,-52.08,r,split,0,4.2);
+      volume("dc-middle-"+side,l,split,r,-27.6,0,7.76);
+    }
+    cut(130.36,-35.2,157.73,-31.39);
+    volume("dc-west-link",130.59,-34.99,157.85,-31.8,4.15,7.95);
+    volume("dc-west-door-canopy",166.15,-62.28,169.72,-57.72,3.18,3.52);
+    volume("dc-east-door-canopy",211.69,-62.28,215.19,-57.72,3.18,3.52);
+    areas.push({
+      type:"plaza",name:"",hardscape:true,tint:"#ada49c",
+      ring:[[211.79,-67.1],[235.58,-72],[240.6,-72],[240.6,-54.05],
+        [233.12,-54.05],[230.02,-52],[211.8,-52]].map(p=>worldXZ(...p))
+    });
+  }
+
+  function davis(ctx,g,building) {
+    const {box,face,lid,column,quad}=g;
+    const red="#ba2540",gold="#edb644",plaster="#c9bda8",bronze="#a59783";
+    const vision=["#254654","#2f505b","#3c6066","#364f55"];
+    const base=(u,v)=>ctx.ground(...worldXZ(u,v))-building.pad;
+    // Two high strips flank a pair of recessed flat roofs. Light-coloured
+    // rooftop duct returns continue the curved pipes in the existing atrium.
+    for (const [l,r] of [[174.41,182.73],[197.62,206.69]]) {
+      box(l,-106.52,r,13.88,11.59,16.02,"#92978c","metal","#918f86");
+      for(const u of [l+.04,r-.04]) box(u-.076,-106.52,u+.076,13.88,16,16.19,"#abb1a3");
+      for(const v of [-105.9,-102.12,-66.78,-53.6,9.1,13.7])
+        box(l,v-.069,r,v+.069,16.02,16.155,"#b5b4a8");
+      for(const v of [-102.6,-78.1,-48.9,-29.2,-9.2,10.6]) {
+        const x=l<190?l+1.76:r-1.76;
+        box(x-.75,v-.71,x+.75,v+.71,16.015,17.04,"#a5acaa","metal","#c1c4bc");
+      }
+    }
+    box(182.68,-66.8,197.66,-53.59,11.72,16.03,"#8d8d83","metal","#969588");
+    for(const v of [-66.73,-53.66]) box(182.78,v-.081,197.56,v+.081,16.03,16.19,cap);
+    for(const [t,b] of [[-106.51,-66.8],[-53.57,13.83]]) {
+      lid(182.72,t,197.63,b,11.69,"#82847b");
+      for(let v=t+3.2;v<b-1;v+=4.7) lid(182.76,v,197.6,v+.025,11.706,"#626e66");
+    }
+    for(const [u,v] of [[188.4,-96.3],[192.1,-90.4],[188.9,-78.7],[194.2,-46.8]]) {
+      box(u-.26,v-.36,u+.26,v+.36,11.67,12.11,"#8d9491","metal","#d8d9cf");
+    }
+    // Tinted windows in the stair-stepped wings, bronze ribbing and rolled
+    // corners. Roof changes come from the surface raster and the orthophoto.
+    const levels=[[0,4.19],[4.18,7.8],[7.79,11.65]];
+    for(const {side,l,r,split} of dcTerraces){
+      const outer=side==="E"?r:l;
+      const projected = face(side,outer);
+      const starts=[-52.08,split,-27.6];
+      for(let i=0;i<3;i++){
+        const t=starts[i],b=starts[i+1]||-24;
+        const [y,h]=levels[i],sill=y+(i?.49:.16);
+        const lip=h-(i?1.38:1.57), front=face("N",t);
+        if (i<2) {
+          box(l,t,r,-27.46,i?y:-1.32,h,plaster,"concrete","#797969");
+          box(l-.008,t-.018,r+.008,-27.47,h-.16,h+.028,"#333e40");
+          lid(l+.12,t+.14,r-.13,-27.64,h+.04,"#89877a");
+        } else {
+          front.panel(l,r,y,h,.005,plaster,"concrete");
+        }
+        function band(f,lo,hi) {
+          f.panel(lo,hi,lip,h-.13,.05,bronze);
+          for(let v=lip+.03;v<h-.18;v+=.101){
+            f.panel(lo,hi,v,v+.034,.064,"#756e62");
+            f.panel(lo,hi,v+.034,v+.054,.067,"#beb6a3");
+          }
+          f.projection(lo,hi,h-.16,h+.01,.013,.085,"#364143");
+          f.panel(lo,hi,lip-.06,lip,.04,"#e0dbcc");
+        }
+        band(front,l,r);
+        if(i<2) band(projected,t,b);
+        for (const [a,c] of side==="E"?[[l+.45,l+3.28],[l+4.19,l+6.98],[l+7.81,r-.68]]:
+              [[l+1.95,l+3.45],[l+4.78,l+6.35],[l+7.74,r-1.55]])
+          front.grid(a,c,sill,lip-.057,Math.round((c-a)/1.28),1,.058,vision,"#a9b3af",.052);
+        if(i===0) {
+          projected.grid(t+1.09,t+5.48,sill,lip-.062,3,1,.053,vision,trim,.063);
+          for(let v=t+.48;v<b-.15;v+=.78) projected.panel(v,v+.019,0,lip,.03,"#99917e");
+        } else if (i===1) {
+          for(let v=t+.77;v<b-2.02;v+=4.68)
+            projected.grid(v,Math.min(v+2.72,b-.26),y+.49,lip-.055,2,1,.051,vision,trim,.063);
+        }
+      }
+      // Red bicycle stands line both sides of the entrance plazas.
+      const racks=side==="E"?[[215.8,220.8,-53.15],[222.5,228.7,-53.2],[216.35,222.6,-65.3],[223.5,229.7,-67.1]]:
+        [[149.24,154.76,-65],[155.8,160.18,-65.03],[156.9,161.7,-53.2],[163.55,166.5,-53.19]];
+      for(const [a,c,v] of racks){
+        const y=base((a+c)*.5,v);
+        for (const z of [v-.36,v+.36])
+          box(a,z-.026,c,z+.026,y-.088,y+.06,"#9e2d32");
+        box(a,v-.024,c,v+.024,y+.49,y+.55,red);
+        for(let u=a;u<c;u+=.95){
+          const rack=face("E",u);
+          for(const d of [-.36,.36]) rack.rail(v+d,y+.032,v,y+.53,0,.027,red);
+          obstruction(ctx,u,v,.27);
+        }
+      }
+    }
+
+    // The western breezeway passes below an enclosed upper link.
+    box(130.59,-34.99,157.88,-31.79,4.15,7.95,"#8e8b79","metal","#737669");
+    for(const [dir,v] of [["S",-31.79],["N",-34.99]]) {
+      const f=face(dir,v);
+      f.grid(130.65,157.82,4.86,6.97,15,1,.035,vision,trim,.084);
+      for(let y=7.05;y<7.91;y+=.13) f.panel(130.65,157.87,y,y+.025,.036,"#696b5d");
+      f.projection(130.58,157.88,7.84,8,.015,.09,trim);
+    }
+
+    for (const d of [-1,1]){
+      const x=d<0?169.6:211.8;
+      const direction=d<0?"W":"E",f=face(direction,x);
+      // The curtain wall is transparent. Add visible gallery decks, dark
+      // spandrels and yellow guardrails behind it, keeping the arcade clear.
+      for(const v of [-91.73,-81.97,-74.3,-47.91,-38.44,-29.36,-18.04,-9.37,.23]){
+        f.panel(v,v+1.47,.05,10.54,-.09,"#364047");
+        const arc=t=>[x-d*(d<0?4.86:5.19)*(1-Math.cos(t)),10.5+5.5*Math.sin(t)];
+        for(let k=0;k<8;k++) {
+          const [a,h]=arc(k*Math.PI/16),[b,y]=arc((k+1)*Math.PI/16);
+          quad([a-d*.09,v,h-.07],[a-d*.09,v+1.47,h-.07],
+            [b-d*.09,v+1.47,y-.07],[b-d*.09,v,y-.07],"#364047");
+        }
+      }
+      for(const h of [3.84,7.56,11.22]) {
+        f.projection(-65.6,-54.15,h-.31,h,-3.52,2.71,"#828b81");
+        f.panel(-65.58,-54.16,h-.19,h-.095,-.79,"#b8b9a8");
+        f.rail(-65.57,h+.95,-54.19,h+.95,-.88,.055,gold);
+        for(let v=-65.5;v<-54.08;v+=1.61) f.rail(v,h,v,h+.96,-.88,.031,gold);
+      }
+      // Stairs visible through both glass facades. These upper galleries
+      // are a visual layer over the existing playable ground-floor hall.
+      for(let j=0;j<2;j++){
+        const y=3.85+j*3.72;
+        for(const dh of [0,.47,.96]){
+          f.rail(-64.51,y+3.71+dh,-56.1,y+dh,-1.71,dh?.052:.24,dh?gold:"#8f947b");
+        }
+        for(let i=0;i<8;i++){
+          const a=-64.49+i*1.19,h=y+3.69-i*.523;
+          f.rail(a,h,a,h+.96,-1.71,.039,gold);
+        }
+        for(let i=0;i<20;i++) {
+          const a=-64.49+i*.42,h=y+3.7-i*.185;
+          f.projection(a,a+.42,h-.19,h,-3.28,1.51,"#898e81");
+        }
+      }
+      // Canopy braced by tie rods. Fixed sidelights flank the 4.6 m aisle.
+      f.projection(-62.39,-57.61,3.19,3.41,.01,3.48,red);
+      f.projection(-62.32,-57.68,3.415,3.502,.07,3.35,"#9e7d74");
+      f.projection(-62.35,-57.65,2.48,2.64,.03,.14,"#2d373d");
+      f.grid(-62.33,-57.67,2.65,3.19,4,1,.031,["#233946"],dark);
+      for (const v of [-63.43,-56.57]) {
+        f.doors(v,2.18,.04,1,.33);
+        f.projection(v-1.14,v+1.14,2.91,3.36,.24,.21,"#26353b");
+      }
+      for(const z of [-62.37,-57.63]){
+        const post=x+d*3.24;
+        column(post,z,.104,-.15,3.35,red);
+        column(post,z,.168,-.16,.18,"#a89982");
+        obstruction(ctx,post,z,.14);
+        const sx=x+d*.6;
+        column(sx,z,.166,-.09,9.42,red);
+        obstruction(ctx,sx,z,.17);
+        const rod=face("S",z);
+        rod.rail(sx,5.85,post,3.44,.06,.101,red);
+        rod.rail(sx,7.8,sx+d*1.53,7.8,.046,.081,red);
+        rod.rail(sx,8.55,sx+d*1.53,7.82,.014,.025,"#79332e");
+        for (const [u,h] of [[sx,5.86],[post,3.51]]) {
+          box(u-.14,z-.105,u+.14,z+.105,h-.128,h+.128,red);
+          rod.panel(u-.069,u+.069,h-.067,h+.067,.119,"#84343c");
+        }
+        for (const h of [5.82,7.76,8.5,9.25]) column(sx,z,.182,h,h+.075,red);
+      }
+      const mast=d<0?159.41:224.48, v=-54.83;
+      column(mast,v,.184,-.3,9.58,red);
+      column(mast,v,.308,-.3,.29,"#9a9385");
+      column(mast,v,.208,9.38,9.84,"#92293d",14);
+      obstruction(ctx,mast,v,.26);
+      const lamp=face("N",v);
+      lamp.rail(mast,7.42,mast-d*2.29,7.42,.034,.082,red);
+      lamp.rail(mast,8.43,mast-d*2.23,7.47,.011,.021,"#883b3c");
+      box(mast-d*2.35-.127,v-.09,mast-d*2.35+.127,v+.09,7.37,7.47,"#ede4c9");
+    }
+    g.finish();
+  }
+
   function build(ctx) {
     const T=ctx.THREE;
     const standard=(color,roughness,metalness,map=null)=>new T.MeshStandardMaterial({
@@ -803,7 +1012,7 @@
       concrete:standard("#ffffff",.93,.0,surface(T,"concrete")),
       metal:new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
     };
-    const builders={MC:mathComputer,M3:mathThree,M4:mathFour,QNC:quantumNano};
+    const builders={MC:mathComputer,M3:mathThree,M4:mathFour,QNC:quantumNano,DC:davis};
     for (const [code,model] of Object.entries(builders)) {
       const b=originOf(ctx,code);
       if(b) model(ctx,batch(ctx,code,b.pad,palette),b);

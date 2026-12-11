@@ -349,10 +349,10 @@
         }
       };
     for (let s of [
-      104, 145.5, 166.6, 169.4, 169.85, 175.5, 203.1, 211.55, 212, 235,
+      104, 130.4, 145.5, 157.3, 166.6, 169.4, 169.85, 175.5, 203.1, 211.55, 212, 224.9, 235,
     ])
       e(s);
-    for (let s of [-106.85, -93.25, -91, -66, -66.8, -53.6, -52.3, -43.7, 14.5])
+    for (let s of [-106.85, -93.25, -91, -66, -66.8, -53.6, -52.3, -35.2, -31.4, -27.6, 14.5])
       i(s);
     return (
       t.sort((s, o) => s - o),
@@ -367,7 +367,9 @@
               l < -66 &&
               ((c > 145.5 && c < 169.85) || (c > 211.55 && c < 235))
             ? []
-            : c > 157.5 && c < 169.85 && l > -52.3 && l < -43.7
+            : (l > -52.3 && l < -27.6 &&
+                ((c > 157.3 && c < 169.85) || (c > 211.55 && c < 224.9))) ||
+                (l > -35.2 && l < -31.4 && c > 130.4 && c < 157.3)
               ? []
               : c > 103.7 && c < 166.8 && l > -107 && l < -93.2
                 ? []
@@ -630,6 +632,15 @@
       { u: 157.3, v: -53.25, color: "#47534a", angle: Math.PI / 2 },
       { u: 160.7, v: -53.25, color: "#b5a157", angle: Math.PI / 2 },
       { u: 164.1, v: -53.25, color: "#557b92", angle: Math.PI / 2 },
+      { u: 217.6, v: -53.3, color: "#583d36", angle: Math.PI / 2 },
+      { u: 219.4, v: -53.3, color: "#2e4149", angle: Math.PI / 2 },
+      { u: 220.5, v: -53.3, color: "#414d64", angle: Math.PI / 2 },
+      { u: 226.2, v: -53.5, color: "#586847", angle: Math.PI / 2 },
+      { u: 228.3, v: -53.5, color: "#444853", angle: Math.PI / 2 },
+      { u: 216.9, v: -65.2, color: "#2b3847", angle: Math.PI / 2 },
+      { u: 220, v: -66.1, color: "#8f4b46", angle: Math.PI / 2 },
+      { u: 223.8, v: -67, color: "#455135", angle: Math.PI / 2 },
+      { u: 227.9, v: -67.8, color: "#415577", angle: Math.PI / 2 },
     ],
     Kf = [
       { u: 115.5, v: -94.6, color: "#316ba2" },
@@ -644,9 +655,10 @@
       let [i, , s] = ue(n, t, 0);
       return { x: i, z: s, radius: e };
     });
-  function Pv(n, t) {
+  function Pv(n, floorAt) {
     for (let e of Kf) {
       let { u: i, v: s, color: o, waste: r } = e;
+      const t = floorAt(i, s);
       (n.box(i, s, t + 0.68, 0.82, 1.12, 0.78, o),
         n.box(i, s, t + 1.26, 0.9, 0.105, 0.86, r ? "#6c7770" : "#4e8dc0"),
         n.box(
@@ -703,9 +715,10 @@
       }
     }
   }
-  function Iv(n, t) {
-    for (let e of Zf) Cv(n, e.u, e.v, t, e.color, e.angle);
-    for (let e of [107.15, 109.65, 112.15])
+  function Iv(n, floorAt) {
+    for (let e of Zf) Cv(n, e.u, e.v, floorAt(e.u,e.v), e.color, e.angle);
+    for (let e of [107.15, 109.65, 112.15]) {
+      const t = floorAt(e,-98.3);
       (n.bar(ue(e, -98.85, t), ue(e, -98.85, t + 0.72), 0.028, "#7f968d"),
         n.bar(
           ue(e, -98.85, t + 0.72),
@@ -714,10 +727,13 @@
           "#7f968d",
         ),
         n.bar(ue(e, -97.75, t + 0.72), ue(e, -97.75, t), 0.028, "#7f968d"));
-    for (let e of [-105.4, -104.1, -102.8])
+    }
+    for (let e of [-105.4, -104.1, -102.8]) {
+      const t = floorAt(102.5,e);
       (n.bar(ue(101.8, e, t), ue(101.8, e, t + 0.72), 0.028, "#7f968d"),
         n.bar(ue(101.8, e, t + 0.72), ue(103.3, e, t + 0.72), 0.028, "#7f968d"),
         n.bar(ue(103.3, e, t + 0.72), ue(103.3, e, t), 0.028, "#7f968d"));
+    }
   }
   function Yf(n, t, e, i, s, o) {
     let r = o + Po + 0.075;
@@ -733,7 +749,11 @@
     for (let a of [t, e])
       n.box(a, (i + s) / 2, r + 0.08, 0.18, 0.18, s - i, "#b8c1b1");
   }
-  function jf(n) {
+  function jf(n, ground) {
+    function floorAt(u, v) {
+      const [x, , z] = ue(u, v, 0);
+      return ground(x,z);
+    }
     let t = Ev(),
       e = n.pad || 0,
       i = n.ring.map(wv);
@@ -742,10 +762,10 @@
     }),
       Tv(t, e),
       Rv(t, e),
-      Iv(t, e),
-      Pv(t, e),
-      Yf(t, 158.1, 169.3, -43.6, 13.5, e),
-      Yf(t, 212.1, 224.1, -51.7, 13.5, e));
+      Iv(t, floorAt),
+      Pv(t, floorAt),
+      Yf(t, 158.1, 169.3, -27.6, 13.5, e),
+      Yf(t, 212.1, 224.1, -27.6, 13.5, e));
     let s = t.finish();
     return (
       (s.userData.source = "https://www.ikoy.com/project/william-davis/"),
@@ -792,9 +812,8 @@
     r.name = "Davis Centre clear glazing";
     let a = (d, f, g, A, m) => n.quad(i(...d), i(...f), i(...g), i(...A), m),
       c = (d, f, g, A) => n.bar(i(...d), i(...f), g, A),
-      l = "#98abae",
-      h = "#2c3b3d",
-      u = "#bd303b";
+      l = "#ced8d7",
+      h = "#527e83";
     for (let d of [-1, 1]) {
       let v = function (E, T, C, P, I) {
           x.set(I);
@@ -802,7 +821,7 @@
             (p.push(...i(...D)), y.push(x.r, x.g, x.b));
         },
         f = d < 0 ? 169.6 : 211.8,
-        g = d < 0 ? 5.7 : 8.5,
+        g = d < 0 ? 4.86 : 5.19,
         A = f - d * g,
         m = (E, T) => [
           f - d * g * (1 - Math.cos(E)),
@@ -816,7 +835,7 @@
       for (let E = 0; E < w.length - 1; E++) {
         let T = w[E],
           C = w[E + 1],
-          P = Math.ceil((C - T) / 2.42);
+          P = Math.round((C - T) / 1.65);
         for (let D = 0; D < P; D++) {
           let L = St.lerp(T, C, D / P),
             z = St.lerp(T, C, (D + 1) / P),
@@ -826,7 +845,7 @@
             [f, z, Z],
             [f, z, 10.5],
             [f, L, 10.5],
-            (D + E) % 6 === 0 ? "#467781" : "#335e6a",
+            (D + E) % 6 === 0 ? "#47767c" : "#365f66",
           ),
             c([f, L, Z], [f, L, 10.5], 0.048, l));
           for (let Y = 0; Y < 8; Y++) {
@@ -837,7 +856,7 @@
               m(nt, z),
               m(rt, z),
               m(rt, L),
-              Y % 3 === 0 ? "#699aa7" : "#3a6877",
+              Y % 3 === 0 ? "#689aaa" : "#2a5667",
             ),
               c(m(nt, L), m(rt, L), D % 3 === 0 ? 0.079 : 0.045, l));
           }
@@ -881,59 +900,33 @@
           c([T, E, 0.15], [T, E, 10.5 + 5.5 * Math.sin(C)], 0.058, l);
         }
       }
-      for (let E of [-101.5, -78, -47, -26, -6, 12.7]) {
-        let T = f + d * 0.48,
-          C = 3,
-          P = 14.25;
-        c([T, E, 2.8], [T, E, P], 0.49, h);
+      for (let E of [-102.6, -78.1, -48.9, -29.2, -9.2, 10.6]) {
+        let T = f + d * 0.68,
+          C = 3.21,
+          P = 13.81;
+        c([T, E, 0], [T, E, P], 0.53, h);
+        c([T, E, P - 0.13], [T, E, P + 0.03], 0.67, "#47646d");
         for (let L = 4; L < P; L += 2.25)
-          c([T, E, L], [T, E, L + 0.085], 0.518, "#506061");
+          c([T, E, L], [T, E, L + 0.085], 0.544, "#618387");
         let I = [T, E, P];
         for (let L = 1; L <= 12; L++) {
           let z = (L * Math.PI) / 24,
             N = [T - d * C * (1 - Math.cos(z)), E, P + C * Math.sin(z)];
-          (c(I, N, 0.49, h), (I = N));
+          (c(I, N, 0.54, h), (I = N));
         }
         let D = [A - d * 2.1, E, P + C];
-        (c(I, D, 0.49, h), c(D, [D[0], E, 15.95], 0.49, h));
+        (c(I, D, 0.54, h), c(D, [D[0], E, 15.95], 0.54, h));
+        c([A, E, P + C], [A - d * 2.16, E, P + C], 0.65, "#abb2ad");
+        for (const dx of [0, 0.14, 2]) {
+          c([A-d*dx, E, P+C], [A-d*(dx+.065), E, P+C], .69, "#5b625f");
+        }
       }
-      let b = -60,
-        S = f + d * 2.6;
-      for (let E of [b - 4.65, b + 4.65])
-        (c([S, E, 0.03], [S, E, 9.3], 0.17, u),
-          c([S, E, 6.2], [f, E, 7.65], 0.085, u),
-          c([S, E, 3.45], [f - d * 0.1, E, 3.45], 0.12, u),
-          c([f + d * 0.12, E, 3.55], [f + d * 0.12, E, 9.5], 0.11, u));
-      c([S, b - 4.7, 3.56], [S, b + 4.7, 3.56], 0.13, u);
-      for (let E of [-62.31, -57.69])
-        c([f + d * 0.2, E, 0.05], [f + d * 0.2, E, 3.54], 0.068, "#334546");
-      for (let E of [b - 4.4, b - 2.2, b, b + 2.2, b + 4.4])
-        (c([S, E, 3.56], [f + d * 0.22, E, 4.48], 0.062, h),
-          c([S, E, 3.56], [f + d * 0.22, E, 3.56], 0.054, u));
-      for (let [E, T] of [
-        [b - 4.6, -62.31],
-        [-57.69, b + 4.6],
-      ])
-        (v(
-          [f + d * 0.24, E, 0.09],
-          [f + d * 0.24, T, 0.09],
-          [f + d * 0.24, T, 3.45],
-          [f + d * 0.24, E, 3.45],
-          "#6f9aa1",
-        ),
-          c(
-            [f + d * 0.25, E, 1.08],
-            [f + d * 0.25, T, 1.08],
-            0.035,
-            "#ced6d1",
-          ));
-      v(
-        [f, b - 4.65, 4.48],
-        [f, b + 4.65, 4.48],
-        [S, b + 4.65, 3.52],
-        [S, b - 4.65, 3.52],
-        "#95b1b3",
-      );
+      // Keep the centre open for the public through path. The exterior
+      // vestibule, stayed red canopy and masts are batched in math.js.
+      for (const [start,end] of [[-64.65, -62.31], [-57.69, -55.35]]) {
+        v([f+d*.24,start,.09], [f+d*.24,end,.09], [f+d*.24,end,3.45],
+          [f+d*.24,start,3.45], "#31565a");
+      }
       let R = new qt();
       (R.setAttribute("position", new Bt(p, 3)),
         R.setAttribute("color", new Bt(y, 3)),
@@ -942,7 +935,7 @@
           vertexColors: !0,
           side: te,
           transparent: !0,
-          opacity: 0.74,
+          opacity: 0.44,
           depthWrite: !1,
           specular: 10137264,
           shininess: 50,
@@ -950,24 +943,7 @@
         M = new Nt(R, _);
       ((M.userData.landmark = "DC"), (M.renderOrder = 2), r.add(M));
     }
-    a(
-      [175.24, s, 16.03],
-      [203.38, s, 16.03],
-      [203.38, o, 16.03],
-      [175.24, o, 16.03],
-      "#888a84",
-    );
-    for (let d of [s, o])
-      (a(
-        [175.27, d, 11.48],
-        [203.34, d, 11.48],
-        [203.34, d, 16.03],
-        [175.27, d, 16.03],
-        "#aaa89d",
-      ),
-        c([175.25, d, 16.09], [203.36, d, 16.09], 0.1, "#b9bbb3"));
-    for (let d = 178; d < 203; d += 3.2)
-      c([d, s, 16.049], [d, o, 16.049], 0.021, "#727772");
+    // The glazed strips flank the two lower roof wells in math.js.
     return (
       a(
         [166.1, -66.75, 0.08],
@@ -1011,102 +987,48 @@
       ],
       height: 4.5,
     },
-    {
-      cut: Un(157.55, -52.1, 169.57, -43.5),
-      ring: [
-        [157.73, -52.1],
-        [169.57, -52.1],
-        [169.57, -43.5],
-        [157.73, -43.5],
-      ],
-      height: 4.3,
-    },
   ];
-  function sp(n, t) {
-    let e = (s, o, r) => Wn(s, o, t.pad + r),
-      i = (s, o, r, a, c) => n.quad(e(...s), e(...o), e(...r), e(...a), c);
-    for (let s = 0; s < Yr.length; s++) {
-      let { ring: o, height: r } = Yr[s],
-        a = o.reduce(
-          (c, l) => [c[0] + l[0] / o.length, c[1] + l[1] / o.length],
-          [0, 0],
-        );
-      for (let c = 0; c < o.length; c++) {
-        let l = o[c],
-          h = o[(c + 1) % o.length];
-        (n.quad(
-          e(...l, r),
-          e(...h, r),
-          e(...a, r),
-          e(...a, r),
-          s === 2 ? "#928d81" : "#adb7b8",
-        ),
-          i(
-            [...l, 0],
-            [...h, 0],
-            [...h, r],
-            [...l, r],
-            s === 2 ? "#978b75" : "#c5c9bf",
-          ),
-          i(
-            [...l, r - 0.57],
-            [...h, r - 0.57],
-            [...h, r],
-            [...l, r],
-            s === 2 ? "#695e53" : "#ab373c",
-          ));
-        let u = Math.max(
-            1,
-            Math.round(Math.hypot(h[0] - l[0], h[1] - l[1]) / 2.4),
-          ),
-          d = new Ct(h[1] - l[1], l[0] - h[0]).normalize();
-        d.x * ((l[0] + h[0]) / 2 - a[0]) + d.y * ((l[1] + h[1]) / 2 - a[1]) <
-          0 && d.multiplyScalar(-1);
-        let f = (g, A) => [
-          St.lerp(l[0], h[0], g) + d.x * 0.028,
-          St.lerp(l[1], h[1], g) + d.y * 0.028,
-          A,
-        ];
-        for (let g = 0; g < u; g++)
-          s === 2
-            ? i(
-                f((g + 0.08) / u, 0.4),
-                f((g + 0.9) / u, 0.4),
-                f((g + 0.9) / u, 2.71),
-                f((g + 0.08) / u, 2.71),
-                "#60818a",
-              )
-            : n.bar(
-                e(...f(g / u, 0.24)),
-                e(...f(g / u, r - 0.62)),
-                0.018,
-                "#a8aca7",
-              );
+  // Single-storey lecture pavilions have a shallow pitch. The three
+  // transverse red beams on each roof follow the 2026 orthophoto.
+  function sp(batch, dc) {
+    const point = (u,v,h) => Wn(u,v,dc.pad+h);
+    const red = "#b72337";
+    for (const [index, {ring}] of Yr.entries()) {
+      const east = index === 1;
+      const offset = (u) => east ? 234.65-u : u-147.04;
+      const roof = (u) => 4.15 + Math.max(0, Math.min(19.6,offset(u))) * .086;
+      const mid = point(east ? 224 : 157, -78.6, roof(east ? 224 : 157));
+      for (let k=0;k<ring.length;k++) {
+        const [u,v] = ring[k], [x,z] = ring[(k+1)%ring.length];
+        const h=roof(u), y=roof(x);
+        const top=point(u,v,h), end=point(x,z,y);
+        batch.quad(top,end,mid,mid,"#9db9b6");
+        batch.quad(point(u,v,-.65),point(x,z,-.65),end,top,"#d3d7cd");
+        batch.bar(top,end,.066,"#abbeb9");
+        const count = Math.round(Math.hypot(x-u,z-v)/1.18);
+        for(let n=0;n<count;n++) {
+          const a=St.lerp(u,x,n/count), b=St.lerp(v,z,n/count);
+          batch.bar(point(a,b,.09),point(a,b,roof(a)),.018,"#a3aea8");
+        }
       }
-      s === 2 &&
-        i(
-          [157.7, -43.49, 4.3],
-          [169.5, -43.49, 4.3],
-          [169.5, -43.49, 11.6],
-          [157.7, -43.49, 11.6],
-          "#928b7f",
-        );
+      for (const distance of [6.26,11.77,16.24]) {
+        const x = east ? 234.65-distance : 147.04+distance;
+        const t = -86.74-distance*.203-.23, b = -70.58+distance*.206+.23;
+        const h = roof(x);
+        for (const v of [t,b]) {
+          batch.bar(point(x,v,-.42),point(x,v,h+1.08),.196,red);
+          for (const y of [h+.04,h+.78]) {
+            batch.bar(point(x,v,y),point(x,v,y+.061),.238,red);
+          }
+        }
+        for (const dx of [-.08,.08]) {
+          batch.quad(point(x+dx,t,h),point(x+dx,b,h),point(x+dx,b,h+.82),
+            point(x+dx,t,h+.82),red);
+        }
+        batch.quad(point(x-.14,t,h+.82),point(x-.14,b,h+.82),
+          point(x+.14,b,h+.82),point(x+.14,t,h+.82),"#db4952");
+      }
     }
-    for (let [s, o] of [
-      [151.2, -65.8],
-      [159.3, -65.8],
-      [162.5, -54.45],
-    ])
-      (n.bar(e(s, o, 0.05), e(s, o, 7.65), 0.17, "#ba3641"),
-        n.bar(e(s, o, 0.04), e(s, o, 0.38), 0.245, "#989a94"),
-        n.bar(e(s, o, 5.85), e(s + 2.2, o, 5.85), 0.095, "#bb4148"));
-    i(
-      [150.5, -65.84, 5.8],
-      [165.8, -65.84, 5.8],
-      [165.8, -65.84, 6.64],
-      [150.5, -65.84, 6.64],
-      "#b4353e",
-    );
   }
   var Lo = [70.8, -87.9],
     ol = [106, -99.6],
@@ -4989,7 +4911,7 @@
       return ((f += A), (g = b), [_]);
     });
   }
-  function Hp(n, t, e) {
+  function Hp(n, t, e, terrain) {
     let i = n.paths.filter(
         (A) =>
           A.type === "steps" &&
@@ -5040,7 +4962,13 @@
     let c = e(a, 24),
       l = a.find((A) => A.id === 182950655);
     const couttsNorth = a.find((run) => run.id === 182950660);
+    const coutts = n.buildings.find((building) => building.id === 43250607);
     function h(A, m, p, y = !1) {
+      // This building spans two grades. Keep the sampled terrain below
+      // the perimeter so the east lawn does not climb up the lecture drum.
+      if (coutts && terrain && A > 233 && A < 296 && m > 109 && m < 162 && on(A, m, coutts.ring)) {
+        p = terrain(A, m);
+      }
       let x = -1 / 0,
         v = p;
       for (let w of c(A, m)) {
@@ -6841,6 +6769,7 @@
         ["#ebdca6", "#ead887", "#d9e8aa", "#c2ddbb"],
         ["#b9d1bd", "#bbd1bc", "#c0cbbc"],
       ];
+    const shadeIndices=[];
     (n.forEach(([y, x, v, w, b, S], R) => {
       let _ = w ?? (s() < 0.16 ? 2 : s() < 0.35 ? 1 : 0),
         M = b ? b / (_ === 1 ? 3.5 : 4.2) : v,
@@ -6860,9 +6789,11 @@
         c.rotation.set(0, T, 0),
         c.scale.set(7.7 * M, 1, 7.7 * M),
         c.updateMatrix(),
-        r.setMatrixAt(R, c.matrix));
+        r.setMatrixAt(R, c.matrix), shadeIndices.push(c.matrix.clone()));
     }),
       e.add(r));
+    r.frustumCulled = false;
+    r.instanceMatrix.setUsage(pn);
     let d = h.map((y, x) => {
         let v = TA(x),
           w = new we(v.trunk, o, y.length),
@@ -6907,6 +6838,12 @@
     function m(y, x) {
       if (!(Math.abs(y - f) < 22 && Math.abs(x - g) < 22)) {
         ((f = y), (g = x));
+        let shadeCount=0;
+        for(let j=0;j<n.length;j++)
+          if ((y-n[j][0])**2+(x-n[j][1])**2 < 295*295) r.setMatrixAt(shadeCount++,shadeIndices[j]);
+        r.count=shadeCount;
+        r.instanceMatrix.clearUpdateRanges();r.instanceMatrix.addUpdateRange(0,shadeCount*16);
+        r.instanceMatrix.needsUpdate=true;
         for (let { wood: v, leaves: w, far: b, items: S } of d) {
           let R = 0,
             _ = 0;
@@ -6916,7 +6853,7 @@
               ? (v.setMatrixAt(R, M.matrix),
                 w.setMatrixAt(R, M.matrix),
                 w.setColorAt(R++, M.colour))
-              : E < 1800 * 1800 &&
+              : E < (A < 110 ? 950*950 : 1480*1480) &&
                 (b.setMatrixAt(_, M.matrix), b.setColorAt(_++, M.colour));
           }
           ((v.count = w.count = R), (b.count = _));
@@ -6929,7 +6866,7 @@
       }
     }
     function p(y) {
-      A = y === "low" ? 95 : 145;
+      A = y === "low" ? 82 : 135;
       for (let x of d)
         ((x.wood.castShadow = y !== "low"),
           (x.leaves.castShadow = y === "high"));
@@ -7860,7 +7797,7 @@
             )),
           e.bar(s(g, f, 4.5), s(g + 2.8, f, 7.1), 0.09, "#ba3f36"));
     let d = e.finish();
-    return (d.add(o, jf(n)), d);
+    return (d.add(o, jf(n,t)), d);
   }
   function Ml(n, t) {
     let e = n.ring,
@@ -8570,10 +8507,10 @@
   }
   function qA(n, t, e, i) {
     let s = new Map(),
-      o = (r) => {
+      o = (r,layer="") => {
         let a = (r.bounds[0] + r.bounds[2]) / 2,
           c = (r.bounds[1] + r.bounds[3]) / 2,
-          l = `${Math.floor(a / 250)},${Math.floor(c / 250)}`;
+          l = layer + `${Math.floor(a / 250)},${Math.floor(c / 250)}`;
         return (s.has(l) || s.set(l, Xs(i, `buildings-${l}`)), s.get(l));
       };
     for (let r of n.buildings) {
@@ -8625,6 +8562,7 @@
           ) > 1150)
       )
         continue;
+      a = o(r,"windows-");
       let m = Yn(r.ring) > 0 ? 1 : -1,
         p = Math.max(1, Math.round(d / l.floor)),
         y = d / p;
@@ -8937,8 +8875,7 @@ ${P.fragmentShader}`.replace(
           Tu(n, _.toArray(), s, 2048, M));
       };
     }
-    let b = new Nt(m, v);
-    ((b.name = "terrain"), (b.receiveShadow = !0), e.add(b));
+    WaterlooVisibility.terrain(CampusThree,e,m,v);
     let S = Xs(i, "land-cover"),
       R = Xs(
         new zt({ vertexColors: !0, transparent: !0, opacity: 0.93, side: te }),
@@ -9521,7 +9458,7 @@ ${P.fragmentShader}`.replace(
       };
 
     // Prepare the same footprints used by the collision index, stairs, and render passes.
-    const districts = [window.WaterlooMath, window.WaterlooCentral, window.WaterlooEast, window.WaterlooGrounds].filter(Boolean);
+    const districts = [window.WaterlooMath, window.WaterlooCentral, window.WaterlooEast, window.WaterlooION, window.WaterlooGrounds].filter(Boolean);
     const district = {
       THREE: CampusThree, world: x, buildings: r, scene: s, ground: o,
       obstacles: [], quality: t, historicalDavis: i,
@@ -9559,7 +9496,7 @@ ${P.fragmentShader}`.replace(
           It = Math.max(0, 166.1 - mt, mt - 215.1, -66.8 - pt, pt + 53.6);
         return St.lerp(xt, h.pad + 0.045, St.clamp(1 - It / 4, 0, 1));
       },
-      S = Hp(x, b, Fn);
+      S = Hp(x, b, Fn, o);
     if (((x.areas = [...(x.areas || []), ...S.aprons]), h)) {
       let j = [
         [78.2, -120.5],
@@ -13874,15 +13811,15 @@ ${P.fragmentShader}`.replace(
     return t;
   }
   var _e = {
-      silver: "#e1e5df",
-      blue: "#1675ba",
+      silver: "#f0f0ed",
+      blue: "#156aca",
       dark: "#243941",
-      glass: "#283e47",
+      glass: "#1b2530",
       roof: "#a1aaa6",
       rubber: "#343f3f",
       metal: "#6a7b7b",
     },
-    Q0 = new zt({ vertexColors: !0 }),
+    Q0 = new CampusThree.MeshStandardMaterial({ vertexColors:true,roughness:.36,metalness:.16 }),
     bM = new Ce({ color: "#f8e7b5" }),
     q0 = [6.8, 3.9, 7.2, 3.9, 6.8],
     Lu = 30.2;
@@ -13900,14 +13837,24 @@ ${P.fragmentShader}`.replace(
       let c = a * 1.303;
       for (let h = 0; h < r; h++) {
         let u = -t / 2 + ((h + 0.5) * s) / r;
-        de(n, c, 2.02, u, 0.045, 1.55, s / r - 0.09, _e.glass);
+        de(n, c, 2.02, u, 0.045, 1.55, s / r - 0.032, _e.glass);
+        de(n, c+a*.024, 2.52, u, .009, .33, s/r-.052, "#394c56");
+        de(n, c+a*.024, 2.33, u, .009, .04, s/r-.046, "#151e26");
       }
-      let l = o;
+      // Four paired doorways per side. Keep the centre bogie section glazed.
+      de(n, a*1.315, 1.26, o, .04, .068, s, _e.dark);
+      de(n, a*1.31, .76, o, .038, .025, s-.025, "#aaaead");
+      if (t > 7) continue;
+      let l = e ? .43 : o;
       (de(n, a * 1.335, 1.62, l, 0.04, 2.36, 1.3, _e.dark),
         de(n, a * 1.364, 1.79, l, 0.025, 1.91, 1.1, _e.glass),
         de(n, a * 1.383, 1.62, l, 0.024, 2.35, 0.034, _e.silver),
         de(n, a * 1.37, 0.48, l, 0.08, 0.06, 1.25, "#edca36"),
         de(n, a * 1.39, 1.4, l + 0.42, 0.025, 0.065, 0.065, "#f1ca38"));
+      for(const side of [-1,1]){
+        de(n,a*1.384,1.38,l+.553*side,.02,1.94,.046,"#0d1820");
+        de(n,a*1.385,1.27,l+.295*side,.02,.027,.53,"#d1d7cb");
+      }
     }
     if (e) {
       let a = t / 2,
@@ -13941,6 +13888,11 @@ ${P.fragmentShader}`.replace(
           }
         }
         de(n, u * 1.32, 2.72, i - 0.1, 0.2, 0.25, 0.33, _e.silver);
+      }
+      // Paired windscreen wipers trace the sloped cab face.
+      for (const f of [-.78,.05]){
+        Jn(n,[f,1.16,a+.105],[f+.24,1.97,a-.29],.016,"#101621");
+        Jn(n,[f+.1,1.62,a-.055],[f+.39,2.47,a-.622],.019,"#111722");
       }
       (de(n, 0, 0.98, a + 0.2, 2.18, 0.27, 0.06, _e.dark),
         de(n, 0, 0.54, a + 0.12, 1.76, 0.13, 0.06, _e.silver),
@@ -14019,9 +13971,9 @@ ${P.fragmentShader}`.replace(
       }
       let h = Du("ION");
       for (let d of [-1, 1]) {
-        let f = Bu(h.texture, 1.05, 0.35);
+        let f = Bu(h.texture, .62, .235);
         ((f.rotation.y = (d * Math.PI) / 2),
-          f.position.set(d * 1.327, 0.96, r ? -1.75 : 1),
+          f.position.set(d * 1.327, 0.98, r ? -1.1 : 1.29),
           c.add(f));
       }
       if (r) {
@@ -14033,10 +13985,10 @@ ${P.fragmentShader}`.replace(
         let g = Du(`${n}${s === 4 ? "A" : "B"}`, "#e8ede5", "#243941"),
           A = Bu(g.texture, 0.46, 0.18);
         (A.position.set(0, 0.98, o / 2 + 0.238), c.add(A));
-        let m = new we(new Rn(0.08, 10), bM, 4),
+        let m = new we(new Rn(0.068, 10), bM, 4),
           p = new pe();
         for (let y = 0; y < 4; y++)
-          (p.makeTranslation(-0.87 + y * 0.58, 0.99, o / 2 + 0.242),
+          (p.makeTranslation([-.91,-.7,.7,.91][y], 0.99, o / 2 + 0.242),
             m.setMatrixAt(y, p));
         (c.add(m), (c.userData.destination = d));
       }
@@ -14069,7 +14021,7 @@ ${P.fragmentShader}`.replace(
     };
   }
   var Sl = new zt({ vertexColors: !0 }),
-    SM = new zt({ color: "#858d85" }),
+    SM = new zt({ color: "#68645c" }),
     TM = new zt({
       color: "#add1d3",
       transparent: !0,
@@ -14200,6 +14152,13 @@ ${P.fragmentShader}`.replace(
         D = [T.a[0] - P * 0.23 * I, o + 0.016, T.a[1] + C * 0.23 * I],
         L = [T.b[0] - P * 0.23 * I, o + 0.016, T.b[1] + C * 0.23 * I];
       Hu(n, D, L, 0.43, 0.026, "#eccc38");
+      const along=Math.atan2(C,P);
+      for(let q=.6;q<T.length-.2;q+=1.21)
+        Ys(n,D[0]+q*C,o+.03,D[2]+q*P,.427,.006,.013,along,"#a98920");
+    }
+    if(g) {
+      WaterlooION.station(CampusThree,e,n,t,o,a,Ys,Jn);
+      return;
     }
     (Ys(n, d, o + 3.05, f, 3.25, 0.18, 20, a, A),
       Ys(n, d, o + 3.18, f, 3.04, 0.08, 20.2, a, m));
@@ -14286,20 +14245,22 @@ ${P.fragmentShader}`.replace(
           [T.x, P - 0.005, T.z],
           3.3,
           0.1,
-          "#9c9f8b",
+          "#7d7b74",
         );
         for (let I of [-1, 1]) {
           let D = E.x + Math.cos(E.yaw) * 0.7175 * I,
             L = E.z - Math.sin(E.yaw) * 0.7175 * I,
             z = T.x + Math.cos(T.yaw) * 0.7175 * I,
             N = T.z - Math.sin(T.yaw) * 0.7175 * I;
-          Hu(l, [D, C + 0.14, L], [z, P + 0.14, N], 0.075, 0.11, "#a8b5b0");
+          Hu(l, [D, C + 0.123, L], [z, P + 0.123, N], 0.074, 0.105, "#5d514c");
+          Hu(l, [D, C + 0.178, L], [z, P + 0.178, N], 0.083, 0.022, "#bfc3c4");
         }
         (f.push(E.x, o(E.x, E.z), E.z, T.x, o(T.x, T.z), T.z),
           f.push(E.x, r(E.x, E.z), E.z, T.x, r(T.x, T.z), T.z));
       }
     }
-    ((A.count = v), (A.instanceMatrix.needsUpdate = !0), a.add(A));
+    A.count = v;
+    WaterlooVisibility.splitSleepers(CampusThree,a,A);
     let w = e[0],
       b = e[1];
     for (let _ = 15; _ < w.length; _ += 38) {
@@ -14324,6 +14285,7 @@ ${P.fragmentShader}`.replace(
         Jn(h, [M.x, o(M.x, M.z), M.z], [M.x, z, M.z], 0.025, "#657c7b"));
     }
     let S = [];
+    WaterlooION.signalBoxes(u,t.buildings,Ys);
     for (let _ of n.stations || []) {
       let M = Object.entries(_.platforms).map(([z, N]) => ({
           ...N,
@@ -14355,7 +14317,7 @@ ${P.fragmentShader}`.replace(
     ]) {
       if (!_.length) continue;
       let T = new Nt(rn(_), E);
-      ((T.name = M), (T.receiveShadow = !0), a.add(T));
+      ((T.name = M), (T.receiveShadow = !0), (T.castShadow = M==="ION platforms and shelters"), a.add(T));
     }
     if (d.length) {
       let _ = HM(d),
@@ -14434,6 +14396,11 @@ ${P.fragmentShader}`.replace(
     return e;
   }
   function K0(n, t) {
+    // Offset the centre of the articulated vehicle into the sheltered
+    // northern half of the island. Preserve the original platform extents.
+    n = {...n, lines:n.lines.map(line=>({...line,stops:line.stops.map(stop=>
+      stop.id!=="waterloo" ? stop : {...stop,distance:stop.distance+
+        (line.direction==="northbound" ? 12.8 : -12.8)})}))};
     let e = typeof t == "function" ? t : t.groundHeight,
       i = n.lines.map((E) => UM(E.points, e)),
       s = J0(n, t, i),
@@ -18216,6 +18183,11 @@ uniform float campusTime, campusDark; uniform sampler2D campusClouds; uniform ve
       x = w0(h),
       v = S0(n, h);
     r.add(g.group, A.group, m.group, p.group, y.group, x.group);
+    const visibility = WaterlooVisibility.distances(r, o || ci ? "low" : Ue.quality);
+    const foliageQuality = h.setQuality;
+    h.setQuality = level => { visibility.setQuality(level); foliageQuality(level); };
+    const updateTerrain = h.updateSurface;
+    h.updateSurface = (x,z) => {visibility.update(x,z);updateTerrain(x,z);};
     let w = c0(n, h, t),
       b = new O(w.x, h.groundHeight(w.x, w.z), w.z),
       S = w.yaw,
