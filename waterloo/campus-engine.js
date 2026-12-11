@@ -12353,6 +12353,10 @@ ${P.fragmentShader}`.replace(
     ],
   };
   var H0 = {
+      M3: "https://uwaterloo.ca/math/sites/default/files/uploads/images/dsc_3311_m3_all_dressed_up_.jpg",
+      TC: "https://uwaterloo.ca/daily-bulletin/2021-07-23",
+      UWP: "https://uwaterloo.ca/campus-housing/residences/uwp",
+      RCH: "https://uwaterloo.ca/accessibility/catalogs/building-accessibility/rch-jr-coutts-engineering-lecture-hall",
       NRB: "https://uwaterloo.ca/news/three-new-spaces-shaping-future-waterloo",
       M4: "https://uwaterloo.ca/math-alumni-newsletter/news/m4-update-fall-2026",
       DP: "https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-03-06-uw-campus-plan-final-aoda_compressed_revised.pdf#page=8",
