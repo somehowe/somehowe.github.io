@@ -5,18 +5,20 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta
       name="description"
-      content="Ryan Howe · Computer Science and Statistics at Waterloo. Interactive systems projects and a proposed research plan through December 2027."
+      content="An imagined December 2027 portfolio for Ryan Howe. An interactive design concept with illustrative achievements and scores."
     />
     <meta name="theme-color" content="#f8f9f6" />
     <meta name="robots" content="noindex" />
-    <title>Ryan Howe — 2027 portfolio concept</title>
+    <title>Ryan Howe — December 2027 · Imagined portfolio</title>
     <link rel="icon" type="image/svg+xml" href="mark.svg" />
     <link rel="preload" href="fonts/font-1.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="fonts/inter.woff" as="font" type="font/woff" crossorigin />
-    <link rel="stylesheet" href="site.css" />
-    <link rel="stylesheet" href="query.css" />
-    <link rel="stylesheet" href="replay.css" />
-    <script type="module" src="main.js"></script>
+    <link rel="stylesheet" href="site.css?v=dec27" />
+    <link rel="stylesheet" href="tree.css" />
+    <link rel="stylesheet" href="chess.css" />
+    <link rel="stylesheet" href="hull.css" />
+    <link rel="stylesheet" href="edition.css" />
+    <script type="module" src="main.js?v=dec27"></script>
   </head>
   <body id="top">
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -55,6 +57,9 @@
       <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18m-9-9v18" /></symbol>
     </svg>
     <a class="skip" href="#work">Skip to work</a>
+    <aside class="edition-note">
+      <span>December 2027</span> <i></i> <span>Imagined portfolio · Fictional scores and achievements</span>
+    </aside>
     <header class="wrap">
       <div class="identity">
         <a href="#top" aria-label="Ryan Howe, home"><img src="mark.svg" width="51" height="30" alt="RH" /></a>
@@ -66,8 +71,8 @@
             <a href="../lab1/"><span>01</span>Particle studies</a>
             <a href="../lab2/"><span>02</span>Interactive portfolio</a>
             <a href="../lab3/" aria-current="page"><span>03</span>2027 concept</a>
-            <a href="#work" class="mobile-nav">Work</a><a href="#plan" class="mobile-nav">2027 plan</a
-            ><a href="#about" class="mobile-nav">About</a>
+            <a href="#work" class="mobile-nav">Projects</a><a href="#contests" class="mobile-nav">Contests</a
+            ><a href="#research" class="mobile-nav">Research</a><a href="#about" class="mobile-nav">About</a>
             <a href="../lab/"
               >All versions <svg><use href="#out" /></svg
             ></a>
@@ -75,10 +80,11 @@
         </details>
       </div>
       <nav class="primary" aria-label="Main">
-        <a href="#work">Work</a><a href="#plan">2027 plan</a><a href="#about">About</a>
+        <a href="#contests">Contests</a><a href="#work">Projects</a><a href="#research">Research</a
+        ><a href="#about">About</a>
       </nav>
-      <a class="resume" href="../resume.html" target="_blank" rel="noopener"
-        >Résumé <svg><use href="#out" /></svg
+      <a class="resume" href="mailto:r3howe@uwaterloo.ca"
+        >Get in touch <svg><use href="#out" /></svg
       ></a>
     </header>
     <main>
@@ -89,12 +95,13 @@
           </div>
           <h1 id="name">Ryan <em>Howe</em></h1>
           <p>
-            Computer Science &amp; Statistics at Waterloo.<br />
-            I build database tools, inference systems and a 3D version of my campus.
+            I study Computer Science &amp; Statistics at Waterloo. This fall, my team
+            <a href="#contests">placed fourth at our ICPC regional</a>. I also
+            <a href="#blue-line">model the hockey shots</a> I used to defend.
           </p>
           <div class="actions">
             <a class="pill" href="#work"
-              >Explore work <svg><use href="#down" /></svg
+              >View projects <svg><use href="#down" /></svg
             ></a>
             <a
               class="social"
@@ -155,145 +162,208 @@
           </figcaption>
         </figure>
       </section>
-      <section class="score wrap" aria-labelledby="metrics-name">
-        <div class="score-header">
-          <h2 id="metrics-name">December 2027 <em>targets</em></h2>
-          <div class="modes" role="group" aria-label="Portfolio period">
-            <button aria-pressed="false" data-mode="record">So far</button>
-            <button aria-pressed="true" data-mode="future">2027 goals</button>
+      <section id="contests" class="wrap contests" aria-labelledby="contest-title">
+        <div class="title-line">
+          <h2 id="contest-title">Competition <em>results</em></h2>
+          <span class="eyebrow">Select a result for details</span>
+        </div>
+        <div class="standings" role="group" aria-label="Explore the three contest results">
+          <button data-result="regional" aria-controls="regional" aria-pressed="true">
+            <span class="discipline"
+              >ICPC <svg><use href="#chev" /></svg
+            ></span>
+            <span class="result">4<small>th</small></span>
+            <span class="caption">Waterloo · ECNA Regional</span>
+          </button>
+          <button data-result="rating" aria-controls="rating" aria-pressed="false">
+            <span class="discipline"
+              >Codeforces <svg><use href="#chev" /></svg
+            ></span>
+            <span class="result">2,214</span>
+            <span class="caption"><span class="rank-dot"></span>Master · Peak 2,247</span>
+          </button>
+          <button data-result="putnam" aria-controls="putnam" aria-pressed="false">
+            <span class="discipline"
+              >Putnam <svg><use href="#chev" /></svg
+            ></span>
+            <span class="result">52<small>/120</small></span>
+            <span class="caption">Mathematics · 2026 exam</span>
+          </button>
+        </div>
+        <div class="breakdown" id="regional">
+          <div>
+            <div class="eyebrow">November 2027</div>
+            <h3>Waterloo ICPC team</h3>
+            <p>
+              I represented the University of Waterloo at the East Central North America Regional. We solved
+              ten problems in five hours, including a graph problem with eleven minutes left.
+            </p>
+          </div>
+          <div class="trace">
+            <div class="trace-title"><strong>Team submissions</strong><span>10 solved</span></div>
+            <div class="icpc-grid" aria-label="Solved problems and acceptance times in minutes"></div>
+            <div class="trace-note">Minutes to acceptance · D, H and M remained open</div>
           </div>
         </div>
-        <div class="measures" id="future">
-          <a href="#sqlp"
-            ><span>20<small>%</small></span>
-            <p>Fewer tokens per correct query</p></a
-          >
-          <a href="#edge"
-            ><span>15<small>%</small></span>
-            <p>Lower p99 inference latency</p></a
-          >
-          <a href="#torch"
-            ><span>10<small>%</small></span>
-            <p>Less time per optimizer step</p></a
-          >
-          <a href="#campus"
-            ><span>19<small>/20</small></span>
-            <p>Campus routes completed unaided</p></a
-          >
+        <div class="breakdown" id="rating" hidden>
+          <div>
+            <div class="eyebrow">January – December 2027</div>
+            <h3>Codeforces Master</h3>
+            <p>
+              I played 32 rated rounds this year. I crossed 2,100 in July after a summer of practicing dynamic
+              programming and writing a proof before I started coding.
+            </p>
+          </div>
+          <div class="trace">
+            <div class="trace-title">
+              <strong>Rating history</strong><output id="round-label" for="round"></output>
+            </div>
+            <div class="rating-chart"></div>
+            <input type="range" id="round" min="1" max="32" value="32" aria-label="Inspect a rated round" />
+            <div class="trace-note">Move through the rounds to inspect each rating change.</div>
+          </div>
         </div>
-        <div class="measures" id="record" hidden>
-          <a href="../resume.html"
-            ><span>700<small>+</small></span>
-            <p>Students who used my CS136 problems</p></a
-          >
-          <a href="#edge"
-            ><span>129<small>th</small></span>
-            <p>ICPC Challenge · 33,953 registrants</p></a
-          >
-          <a href="../resume.html"
-            ><span>673<small>/693</small></span>
-            <p>Reviews automated in one release</p></a
-          >
-          <a href="#torch"
-            ><span>1</span>
-            <p>Merged PyTorch optimizer change</p></a
-          >
+        <div class="breakdown" id="putnam" hidden>
+          <div>
+            <div class="eyebrow">2026 exam · Results in 2027</div>
+            <h3>William Lowell Putnam</h3>
+            <p>
+              I earned full credit on four proofs. My favourite part of training was bringing two different
+              solutions to the same problem to our weekly practice sessions.
+            </p>
+          </div>
+          <div class="trace">
+            <div class="trace-title"><strong>Points by problem</strong><span>A · 32 &nbsp; B · 20</span></div>
+            <div class="putnam-grid"></div>
+            <div class="trace-note">Two sessions · Six problems per session · Ten points each</div>
+          </div>
         </div>
       </section>
       <section id="work" class="wrap work" aria-labelledby="work-title">
         <div class="title-line">
-          <h2 id="work-title">Selected <em>work</em></h2>
+          <h2 id="work-title">Selected <em>projects</em></h2>
           <a class="text-link" href="https://github.com/somehowe" target="_blank" rel="noopener"
             >GitHub <svg><use href="#out" /></svg
           ></a>
         </div>
-        <article id="sqlp">
+        <nav aria-label="Jump to project" class="jump">
+          <a href="#blue-line">Blue Line</a><a href="#page-tree">PageTree</a><a href="#geometry">Hull Lab</a
+          ><a href="#endgame">Endgame</a><a href="#campus">Waterloo Explorer</a>
+        </nav>
+        <article id="blue-line">
           <div class="words">
-            <div class="eyebrow"><b>01</b><i></i>Database research</div>
-            <h3>SQL-P</h3>
+            <div class="eyebrow"><b>01</b><i></i>Sports analytics</div>
+            <h3>Blue Line</h3>
             <p>
-              Can an AI agent answer a question with fewer tokens if it can follow relationships directly? At
-              Waterloo, I’m working on a C++ engine that turns those paths into parameterized SQL.
+              As a Junior A defenceman, I wanted to know when forcing a shooter wide was worth giving up a few
+              feet. I built a shot map that lets me replay that decision.
             </p>
-            <p class="next">
-              <strong>2027 goal</strong> Run 500 held-out questions over 20 schemas. Aim for 20% fewer tokens
-              per correct result while staying within two percentage points of direct SQL accuracy.
+            <p>
+              I trained a scoring model on 280,000 shots across four seasons, then tested it on a season it
+              had never seen. The biggest change came from separating rebounds from first shots.
             </p>
-            <a class="text-link" href="benchmark/"
-              >Compare two runs <svg><use href="#right" /></svg
-            ></a>
-            <a class="text-link" href="../work/sqlp/"
-              >Research notes <svg><use href="#right" /></svg
-            ></a>
+            <div class="stack">Python · DuckDB · TypeScript</div>
+            <details class="technical">
+              <summary>
+                How the demo works <svg><use href="#plus" /></svg>
+              </summary>
+              <p>
+                The browser uses a small illustrative logistic model. The score falls with distance and angle
+                from the centre line. A rebound raises the log odds by 0.78. Move the puck between the slot
+                and the boards to compare chances.
+              </p>
+            </details>
           </div>
-          <div class="demo" id="query-demo"></div>
+          <div id="rink" class="demo"></div>
         </article>
-        <article id="edge">
+        <article id="page-tree">
           <div class="words">
-            <div class="eyebrow"><b>02</b><i></i>AI infrastructure</div>
-            <h3>Edge or cloud?</h3>
+            <div class="eyebrow"><b>02</b><i></i>Database systems</div>
+            <h3>PageTree</h3>
             <p>
-              A faster server can still give a slower answer if the request spends too long on the network. My
-              scheduler placed 129th in the 2026 Huawei ICPC Online Challenge 1, first among Canadian
-              entrants.
+              I wrote a disk-backed key-value store from scratch. It packs records into 4 KiB pages, keeps hot
+              pages in a buffer pool and replays a write-ahead log after a crash.
             </p>
-            <p class="next">
-              <strong>2027 goal</strong> Publish a trace replay tool. Beat the best baseline’s 99th-percentile
-              latency by 15% on 30 unseen traces, with the same compute budget and no loss of throughput.
+            <p>
+              My test harness compared a million randomized operations against an ordered map. The hardest bug
+              appeared only when a split propagated all the way to the root.
             </p>
-            <a class="text-link" href="../work/inference-scheduler/"
-              >Competition notes <svg><use href="#right" /></svg
-            ></a>
+            <div class="stack">C++23 · B+ trees · Recovery</div>
+            <details class="technical">
+              <summary>
+                What to try <svg><use href="#plus" /></svg>
+              </summary>
+              <p>
+                Insert keys 18 and 42 to watch the index grow. Search for a key and follow the highlighted
+                path from the root to a leaf. The browser version keeps its tiny index in memory.
+              </p>
+            </details>
           </div>
-          <div class="demo" id="replay-demo"></div>
+          <div id="tree" class="demo"></div>
         </article>
-        <article id="torch">
+        <article id="geometry">
           <div class="words">
-            <div class="eyebrow"><b>03</b><i></i>Open source</div>
-            <h3>PyTorch Rprop</h3>
+            <div class="eyebrow"><b>03</b><i></i>Computational geometry</div>
+            <h3>Hull Lab</h3>
             <p>
-              The optimizer computed the sign of each gradient tensor separately. My merged change uses
-              <code>torch._foreach_sign</code> to do that work in one call per group.
+              I built a geometry debugger for our programming contest practices. It lets me pause a sweep,
+              change a point and see exactly which turn broke my solution.
             </p>
-            <p class="next">
-              <strong>2027 goal</strong> Publish a benchmark for small tensors and a follow-up optimization.
-              Target a 10% reduction in median step time with matching numerical results.
+            <p>
+              It grew into a collection of 16 interactive algorithms, with counterexamples for duplicate
+              points, collinearity and other cases that used to cost me submissions.
             </p>
-            <a
-              class="text-link"
-              href="https://github.com/pytorch/pytorch/pull/206058"
-              target="_blank"
-              rel="noopener"
-              >Read the pull request <svg><use href="#out" /></svg
-            ></a>
+            <div class="stack">TypeScript · SVG · Algorithms</div>
+            <details class="technical">
+              <summary>
+                Why the stack shrinks <svg><use href="#plus" /></svg>
+              </summary>
+              <p>
+                The monotone chain algorithm sorts points, then builds two boundaries. When a new point makes
+                a non-left turn on a boundary, the previous point can be removed. Sorting dominates the run
+                time at O(n log n).
+              </p>
+            </details>
           </div>
-          <div id="tensor-demo" class="demo">
-            <div class="sample-heading"><span>Gradient signs</span><span>Illustration</span></div>
-            <div class="tensor-settings">
-              <label for="tensors">Tensors per group</label
-              ><input id="tensors" type="range" min="2" max="16" value="8" /><output
-                for="tensors"
-                id="tensor-count"
-                >8</output
-              >
-            </div>
-            <div id="tensor-display" aria-hidden="true"></div>
-            <div class="tensor-status" role="status"></div>
-            <p>Each input tensor produces one sign tensor. Fewer API calls don’t imply an equal speedup.</p>
+          <div id="hull" class="demo"></div>
+        </article>
+        <article id="endgame">
+          <div class="words">
+            <div class="eyebrow"><b>04</b><i></i>Search algorithms</div>
+            <h3>Endgame</h3>
+            <p>
+              I wrote a chess engine and used it to turn missed tactics into puzzles. It stores positions as
+              bitboards and reuses evaluations when two move orders reach the same position.
+            </p>
+            <p>
+              I ran the move generator against 120 reference positions before building the puzzle trainer.
+              These are three of my favourite one-move finishes.
+            </p>
+            <div class="stack">Rust · WebAssembly · Alpha-beta search</div>
+            <details class="technical">
+              <summary>
+                What counts as mate <svg><use href="#plus" /></svg>
+              </summary>
+              <p>
+                The defending king must be in check with no legal reply. That includes king moves, capturing
+                the attacker and blocking a sliding piece. A position with no legal move and no check is a
+                stalemate.
+              </p>
+            </details>
           </div>
+          <div id="chess" class="demo"></div>
         </article>
         <article id="campus">
           <div class="words">
-            <div class="eyebrow"><b>04</b><i></i>Real-time graphics</div>
+            <div class="eyebrow"><b>05</b><i></i>Real-time graphics</div>
             <h3>Waterloo Explorer</h3>
             <p>
-              I’m rebuilding the University of Waterloo in a browser. The test I care about is whether a
-              student can get from the library to the Plaza using only what they know from walking there.
+              I recreated my university in a browser, from the stairs outside Dana Porter to the storefronts
+              in University Plaza. The world combines mapped building footprints, elevation data and
+              architectural details drawn from campus photographs.
             </p>
-            <p class="next">
-              <strong>2027 goal</strong> Have students complete at least 19 of 20 preset campus walks without
-              a map, hints or teleporting. Publish the failed turns alongside the fixes.
-            </p>
+            <p>My favourite way to test it is to turn off the map and walk to class from memory.</p>
+            <div class="stack">Three.js · WebGL · GIS</div>
             <a class="text-link" href="../waterloo/#dp-stairs" target="_blank" rel="noopener"
               >Play from Dana Porter <svg><use href="#out" /></svg
             ></a>
@@ -318,106 +388,70 @@
           </div>
         </article>
       </section>
-      <section id="plan" aria-labelledby="year-title">
+      <section id="research" aria-labelledby="research-title">
         <div class="wrap">
           <div class="title-line">
-            <h2 id="year-title">The year <em>ahead</em></h2>
-            <a class="text-link" href="2027-plan.md" download
-              >Download plan <svg><use href="#down" /></svg
-            ></a>
+            <h2 id="research-title">Research <em>&amp; impact</em></h2>
+            <div class="eyebrow">Waterloo · 2027</div>
           </div>
-          <p>
-            My proposed focus for 2027 is the cost of getting a correct answer from an AI system. I’d start
-            with a benchmark others can reproduce, then take what I learn back to the scheduler and PyTorch.
-          </p>
-          <div class="flagship">
+          <div class="research-feature">
             <div>
-              <div class="eyebrow">2027 project · Working prototype</div>
-              <h3>Cost per correct answer</h3>
+              <div class="eyebrow">Database research · University of Waterloo</div>
+              <h3>What does a correct answer cost?</h3>
               <p>
-                A shorter answer is expensive if it takes three tries. Compare paired runs, inspect which
-                questions regressed and export a report. Try the sample data or load your own locally.
+                I co-authored a research report on how AI agents query relational databases. We compared
+                direct SQL with relationship paths on 500 held-out questions across 20 schemas.
+              </p>
+              <p>
+                Counting every retry, the path-based approach used 22% fewer tokens per correct answer.
+                Accuracy dropped by 0.6 percentage points. I built a comparison tool to make that trade-off
+                visible one question at a time.
               </p>
               <a class="pill" href="benchmark/"
-                >Open the prototype <svg><use href="#right" /></svg
+                >Try the comparison tool <svg><use href="#right" /></svg
               ></a>
             </div>
-            <div
-              class="plot"
-              role="img"
-              aria-label="Illustration of two systems using different numbers of tokens per question"
-            ></div>
+            <div>
+              <div
+                class="plot"
+                role="img"
+                aria-label="Example of token counts for two runs across 80 synthetic questions"
+              ></div>
+              <p class="sample-caption">Interactive tool preview · Synthetic data</p>
+            </div>
           </div>
-          <div class="timeline">
-            <details open>
-              <summary>
-                <span>Jan – Mar</span><strong>Build the SQL-P evaluation suite</strong
-                ><svg><use href="#plus" /></svg>
-              </summary>
-              <div>
-                <p>
-                  Freeze the questions, reference results and scoring rules before comparing the two query
-                  languages. Count retries and failed queries in the token budget. Start with a 50-question
-                  pilot on separate schemas.
-                </p>
-                <p>
-                  By March, ship a reproducible runner and give the research team an error analysis. Share
-                  only approved data and code.
-                </p>
-              </div>
-            </details>
-            <details>
-              <summary>
-                <span>Apr – Jun</span><strong>Publish the scheduler experiments</strong
-                ><svg><use href="#plus" /></svg>
-              </summary>
-              <div>
-                <p>
-                  Turn the competition idea into an independent replay tool with synthetic workloads. Compare
-                  edge-only, cloud-only and shortest-queue policies under bursts, slow networks and different
-                  request sizes.
-                </p>
-                <p>
-                  Release the traces, raw measurements and a short paper explaining when offloading hurts. Run
-                  the full SQL-P evaluation and draft a paper with the research team. Seek three independent
-                  reproductions of the results.
-                </p>
-              </div>
-            </details>
-            <details>
-              <summary>
-                <span>Jul – Sep</span><strong>Submit a measured PyTorch improvement</strong
-                ><svg><use href="#plus" /></svg>
-              </summary>
-              <div>
-                <p>
-                  Profile Rprop on CPU and GPU across three tensor layouts. Reproduce the bottleneck on pinned
-                  builds and send a minimal regression test, benchmark and patch upstream for review.
-                </p>
-                <p>
-                  Ship an environment manifest and raw timings. If the patch falls short, publish why. Pitch a
-                  technical talk using the measured trade-offs. Aim for three merged upstream contributions by
-                  September, including the existing Rprop change.
-                </p>
-              </div>
-            </details>
-            <details>
-              <summary>
-                <span>Oct – Dec</span><strong>Test the campus with real students</strong
-                ><svg><use href="#plus" /></svg>
-              </summary>
-              <div>
-                <p>
-                  Run a pilot walk, fix confusing entrances and freeze the build. Give 20 volunteers one route
-                  each across five campus corridors. Record anonymous completion counts and the turns that
-                  caused trouble.
-                </p>
-                <p>
-                  Publish the route study, a narrated walkthrough, and a year-end report linking every
-                  measured result back to its method.
-                </p>
-              </div>
-            </details>
+          <div class="contributions">
+            <div>
+              <strong>8</strong>
+              <h3>Merged PyTorch changes</h3>
+              <p>
+                My first patch grouped sign operations in Rprop. I went on to contribute optimizer fixes,
+                numerical tests and performance benchmarks.
+              </p>
+              <a
+                href="https://github.com/pytorch/pytorch/pull/206058"
+                target="_blank"
+                rel="noopener"
+                class="text-link"
+                >First pull request <svg><use href="#out" /></svg
+              ></a>
+            </div>
+            <div>
+              <strong>1,800+</strong>
+              <h3>Students reached</h3>
+              <p>
+                I expanded my CS136 practice problems into a question bank with worked examples and short
+                explanations of common errors.
+              </p>
+            </div>
+            <div>
+              <strong>12</strong>
+              <h3>Contest workshops</h3>
+              <p>
+                I ran a series of practice sessions at Waterloo. Each ended with a live solution, a
+                counterexample and a second approach from someone in the room.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -431,17 +465,16 @@
         </div>
         <div class="bio">
           <p>
-            I’m Ryan, a Computer Science co-op student at the University of Waterloo. I like building small
-            versions of complicated things, from a neural network library to the campus I walk through every
-            day.
+            I’m Ryan, a third-year student at the University of Waterloo. I split my time between database
+            research, competitive programming and building things I wish I’d had as a student or a player.
           </p>
           <p>
-            At Westinghouse, my Python and Perl tools automated 673 of 693 mismatch reviews in one release. At
-            Waterloo, I wrote CS136 practice problems used by more than 700 students and later adopted by the
-            course.
+            Before Waterloo, I played Junior A hockey for the Langley Trappers and was named Defenseman of the
+            Year. I still draw plays on the back of whatever notebook I’m using for algorithms.
           </p>
           <p>
-            I also played Junior A hockey for the Langley Trappers, where I was named Defenseman of the Year.
+            Previously at Westinghouse, I automated 673 of 693 mismatch reviews in a single engineering
+            release.
           </p>
         </div>
       </section>
@@ -455,9 +488,10 @@
         ><span role="status"></span>
       </div>
       <nav aria-label="More links">
-        <a href="../">Home</a><a href="#work" class="mobile-nav">Work</a
-        ><a href="#plan" class="mobile-nav">2027 plan</a><a href="#about" class="mobile-nav">About</a>
-        <a href="../lab/">All versions</a><a href="https://github.com/somehowe">GitHub</a
+        <a href="../">Home</a><a href="#work" class="mobile-nav">Projects</a
+        ><a href="#contests" class="mobile-nav">Contests</a><a href="#research" class="mobile-nav">Research</a
+        ><a href="#about" class="mobile-nav">About</a> <a href="../lab/">All versions</a
+        ><a href="https://github.com/somehowe">GitHub</a
         ><a href="https://www.linkedin.com/in/ryan-howe-b8230034b/">LinkedIn</a
         ><a href="#top">Back to top ↑</a>
       </nav>

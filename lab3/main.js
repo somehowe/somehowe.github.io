@@ -1,7 +1,12 @@
 import { setupStudy } from './study.js';
 import { setupArchitecture } from './architecture.js';
-import { setupQuery } from './query.js';
-import { setupReplay } from './replay.js';
+import { setupTree } from './tree.js';
+import { setupHull } from './hull.js';
+import { setupChess } from './chess.js';
+import { setupResults } from './results.js';
+import { setupRink } from './rink.js';
+import { plot } from './benchmark/chart.js';
+import { example } from './benchmark/example.js';
 const $ = (s) => document.querySelector(s);
 
 function sculpture() {
@@ -157,40 +162,6 @@ function sculpture() {
   };
 }
 
-function tensorDemo() {
-  const input = $('#tensors'),
-    target = $('#tensor-display');
-  function bar(kind, n) {
-    const figure = document.createElement('div'),
-      title = document.createElement('div');
-    title.className = 'dispatch-label';
-    const group = kind === 'Grouped';
-    title.textContent = kind;
-    const cost = document.createElement('b');
-    cost.textContent = group ? '1 call' : n + ' calls';
-    title.append(cost);
-    const rail = document.createElement('div');
-    rail.className = 'tensor-rail' + (group ? ' one' : '');
-    for (let i = 0; i < n; i++) {
-      const cell = document.createElement('div');
-      const sign = Math.sign(((i * 11 + 7) % 13) - 6);
-      cell.textContent = ['−', '0', '+'][sign + 1];
-      cell.dataset.sign = sign;
-      rail.append(cell);
-    }
-    figure.append(title, rail);
-    return figure;
-  }
-  function show() {
-    const n = Number(input.value);
-    $('#tensor-count').textContent = n;
-    target.replaceChildren(bar('Separate', n), bar('Grouped', n));
-    $('.tensor-status').textContent = 'Same signs · ' + (n - 1) + ' fewer calls for this group';
-  }
-  show();
-  input.addEventListener('input', show);
-}
-
 function campus() {
   const controller = setupArchitecture($('#drawing'));
   const range = $('#explode');
@@ -225,16 +196,6 @@ function navigation() {
       (a.onclick = () => {
         menu.open = false;
       }),
-  );
-  const modes = document.querySelectorAll('.modes button');
-  modes.forEach((button) =>
-    button.addEventListener('click', () => {
-      const future = button.dataset.mode === 'future';
-      $('#future').hidden = !future;
-      $('#record').hidden = future;
-      $('#metrics-name').innerHTML = future ? 'December 2027 <em>targets</em>' : 'The record <em>so far</em>';
-      modes.forEach((el) => el.setAttribute('aria-pressed', el === button));
-    }),
   );
   let active;
   $('#copy-email').onclick = async () => {
@@ -273,11 +234,25 @@ function navigation() {
   document.addEventListener('visibilitychange', clock);
 }
 navigation();
-import { plot } from './benchmark/chart.js';
-import { example } from './benchmark/example.js';
 plot($('.plot'), example, true);
-setupQuery($('#query-demo'));
-setupReplay($('#replay-demo'));
-tensorDemo();
+setupResults($('#contests'));
+setupRink($('#rink'));
+setupTree($('#tree'));
+setupHull($('#hull'));
+setupChess($('#chess'));
 campus();
 sculpture();
+
+// Keep bookmarks from the earlier presentation useful.
+const moved = {
+  '#plan': '#contests',
+  '#future': '#contests',
+  '#sqlp': '#research',
+  '#edge': '#work',
+  '#torch': '#research',
+};
+if (Object.hasOwn(moved, location.hash)) {
+  const next = moved[location.hash];
+  history.replaceState(null, '', next);
+  document.querySelector(next).scrollIntoView({ behavior: 'instant' });
+}

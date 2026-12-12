@@ -1,0 +1,249 @@
+#chess {
+  --ec-ink: #10141d;
+  --ec-blue: #1849ed;
+  --ec-line: #dce0ea;
+  --ec-note: #4e5a72;
+  container: chess / inline-size;
+  background: #fff;
+  color: var(--ec-ink);
+  width: 100%;
+  border: 1px solid var(--ec-line);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+#chess,
+#chess * {
+  box-sizing: border-box;
+}
+#chess .ec-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: clamp(10px, 3cqi, 20px);
+}
+#chess button {
+  font: inherit;
+  letter-spacing: normal;
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+  touch-action: manipulation;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#chess .ec-board {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+}
+#chess [role='row'] {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+#chess .ec-board button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #edf2ff;
+  color: #35487b;
+}
+#chess .ec-board button.ec-dark {
+  background: #9cb7ff;
+  color: #192e6e;
+}
+#chess .ec-board button.ec-from {
+  background: #6d95ff;
+}
+#chess .ec-board button.ec-selected {
+  background: var(--ec-blue);
+  color: #fff;
+}
+#chess .ec-board button:is(:focus-visible, :hover) {
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--ec-blue);
+}
+#chess .ec-board button:focus-visible {
+  outline: 2px solid var(--ec-ink);
+  outline-offset: -3px;
+}
+#chess .ec-board button.ec-selected:focus-visible {
+  outline-color: #fff;
+}
+#chess .ec-board button.ec-target {
+  background-image: radial-gradient(circle, #1849edcc 0 15%, transparent 17%);
+}
+#chess .ec-board button.ec-capture {
+  box-shadow: inset 0 0 0 3px var(--ec-blue);
+}
+#chess .ec-board button::before,
+#chess .ec-board button::after {
+  position: absolute;
+  font:
+    500 clamp(7px, 1.5cqi, 10px)/1 Mono,
+    monospace;
+}
+#chess .ec-board [data-rank]::before {
+  content: attr(data-rank);
+  top: 2px;
+  left: 2px;
+}
+#chess .ec-board [data-file]::after {
+  content: attr(data-file);
+  bottom: 2px;
+  right: 2px;
+}
+#chess .ec-board svg {
+  display: block;
+  width: 87%;
+  height: 87%;
+  stroke: #101d3a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+#chess .ec-white {
+  fill: #fff;
+}
+#chess .ec-black {
+  fill: #152343;
+}
+#chess .ec-black .ec-detail {
+  stroke: #a6bded;
+  fill: none;
+  stroke-width: 1.65;
+}
+#chess .ec-white .ec-detail {
+  fill: none;
+}
+#chess .ec-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 4px 4px;
+}
+#chess .ec-top {
+  font:
+    12px/1.3 Mono,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ec-blue);
+}
+#chess .ec-meter {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+#chess .ec-meter i {
+  flex: 1;
+  height: 3px;
+  background: var(--ec-line);
+}
+#chess .ec-meter .ec-current {
+  background: var(--ec-blue);
+}
+#chess .ec-meter .ec-won {
+  background: #111e42;
+}
+#chess .ec-title {
+  margin: 16px 0 8px;
+  font-weight: 550;
+  font-size: clamp(25px, 4.4cqi, 31px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+#chess .ec-turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#chess .ec-turn::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--ec-ink);
+  border-radius: 50%;
+}
+#chess .ec-panel[data-turn='black'] .ec-turn::before {
+  background: var(--ec-ink);
+}
+#chess .ec-feedback {
+  min-height: 95px;
+  margin: 16px 0 6px;
+  font-size: 14px;
+}
+#chess .ec-feedback strong {
+  display: block;
+  font:
+    13px/1.5 Mono,
+    monospace;
+  color: var(--ec-blue);
+  margin-bottom: 4px;
+}
+#chess .ec-feedback strong:empty {
+  display: none;
+}
+#chess .ec-feedback p {
+  font-size: inherit;
+  line-height: 1.5;
+  color: var(--ec-note);
+  margin: 0;
+}
+#chess .ec-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr;
+  gap: 8px;
+  margin-top: auto;
+}
+#chess .ec-controls button {
+  min-height: 43px;
+  border: 1px solid var(--ec-line);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 550;
+}
+#chess .ec-controls .ec-next {
+  background: var(--ec-blue);
+  border-color: var(--ec-blue);
+  color: #fff;
+}
+#chess .ec-controls button:focus-visible {
+  outline: 2px solid var(--ec-ink);
+  outline-offset: 3px;
+}
+#chess .ec-controls .ec-hint:hover {
+  border-color: var(--ec-blue);
+  color: var(--ec-blue);
+}
+#chess .ec-controls .ec-next:hover {
+  background: #0d35bf;
+}
+@container chess (min-width: 550px) {
+  #chess .ec-layout {
+    grid-template-columns: min(58%, 380px) 1fr;
+    gap: 4cqi;
+  }
+  #chess .ec-panel {
+    align-self: stretch;
+    padding: 10px 1cqi 10px 0;
+  }
+  #chess .ec-title {
+    margin-top: clamp(20px, 5cqi, 36px);
+  }
+  #chess .ec-feedback {
+    margin-top: 24px;
+    min-height: 104px;
+  }
+}
