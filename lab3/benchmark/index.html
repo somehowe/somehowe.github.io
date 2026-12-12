@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Cost per correct answer · Ryan Howe</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="benchmark.css" />
+    <script type="module" src="compare.js"></script>
+  </head>
+  <body id="top">
+    <header class="wrap">
+      <div class="identity">
+        <a href="../" aria-label="Ryan Howe"><img src="../mark.svg" width="51" height="30" alt="RH" /></a>
+        <a href="../#plan">← 2027 plan</a>
+      </div>
+      <span class="eyebrow">Lab 03 · Prototype</span>
+    </header>
+    <main class="wrap">
+      <div class="head">
+        <h1>Cost per <em>correct answer</em></h1>
+        <p>
+          Compare two runs on the same questions. All tokens count, even those spent on failed attempts. Your
+          file stays in this tab.
+        </p>
+      </div>
+      <div class="toolrow">
+        <div id="dataset" role="status"></div>
+        <div class="buttons">
+          <button id="example" hidden>Use example</button>
+          <input type="file" id="file" accept=".json,application/json" hidden />
+          <button id="load">Load JSON</button>
+          <button class="primary-action" id="save">Export report ↓</button>
+        </div>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <section id="summary" aria-label="Results" aria-live="polite"></section>
+      <section class="panel">
+        <div class="chart-panel">
+          <h2>Tokens per question</h2>
+          <div
+            id="plot"
+            role="img"
+            aria-label="Paired counts with one pair per question, sorted by baseline size"
+          ></div>
+          <p id="sample-note"></p>
+        </div>
+        <div>
+          <h2>Run totals</h2>
+          <table id="totals">
+            <thead>
+              <tr>
+                <th>Measure</th>
+                <th>Baseline</th>
+                <th>Candidate</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p>
+            Accuracy counts exact successes. The p99 time is the 99th percentile of latency across all
+            questions, including failures.
+          </p>
+        </div>
+      </section>
+      <section class="inspect">
+        <div class="table-title">
+          <h2>Inspect questions</h2>
+          <label
+            >Show
+            <select id="filter">
+              <option value="all">All</option>
+              <option value="regressed">Regressions</option>
+              <option value="improved">Improvements</option>
+              <option value="neither">Both failed</option>
+              <option value="both">Both correct</option>
+            </select></label
+          >
+        </div>
+        <div
+          class="table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Paired questions, scroll for more columns"
+        >
+          <table id="observations">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Baseline tokens</th>
+                <th>Candidate tokens</th>
+                <th>Baseline ms</th>
+                <th>Candidate ms</th>
+                <th>Outcome</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="range" aria-live="polite"></span><button id="previous">← Previous</button
+          ><button id="next">Next →</button>
+        </div>
+      </section>
+      <details id="help">
+        <summary>Data format and calculation <span>+</span></summary>
+        <p>
+          Import a JSON array with one entry per question. Each entry contains a unique text ID, a baseline
+          and a candidate. Supply the combined token count and total elapsed milliseconds for all attempts on
+          that question. Score both runs using the same rule for correctness. Use a different ID for each
+          repeat.
+        </p>
+        <pre>
+[
+  {
+    "id": "Q001",
+    "baseline": {"tokens": 640, "correct": true, "ms": 530},
+    "candidate": {"tokens": 510, "correct": false, "ms": 327}
+  }
+]</pre>
+        <p>
+          For each run, divide all tokens by the number of correct answers. A negative change means fewer
+          tokens per correct answer. If a run has no correct answers, its cost per correct answer is
+          undefined. If the baseline has zero cost, the relative change is undefined. The tool measures
+          tokens, not dollars.
+        </p>
+        <p>
+          Use at most 20,000 questions and a 10 MB file. The exported JSON includes summary metrics and
+          counts. It excludes filenames and question IDs. The example is synthetic and demonstrates how a
+          cheaper run can be less accurate.
+        </p>
+        <button id="sample">Download sample JSON ↓</button>
+      </details>
+    </main>
+    <footer class="wrap">
+      <nav>
+        <a href="../">Ryan Howe</a><a href="../../lab/">All versions</a><a href="#top">Back to top ↑</a>
+      </nav>
+    </footer>
+  </body>
+</html>
