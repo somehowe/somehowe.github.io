@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f8f9f6" />
+    <title>Portfolio studies · Ryan Howe</title>
+    <link rel="icon" href="../lab3/mark.svg" />
+    <link rel="stylesheet" href="../lab3/site.css" />
+    <script>
+      // Bookmarks to sections of the first version retain their destination.
+      if (['#home', '#work', '#about', '#contact'].includes(location.hash)) {
+        location.replace('../lab1/' + location.search + location.hash);
+      }
+    </script>
+    <style>
+      header {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 1.55rem;
+      }
+      h1 {
+        font-size: clamp(3.1rem, 7.4vw, 8rem);
+        margin: 0.7em 0 0.52em;
+      }
+      h1 em {
+        color: var(--blue);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2.1vw;
+      }
+      .grid a {
+        display: block;
+      }
+      .art {
+        overflow: hidden;
+        position: relative;
+        border-radius: 1rem;
+        border: 1px solid var(--line);
+        aspect-ratio: 1.1765;
+        background: #f8f9f6;
+      }
+      .art img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.65s cubic-bezier(0.19, 1, 0.22, 1);
+      }
+      .grid a:hover img,
+      .grid a:focus-visible img {
+        transform: scale(1.045);
+      }
+      .number {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--blue);
+        font:
+          0.8rem Mono,
+          monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin: 1.35rem 0 0.72rem;
+      }
+      .number svg {
+        width: 1.22rem;
+        height: 1.22rem;
+      }
+      .grid h2 {
+        font:
+          normal clamp(1.45rem, 2.1vw, 2.3rem)/1.2 Inter,
+          Arial,
+          sans-serif;
+        letter-spacing: -0.047em;
+      }
+      .grid p {
+        color: var(--muted);
+        font-size: clamp(0.97rem, 1.16vw, 1.15rem);
+        line-height: 1.5;
+        letter-spacing: -0.02em;
+        margin-top: 0.75rem;
+        max-width: 35ch;
+      }
+      footer {
+        padding-top: clamp(3.5rem, 6vw, 6rem);
+      }
+      @media (max-width: 780px) {
+        .grid {
+          grid-template-columns: 100%;
+          gap: 3.25rem;
+        }
+        .grid a {
+          display: grid;
+          grid-template-columns: 40% 1fr;
+          gap: 0 5%;
+          align-content: center;
+        }
+        .art {
+          grid-column: 1;
+          grid-row: 1/4;
+          align-self: center;
+        }
+        .number {
+          margin-top: 0;
+          align-self: end;
+        }
+      }
+      @media (max-width: 590px) {
+        .wrap {
+          max-width: 440px;
+        }
+        .grid a {
+          display: block;
+        }
+        .number {
+          margin-top: 1.3rem;
+        }
+        h1 {
+          font-size: clamp(2.65rem, 12.5vw, 4.2rem);
+          margin: 2.55rem 0 2rem;
+        }
+        .grid h2 {
+          font-size: 1.8rem;
+        }
+        header .identity {
+          gap: 0.65rem;
+        }
+        .resume {
+          font-size: 0.82rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true">
+      <symbol viewBox="0 0 24 24" id="out"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+    </svg>
+    <header class="wrap">
+      <div class="identity">
+        <a href="../" aria-label="Ryan Howe home"
+          ><img src="../lab3/mark.svg" width="51" height="30" alt="RH" /></a
+        >Ryan Howe
+      </div>
+      <a class="resume" href="../"
+        >Main site <svg><use href="#out" /></svg
+      ></a>
+    </header>
+    <main class="wrap">
+      <h1>Portfolio <em>studies</em></h1>
+      <div class="grid">
+        <a href="../lab1/">
+          <div class="art"><img src="edition-1.jpg" alt="Blue particles forming a trefoil knot" /></div>
+          <div class="number">
+            Lab 01<svg><use href="#out" /></svg>
+          </div>
+          <h2>Particle studies</h2>
+          <p>
+            The original portfolio, with three mathematical sculptures you can rotate and optional ambient
+            sound.
+          </p>
+        </a>
+        <a href="../lab2/">
+          <div class="art"><img src="edition-2.jpg" alt="Golden point cloud of Waterloo’s campus" /></div>
+          <div class="number">
+            Lab 02<svg><use href="#out" /></svg>
+          </div>
+          <h2>Interactive portfolio</h2>
+          <p>
+            Explore a map of Waterloo in particles, jump into the simulator or try three small coding demos.
+          </p>
+        </a>
+        <a href="../lab3/">
+          <div class="art"><img src="edition-3.jpg" alt="Sculpture of folded cobalt plates" /></div>
+          <div class="number">
+            Lab 03<svg><use href="#out" /></svg>
+          </div>
+          <h2>The 2027 concept</h2>
+          <p>
+            Try a query, replay an inference workload and see the projects and targets I’m considering for the
+            year ahead.
+          </p>
+        </a>
+      </div>
+      <p style="font-size: 0.76rem; margin-top: 2.5rem; color: var(--muted)">
+        Campus map ©
+        <a style="text-decoration: underline" href="https://www.openstreetmap.org/copyright"
+          >OpenStreetMap contributors</a
+        >
+        · Contains information licensed under the
+        <a style="text-decoration: underline" href="https://open.canada.ca/en/open-government-licence-canada/"
+          >Open Government Licence – Canada</a
+        >.
+      </p>
+    </main>
+    <footer class="wrap">
+      <nav aria-label="Contact">
+        <a href="mailto:r3howe@uwaterloo.ca">Email</a><a href="https://github.com/somehowe">GitHub</a
+        ><a href="https://www.linkedin.com/in/ryan-howe-b8230034b/">LinkedIn</a
+        ><a href="../waterloo/">Waterloo Explorer ↗</a>
+      </nav>
+    </footer>
+  </body>
+</html>
