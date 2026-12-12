@@ -1,9 +1,11 @@
+import { setupRep } from './rep.js';
+import { setupStats } from './stats.js';
 import { setupStudy } from './study.js';
 import { setupArchitecture } from './architecture.js';
 import { setupTree } from './tree.js';
 import { setupHull } from './hull.js';
 import { setupChess } from './chess.js';
-import { setupResults } from './results.js';
+import { setupResults } from './results.js?v=rep';
 import { setupRink } from './rink.js';
 import { plot } from './benchmark/chart.js';
 import { example } from './benchmark/example.js';
@@ -242,14 +244,15 @@ setupHull($('#hull'));
 setupChess($('#chess'));
 campus();
 sculpture();
+setupStats($('#stats-demo'));
+setupRep($('#rep'));
 
 // Keep bookmarks from the earlier presentation useful.
 const moved = {
   '#plan': '#contests',
   '#future': '#contests',
-  '#sqlp': '#research',
+
   '#edge': '#work',
-  '#torch': '#research',
 };
 if (Object.hasOwn(moved, location.hash)) {
   const next = moved[location.hash];

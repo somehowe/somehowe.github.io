@@ -8,7 +8,8 @@
       content="An imagined December 2027 portfolio for Ryan Howe. An interactive design concept with illustrative achievements and scores."
     />
     <meta name="theme-color" content="#f8f9f6" />
-    <meta name="robots" content="noindex" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
     <title>Ryan Howe — December 2027 · Imagined portfolio</title>
     <link rel="icon" type="image/svg+xml" href="mark.svg" />
     <link rel="preload" href="fonts/font-1.ttf" as="font" type="font/ttf" crossorigin />
@@ -17,8 +18,10 @@
     <link rel="stylesheet" href="tree.css" />
     <link rel="stylesheet" href="chess.css" />
     <link rel="stylesheet" href="hull.css" />
-    <link rel="stylesheet" href="edition.css" />
-    <script type="module" src="main.js?v=dec27"></script>
+    <link rel="stylesheet" href="edition.css?v=rep" />
+    <link rel="stylesheet" href="tracker.css" />
+    <link rel="stylesheet" href="stats.css" />
+    <script type="module" src="main.js?v=rep"></script>
   </head>
   <body id="top">
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -58,30 +61,27 @@
     </svg>
     <a class="skip" href="#work">Skip to work</a>
     <aside class="edition-note">
-      <span>December 2027</span> <i></i> <span>Imagined portfolio · Fictional scores and achievements</span>
+      <span>December 2027</span> <i></i> <span>Imagined portfolio · Fictional roles and results</span>
     </aside>
     <header class="wrap">
       <div class="identity">
         <a href="#top" aria-label="Ryan Howe, home"><img src="mark.svg" width="51" height="30" alt="RH" /></a>
         <details class="editions">
           <summary>
-            Lab 03 <svg><use href="#chev" /></svg>
+            Menu <svg><use href="#chev" /></svg>
           </summary>
-          <nav aria-label="Portfolio versions">
-            <a href="../lab1/"><span>01</span>Particle studies</a>
-            <a href="../lab2/"><span>02</span>Interactive portfolio</a>
-            <a href="../lab3/" aria-current="page"><span>03</span>2027 concept</a>
-            <a href="#work" class="mobile-nav">Projects</a><a href="#contests" class="mobile-nav">Contests</a
-            ><a href="#research" class="mobile-nav">Research</a><a href="#about" class="mobile-nav">About</a>
-            <a href="../lab/"
-              >All versions <svg><use href="#out" /></svg
+          <nav aria-label="Jump to section">
+            <a href="#experience">Experience</a><a href="#contests">Contests</a><a href="#work">Projects</a>
+            <a href="#research">Research</a><a href="#about">About</a
+            ><a href="#contact"
+              >Get in touch <svg><use href="#down" /></svg
             ></a>
           </nav>
         </details>
       </div>
       <nav class="primary" aria-label="Main">
-        <a href="#contests">Contests</a><a href="#work">Projects</a><a href="#research">Research</a
-        ><a href="#about">About</a>
+        <a href="#experience">Experience</a> <a href="#contests">Contests</a><a href="#work">Projects</a
+        ><a href="#research">Research</a><a href="#about">About</a>
       </nav>
       <a class="resume" href="mailto:r3howe@uwaterloo.ca"
         >Get in touch <svg><use href="#out" /></svg
@@ -95,9 +95,10 @@
           </div>
           <h1 id="name">Ryan <em>Howe</em></h1>
           <p>
-            I study Computer Science &amp; Statistics at Waterloo. This fall, my team
-            <a href="#contests">placed fourth at our ICPC regional</a>. I also
-            <a href="#blue-line">model the hockey shots</a> I used to defend.
+            I study Computer Science &amp; Statistics at Waterloo. I spent the summer at
+            <a href="#shopify">Shopify</a>. This fall I joined a
+            <a href="#statistics">statistics research team</a> and competed for
+            <a href="#contests">Waterloo at ICPC</a>.
           </p>
           <div class="actions">
             <a class="pill" href="#work"
@@ -162,6 +163,39 @@
           </figcaption>
         </figure>
       </section>
+      <section class="wrap positions" id="experience" aria-labelledby="position-header">
+        <div class="title-line">
+          <h2 id="position-header">Experience</h2>
+          <span class="eyebrow">2027</span>
+        </div>
+        <div class="positions-grid">
+          <div id="shopify">
+            <div class="eyebrow">Summer 2027 · Engineering</div>
+            <h3>Shopify</h3>
+            <p class="job-role">Software Engineering Intern</p>
+            <p>
+              I built a replay tool for merchant reports. It ran the same query through two versions of the
+              planner and flagged changes in both the results and the time they took.
+            </p>
+            <p>
+              A report could get faster by silently dropping rows. Surfacing the first mismatched row made
+              that bug much easier to find.
+            </p>
+          </div>
+          <div>
+            <div class="eyebrow">Fall 2027 · Statistics</div>
+            <h3>University of Waterloo</h3>
+            <p class="job-role">Undergraduate Research Assistant</p>
+            <p>
+              I studied how repeated questions affect the reliability of AI benchmarks. I wrote a simulator to
+              test what happens when a hundred prompts are really ten questions worded ten ways.
+            </p>
+            <a class="text-link" href="#statistics"
+              >Try the experiment <svg><use href="#down" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
       <section id="contests" class="wrap contests" aria-labelledby="contest-title">
         <div class="title-line">
           <h2 id="contest-title">Competition <em>results</em></h2>
@@ -187,7 +221,7 @@
               >Putnam <svg><use href="#chev" /></svg
             ></span>
             <span class="result">52<small>/120</small></span>
-            <span class="caption">Mathematics · 2026 exam</span>
+            <span class="caption">2027 · Self-estimate</span>
           </button>
         </div>
         <div class="breakdown" id="regional">
@@ -210,8 +244,8 @@
             <div class="eyebrow">January – December 2027</div>
             <h3>Codeforces Master</h3>
             <p>
-              I played 32 rated rounds this year. I crossed 2,100 in July after a summer of practicing dynamic
-              programming and writing a proof before I started coding.
+              I started the year at 1,296. Over 32 rounds, I made a habit of finishing one problem I’d missed
+              after every contest. I crossed 2,100 in the fall.
             </p>
           </div>
           <div class="trace">
@@ -219,21 +253,21 @@
               <strong>Rating history</strong><output id="round-label" for="round"></output>
             </div>
             <div class="rating-chart"></div>
-            <input type="range" id="round" min="1" max="32" value="32" aria-label="Inspect a rated round" />
+            <input type="range" id="round" min="0" max="32" value="32" aria-label="Inspect a rated round" />
             <div class="trace-note">Move through the rounds to inspect each rating change.</div>
           </div>
         </div>
         <div class="breakdown" id="putnam" hidden>
           <div>
-            <div class="eyebrow">2026 exam · Results in 2027</div>
+            <div class="eyebrow">December 2027 · Awaiting results</div>
             <h3>William Lowell Putnam</h3>
             <p>
-              I earned full credit on four proofs. My favourite part of training was bringing two different
-              solutions to the same problem to our weekly practice sessions.
+              After the exam, I compared my proofs with the solutions. I think four are complete. The
+              remaining points are my estimate of partial credit, pending official results.
             </p>
           </div>
           <div class="trace">
-            <div class="trace-title"><strong>Points by problem</strong><span>A · 32 &nbsp; B · 20</span></div>
+            <div class="trace-title"><strong>Estimated points</strong><span>A · 32 &nbsp; B · 20</span></div>
             <div class="putnam-grid"></div>
             <div class="trace-note">Two sessions · Six problems per session · Ten points each</div>
           </div>
@@ -247,12 +281,151 @@
           ></a>
         </div>
         <nav aria-label="Jump to project" class="jump">
-          <a href="#blue-line">Blue Line</a><a href="#page-tree">PageTree</a><a href="#geometry">Hull Lab</a
-          ><a href="#endgame">Endgame</a><a href="#campus">Waterloo Explorer</a>
+          <a href="#rahml">rahml</a><a href="#campus">Waterloo Explorer</a><a href="#blue-line">Blue Line</a
+          ><a href="#page-tree">PageTree</a><a href="#geometry">Hull Lab</a><a href="#endgame">Endgame</a>
         </nav>
+        <article id="rahml">
+          <div class="words">
+            <div class="eyebrow"><b>01</b><i></i>Machine learning</div>
+            <h3>rahml</h3>
+            <p>
+              I built a neural network library in C++ and gave it a problem from the gym. Could it tell a high
+              pull-up from a complete muscle-up?
+            </p>
+            <p>
+              My tracker follows the shoulder, elbow and hip through a video. It counts a rep only after the
+              athlete gets over the bar and straightens both arms. The hardest examples were attempts that
+              stalled halfway through the turnover.
+            </p>
+            <div class="stack">C++20 · Automatic differentiation · Pose tracking</div>
+            <a class="text-link" href="https://github.com/somehowe/rahml" target="_blank" rel="noopener"
+              >Original library <svg><use href="#out" /></svg
+            ></a>
+            <details class="technical">
+              <summary>
+                Inside the replay <svg><use href="#plus" /></svg>
+              </summary>
+              <p>
+                This 3D animation illustrates a single rep. The dots and measurements come from the animated
+                joints. The blue curve tracks shoulder height relative to the bar. Select a phase to pause
+                there, or drag the timeline to inspect a frame.
+              </p>
+            </details>
+          </div>
+          <div id="rep" class="demo">
+            <div class="rep-player">
+              <div class="rep-scene">
+                <video
+                  muted
+                  playsinline
+                  preload="none"
+                  controls
+                  src="muscle-up.mp4"
+                  poster="turnover.jpg"
+                  width="768"
+                  height="896"
+                  aria-label="Animated muscle-up, from a dead hang through the pull and turnover to full support and back down"
+                ></video>
+                <svg class="rep-overlay" viewBox="0 0 768 896" aria-hidden="true">
+                  <polyline class="rep-path" />
+                  <polyline class="rep-joints" />
+                  <g></g>
+                </svg>
+                <span class="rep-tag">3D replay</span>
+              </div>
+              <div class="rep-info">
+                <div class="rep-name">Muscle-up tracker</div>
+                <div class="rep-readout"><span>Phase</span><strong id="rep-phase">Turnover</strong></div>
+                <div class="rep-readout"><span>Completed reps</span><strong id="rep-count">0</strong></div>
+                <div class="rep-readout"><span>Elbow angle</span><strong id="rep-angle">—</strong></div>
+                <div class="rep-curve">
+                  <span>Shoulder vs. bar</span>
+                  <output id="rep-lift"></output>
+                  <svg viewBox="0 0 232 82" aria-hidden="true">
+                    <path d="M4 41H228" stroke="#bcc9df" stroke-dasharray="4 4" />
+                    <polyline stroke="#1849ed" stroke-width="2.5" fill="none" />
+                    <line stroke="#415f97" y1="2" y2="80" />
+                    <circle r="5.5" stroke="white" stroke-width="2" fill="#1849ed" />
+                  </svg>
+                </div>
+                <button type="button" class="pose-button" aria-pressed="true">Joint overlay</button>
+              </div>
+            </div>
+            <div class="rep-tools">
+              <button type="button" class="rep-play">Play</button>
+              <input type="range" min="0" max="163" value="49" aria-label="Muscle-up video frame" />
+              <span id="rep-time"></span>
+              <button type="button" class="rep-rate" aria-label="Half speed" aria-pressed="false">½×</button>
+            </div>
+            <div class="rep-stages" role="group" aria-label="Jump to a phase">
+              <button type="button">Hang</button>
+              <button type="button">Pull</button>
+              <button type="button">Turnover</button>
+              <button type="button">Press</button>
+              <button type="button">Lockout</button>
+              <button type="button">Lower</button>
+            </div>
+            <p class="rep-note">Simulated movement · 30 frames per second</p>
+          </div>
+        </article>
+        <article id="campus">
+          <div class="words">
+            <div class="eyebrow"><b>02</b><i></i>Real-time graphics</div>
+            <h3>Waterloo Explorer</h3>
+            <p>
+              I started by modelling campus from the outside. Then I walked the routes between my classes,
+              logging public entrances, stair landings, floor changes and the signs I actually use to find my
+              way.
+            </p>
+            <p>
+              My favourite test starts on Ring Road. Walk into QNC, cross the bridge from level two into MC on
+              level three, then find the Math C&amp;D without opening the map.
+            </p>
+            <details class="technical">
+              <summary>
+                How I checked the route <svg><use href="#plus" /></svg>
+              </summary>
+              <p>
+                I checked the floor change against Waterloo’s
+                <a
+                  href="https://uwaterloo.ca/accessibility/catalogs/building-accessibility/qnc-quantum-nano-centre"
+                  >QNC</a
+                >
+                and
+                <a
+                  href="https://uwaterloo.ca/accessibility/getting-around/building-accessibility/mathematics-and-computer-mc"
+                  >MC</a
+                >
+                building guides. Then I asked a friend to walk it in the simulation and marked every spot
+                where they hesitated.
+              </p>
+            </details>
+
+            <div class="stack">Three.js · WebGL · GIS</div>
+            <div class="route-map" aria-label="Example indoor route">
+              <span>QNC 2</span><span aria-hidden="true">→</span><span>MC 3</span
+              ><span aria-hidden="true">→</span><span>Math C&amp;D</span>
+            </div>
+          </div>
+          <div id="tower" class="demo">
+            <div id="drawing"></div>
+            <div class="tower-settings">
+              <label for="explode">Separate floors</label
+              ><input id="explode" type="range" min="0" max="100" value="34" /><output
+                id="separation"
+                for="explode"
+                >34%</output
+              >
+            </div>
+            <p>
+              Dana Porter Library · Illustrative model ·
+              <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+            </p>
+          </div>
+        </article>
         <article id="blue-line">
           <div class="words">
-            <div class="eyebrow"><b>01</b><i></i>Sports analytics</div>
+            <div class="eyebrow"><b>03</b><i></i>Sports analytics</div>
             <h3>Blue Line</h3>
             <p>
               As a Junior A defenceman, I wanted to know when forcing a shooter wide was worth giving up a few
@@ -278,7 +451,7 @@
         </article>
         <article id="page-tree">
           <div class="words">
-            <div class="eyebrow"><b>02</b><i></i>Database systems</div>
+            <div class="eyebrow"><b>04</b><i></i>Database systems</div>
             <h3>PageTree</h3>
             <p>
               I wrote a disk-backed key-value store from scratch. It packs records into 4 KiB pages, keeps hot
@@ -303,7 +476,7 @@
         </article>
         <article id="geometry">
           <div class="words">
-            <div class="eyebrow"><b>03</b><i></i>Computational geometry</div>
+            <div class="eyebrow"><b>05</b><i></i>Computational geometry</div>
             <h3>Hull Lab</h3>
             <p>
               I built a geometry debugger for our programming contest practices. It lets me pause a sweep,
@@ -329,7 +502,7 @@
         </article>
         <article id="endgame">
           <div class="words">
-            <div class="eyebrow"><b>04</b><i></i>Search algorithms</div>
+            <div class="eyebrow"><b>06</b><i></i>Search algorithms</div>
             <h3>Endgame</h3>
             <p>
               I wrote a chess engine and used it to turn missed tactics into puzzles. It stores positions as
@@ -353,63 +526,54 @@
           </div>
           <div id="chess" class="demo"></div>
         </article>
-        <article id="campus">
-          <div class="words">
-            <div class="eyebrow"><b>05</b><i></i>Real-time graphics</div>
-            <h3>Waterloo Explorer</h3>
-            <p>
-              I recreated my university in a browser, from the stairs outside Dana Porter to the storefronts
-              in University Plaza. The world combines mapped building footprints, elevation data and
-              architectural details drawn from campus photographs.
-            </p>
-            <p>My favourite way to test it is to turn off the map and walk to class from memory.</p>
-            <div class="stack">Three.js · WebGL · GIS</div>
-            <a class="text-link" href="../waterloo/#dp-stairs" target="_blank" rel="noopener"
-              >Play from Dana Porter <svg><use href="#out" /></svg
-            ></a>
-            <a class="text-link" href="../waterloo/#plaza" target="_blank" rel="noopener"
-              >Visit the Plaza <svg><use href="#out" /></svg
-            ></a>
-          </div>
-          <div id="tower" class="demo">
-            <div id="drawing"></div>
-            <div class="tower-settings">
-              <label for="explode">Separate floors</label
-              ><input id="explode" type="range" min="0" max="100" value="34" /><output
-                id="separation"
-                for="explode"
-                >34%</output
-              >
-            </div>
-            <p>
-              Dana Porter Library · Illustrative model ·
-              <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-            </p>
-          </div>
-        </article>
       </section>
       <section id="research" aria-labelledby="research-title">
         <div class="wrap">
           <div class="title-line">
-            <h2 id="research-title">Research <em>&amp; impact</em></h2>
+            <h2 id="research-title">Research <em>&amp; open source</em></h2>
             <div class="eyebrow">Waterloo · 2027</div>
           </div>
-          <div class="research-feature">
+          <div class="research-feature" id="statistics">
             <div>
-              <div class="eyebrow">Database research · University of Waterloo</div>
-              <h3>What does a correct answer cost?</h3>
+              <div class="eyebrow">Statistics · Research assistantship</div>
+              <h3>How many independent questions did we ask?</h3>
               <p>
-                I co-authored a research report on how AI agents query relational databases. We compared
-                direct SQL with relationship paths on 500 held-out questions across 20 schemas.
+                Some benchmarks ask the same question eight different ways. A model that gets the first
+                version right often gets the other seven right too.
               </p>
               <p>
-                Counting every retry, the path-based approach used 22% fewer tokens per correct answer.
-                Accuracy dropped by 0.6 percentage points. I built a comparison tool to make that trade-off
-                visible one question at a time.
+                I measured how much that repetition changed our uncertainty. In this example, resampling
+                entire question families more than doubles the width of the interval. The average saving stays
+                exactly the same.
               </p>
-              <a class="pill" href="benchmark/"
-                >Try the comparison tool <svg><use href="#right" /></svg
-              ></a>
+            </div>
+            <div id="stats-demo"></div>
+          </div>
+          <div class="research-feature" id="sqlp">
+            <div>
+              <div class="eyebrow">SQLP · Co-authored paper · 2027</div>
+              <h3>Do shorter queries travel well?</h3>
+              <p>
+                We published a study comparing SQL and SQLP, a language that lets an AI agent follow
+                relationships between tables. The question was whether the savings would hold on databases the
+                agents had never seen.
+              </p>
+              <p>
+                I built the evaluation harness and counted the cost of every retry. SQLP helped most on long
+                chains of joins. On simple lookups, explaining the extra syntax could cost more than it saved.
+              </p>
+              <div class="research-actions">
+                <a class="pill" href="benchmark/"
+                  >Compare two runs <svg><use href="#right" /></svg
+                ></a>
+                <a
+                  class="text-link"
+                  href="https://github.com/somehowe/sqlp-agents/blob/main/docs/STUDY_RESULTS.md"
+                  target="_blank"
+                  rel="noopener"
+                  >Original study notes <svg><use href="#out" /></svg
+                ></a>
+              </div>
             </div>
             <div>
               <div
@@ -420,38 +584,22 @@
               <p class="sample-caption">Interactive tool preview · Synthetic data</p>
             </div>
           </div>
-          <div class="contributions">
+          <div class="contributions" id="torch">
+            <strong>8</strong>
             <div>
-              <strong>8</strong>
               <h3>Merged PyTorch changes</h3>
               <p>
                 My first patch grouped sign operations in Rprop. I went on to contribute optimizer fixes,
                 numerical tests and performance benchmarks.
               </p>
-              <a
-                href="https://github.com/pytorch/pytorch/pull/206058"
-                target="_blank"
-                rel="noopener"
-                class="text-link"
-                >First pull request <svg><use href="#out" /></svg
-              ></a>
             </div>
-            <div>
-              <strong>1,800+</strong>
-              <h3>Students reached</h3>
-              <p>
-                I expanded my CS136 practice problems into a question bank with worked examples and short
-                explanations of common errors.
-              </p>
-            </div>
-            <div>
-              <strong>12</strong>
-              <h3>Contest workshops</h3>
-              <p>
-                I ran a series of practice sessions at Waterloo. Each ended with a live solution, a
-                counterexample and a second approach from someone in the room.
-              </p>
-            </div>
+            <a
+              href="https://github.com/pytorch/pytorch/pull/206058"
+              target="_blank"
+              rel="noopener"
+              class="text-link"
+              >First pull request <svg><use href="#out" /></svg
+            ></a>
           </div>
         </div>
       </section>
@@ -459,14 +607,11 @@
         <div>
           <img src="../assets/ryan.jpg" width="88" height="88" loading="lazy" alt="Ryan Howe" />
           <h2 id="about-title">About <em>me</em></h2>
-          <a class="text-link" href="../resume.html" target="_blank" rel="noopener"
-            >Current résumé <svg><use href="#out" /></svg
-          ></a>
         </div>
         <div class="bio">
           <p>
-            I’m Ryan, a third-year student at the University of Waterloo. I split my time between database
-            research, competitive programming and building things I wish I’d had as a student or a player.
+            I’m Ryan, a third-year student at the University of Waterloo. I build things to answer questions I
+            keep coming back to, from how to recognize a muscle-up to where a defenceman should stand.
           </p>
           <p>
             Before Waterloo, I played Junior A hockey for the Langley Trappers and was named Defenseman of the
@@ -488,10 +633,9 @@
         ><span role="status"></span>
       </div>
       <nav aria-label="More links">
-        <a href="../">Home</a><a href="#work" class="mobile-nav">Projects</a
-        ><a href="#contests" class="mobile-nav">Contests</a><a href="#research" class="mobile-nav">Research</a
-        ><a href="#about" class="mobile-nav">About</a> <a href="../lab/">All versions</a
-        ><a href="https://github.com/somehowe">GitHub</a
+        <a href="#experience">Experience</a><a href="#contests">Contests</a><a href="#work">Projects</a
+        ><a href="#research">Research</a><a href="#about">About</a>
+        <a href="https://github.com/somehowe">GitHub</a
         ><a href="https://www.linkedin.com/in/ryan-howe-b8230034b/">LinkedIn</a
         ><a href="#top">Back to top ↑</a>
       </nav>

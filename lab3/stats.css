@@ -1,0 +1,219 @@
+#stats-demo {
+  container: stats / inline-size;
+  width: 100%;
+  min-width: 0;
+  color: white;
+  font:
+    1rem/1.45 Inter,
+    sans-serif;
+}
+#stats-demo .st-card,
+#stats-demo .st-card * {
+  box-sizing: border-box;
+}
+#stats-demo .st-card {
+  --st-light: #aacbff;
+  --st-edge: #415172;
+  display: block;
+  background: #132042;
+  border: 1px solid var(--st-edge);
+  padding: clamp(14px, 4cqw, 22px);
+}
+#stats-demo .st-tools,
+#stats-demo .st-metrics,
+#stats-demo .st-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+#stats-demo .st-tools {
+  font-size: 0.88rem;
+  color: #dae6ff;
+  flex-wrap: wrap;
+}
+#stats-demo .st-switch {
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--st-edge);
+  border-radius: 99px;
+}
+#stats-demo .st-switch button {
+  display: block;
+  min-height: 34px;
+  padding: 0 0.95rem;
+  border: none;
+  border-radius: 99px;
+  background: none;
+  color: #dbe8ff;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#stats-demo .st-switch button:hover {
+  background: #223966;
+}
+#stats-demo .st-switch button[aria-pressed='true'] {
+  color: #101a38;
+  background: #f4f8ff;
+}
+#stats-demo .st-card :focus-visible {
+  outline: 2px solid #a8cbff;
+  outline-offset: 3px;
+}
+#stats-demo .st-metrics {
+  margin: 1.1rem 0 0.8rem;
+  gap: 1rem;
+  justify-content: start;
+}
+#stats-demo .st-metrics div + div {
+  border-left: 1px solid var(--st-edge);
+  padding-left: clamp(12px, 5cqw, 38px);
+}
+#stats-demo .st-metrics div:first-child {
+  min-width: 36%;
+}
+#stats-demo .st-metrics span {
+  display: block;
+  color: #cbd9f5;
+  font-size: 0.85rem;
+}
+#stats-demo .st-metrics strong {
+  display: block;
+  font:
+    normal clamp(1.65rem, 7.1cqw, 2.55rem)/1.22 Inter,
+    sans-serif;
+  margin-top: 0.12em;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#stats-demo .st-interval {
+  color: var(--st-light);
+}
+#stats-demo .st-hist {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  stroke: none;
+  fill: none;
+}
+#stats-demo .st-hist text {
+  font:
+    11px Mono,
+    monospace;
+  fill: #becff1;
+}
+#stats-demo .st-grid {
+  stroke: #435679;
+  stroke-width: 1;
+}
+#stats-demo .st-mid {
+  fill: #6296ff;
+}
+#stats-demo .st-tail {
+  fill: #536687;
+}
+#stats-demo .st-bound {
+  stroke: #a8cdff;
+  stroke-width: 1.7;
+}
+#stats-demo .st-drop {
+  stroke: #a8cdff;
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
+}
+#stats-demo .st-point {
+  stroke: white;
+  stroke-width: 1.6;
+}
+#stats-demo .st-marker {
+  fill: white;
+}
+#stats-demo .st-summary {
+  font-size: 0.9rem;
+  color: #e3ebff;
+  line-height: 1.5;
+  margin-top: 0.72rem;
+  text-wrap: pretty;
+}
+#stats-demo .st-foot {
+  border-top: 1px solid var(--st-edge);
+  padding-top: 0.84rem;
+  margin-top: 0.84rem;
+  color: var(--st-light);
+  font:
+    0.76rem/1.55 Mono,
+    monospace;
+}
+#stats-demo .st-foot summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  cursor: pointer;
+}
+#stats-demo .st-foot summary span:last-child {
+  color: #e6eeff;
+}
+#stats-demo .st-foot summary::-webkit-details-marker {
+  display: none;
+}
+#stats-demo .st-foot summary span:last-child::after {
+  content: ' +';
+  color: #a6c4fa;
+}
+#stats-demo .st-foot[open] summary span:last-child::after {
+  content: ' −';
+}
+#stats-demo .st-method {
+  margin-top: 0.56rem;
+  color: #d3def4;
+  font:
+    0.86rem/1.55 Inter,
+    sans-serif;
+  text-wrap: pretty;
+}
+#stats-demo .st-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@container stats (max-width:365px) {
+  #stats-demo .st-tools {
+    font-size: 0.8rem;
+    gap: 0.5rem;
+  }
+  #stats-demo .st-switch button {
+    padding-inline: 0.6rem;
+  }
+  #stats-demo .st-metrics {
+    gap: 0.55rem;
+    margin-top: 1rem;
+  }
+  #stats-demo .st-metrics div:first-child {
+    min-width: 34%;
+  }
+  #stats-demo .st-metrics strong {
+    font-size: clamp(1.28rem, 7cqw, 1.65rem);
+  }
+  #stats-demo .st-metrics span {
+    font-size: 0.76rem;
+  }
+  #stats-demo .st-foot {
+    font-size: 0.7rem;
+  }
+  #stats-demo .st-summary {
+    font-size: 0.84rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stats-demo .st-switch button {
+    transition: none;
+  }
+}
