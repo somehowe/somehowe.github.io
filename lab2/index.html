@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040811">
+  <meta name="description" content="Ryan Howe studies Computer Science and Statistics at the University of Waterloo. Explore his work in machine learning, systems and real-time graphics.">
+  <meta name="robots" content="noindex">
+  <title>Ryan Howe</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff" crossorigin href="fonts/inter.woff">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.58.1.78-.25.78-.55v-2.14c-3.2.7-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.95.11-.74.41-1.25.74-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18A11 11 0 0 1 12 6.36c.98 0 1.96.13 2.88.39 2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.67.42.36.78 1.06.78 2.14v3.14c0 .3.2.66.79.55A11.5 11.5 0 0 0 12 .8Z"/>
+    </symbol>
+    <symbol id="linkedin" viewBox="0 0 24 24">
+      <path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.2 1.5h17.6a1.7 1.7 0 0 1 1.7 1.7v17.6a1.7 1.7 0 0 1-1.7 1.7H3.2a1.7 1.7 0 0 1-1.7-1.7V3.2a1.7 1.7 0 0 1 1.7-1.7ZM5 9.3V19h3.1V9.3zm1.55-5A1.8 1.8 0 1 0 6.55 7.9a1.8 1.8 0 0 0 0-3.6zm3.67 5V19h3.08v-4.8c0-1.26.24-2.48 1.81-2.48 1.54 0 1.57 1.44 1.57 2.58V19h3v-5.3c0-2.66-.57-4.64-3.62-4.64-1.48 0-2.47.8-2.89 1.61h-.04V9.3z"/>
+    </symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="1.7" y="4.3" width="20.6" height="15.4" rx="3.5"/><path d="m3.3 6.3 7.1 5.52a2.6 2.6 0 0 0 3.2 0l7.1-5.52"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15 5v-.3A1.7 1.7 0 0 0 13.3 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.35"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="drag" viewBox="0 0 24 24"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4M12 2v20m-3-17 3-3 3 3M9 19l3 3 3-3"/></symbol>
+  </svg>
+  <a class="skip" href="#work">Skip to projects</a>
+  <main>
+    <section class="hero" id="home" aria-labelledby="name">
+      <div class="scene" aria-hidden="true">
+        <canvas id="stars"></canvas><canvas id="universe"></canvas><canvas id="paths"></canvas>
+      </div>
+      <header>
+        <a class="brand" href="#home" aria-label="Ryan Howe home"><img src="mark.svg" width="50" height="31" alt=""></a>
+        <nav aria-label="Main">
+          <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a>
+          <button class="sound interactive" aria-label="Ambient sound" aria-pressed="false" title="Turn sound on">
+            <svg viewBox="0 0 30 24" aria-hidden="true"><path d="M3 10v4M8 7v10M13 3v18M18 8v8M23 5v14M28 10v4"/></svg>
+            <span>Sound off</span>
+          </button>
+        </nav>
+      </header>
+      <div class="intro">
+        <h1 id="name">Ryan <em>Howe</em></h1>
+        <p>Computer Science &amp; Statistics<br><span>University of Waterloo</span></p>
+        <div class="socials">
+          <a class="pill" href="#work">Selected work <svg><use href="#down"/></svg></a>
+          <a class="icon" href="https://github.com/somehowe" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg><use href="#github"/></svg></a>
+          <a class="icon" href="https://www.linkedin.com/in/ryan-howe-b8230034b/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg><use href="#linkedin"/></svg></a>
+          <a class="icon" href="mailto:r3howe@uwaterloo.ca" aria-label="Email Ryan" title="Email Ryan"><svg><use href="#mail"/></svg></a>
+        </div>
+      </div>
+      <div class="art">
+        <button id="surface" class="interactive" aria-label="Interactive particle sculpture. Drag or use arrow keys to rotate, Home to reset, Enter to send a wave."></button>
+        <div class="landmarks" role="group" aria-label="Start Waterloo Explorer" hidden>
+          <div class="map-title">Waterloo <em>Explorer</em><span>Choose a landmark to start playing</span></div>
+        </div>
+        <button id="enter-map" hidden>Explore landmarks <svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button>
+        <div class="hint interactive" aria-hidden="true"><svg><use href="#drag"/></svg>Drag to rotate</div>
+        <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
+        <noscript><img src="waterloo.jpg" width="1440" height="810" alt="Dana Porter Library in Waterloo Explorer"></noscript>
+      </div>
+      <div class="hero-foot">
+        <div class="place"><svg><use href="#globe"/></svg>Waterloo, ON <time id="clock"></time></div>
+        <div class="controls interactive" role="group" aria-label="Particle scenes">
+          <button class="scene-info" aria-haspopup="dialog" title="About this scene">
+            <span id="number" aria-hidden="true">01 / 04</span>
+            <span id="scene-name" aria-live="polite">Trefoil knot</span><svg><use href="#info"/></svg>
+          </button>
+          <button class="round" id="prev" aria-label="Previous scene" title="Previous scene"><svg><use href="#back"/></svg></button>
+          <button class="round" id="next" aria-label="Next scene" title="Next scene"><svg><use href="#back"/></svg></button>
+          <button class="play icon" title="Pause animation" aria-label="Pause animation"><svg viewBox="0 0 24 24"><path class="pause" d="M8.5 5v14M15.5 5v14"/><path class="resume" d="M7 5v14l12-7z"/></svg></button>
+          <button class="icon" id="expand" title="Expand scene" aria-label="Expand scene" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path class="open" d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><path class="shrink" d="M4 8h4V4m12 4h-4V4M8 20v-4H4m12 4v-4h4"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="page" id="work" aria-labelledby="work-title">
+      <div class="heading"><h2 id="work-title">Selected <em>work</em></h2><a class="link" href="https://github.com/somehowe" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a></div>
+      <article class="feature">
+        <div class="screens"><div class="gallery">
+          <figure data-start="dp-stairs"><img width="1440" height="810" loading="lazy" src="waterloo.jpg" alt="The Waterloo sign and Dana Porter Library in the simulator at sunset"></figure>
+          <figure data-start="plaza" hidden><img width="1024" height="576" loading="lazy" src="plaza.jpg" alt="Waterloo Explorer’s recreation of the shopfronts at University Shops Plaza"></figure>
+          <figure data-start="fly" hidden><img width="1280" height="720" loading="lazy" src="flight.jpg" alt="A view over the Quantum-Nano Centre in Waterloo Explorer"></figure>
+          <div class="places interactive" role="group" aria-label="Choose where to start in Waterloo Explorer">
+            <button aria-pressed="true">Dana Porter</button><button aria-pressed="false">The Plaza</button><button aria-pressed="false">Fly over campus</button>
+          </div>
+        </div>
+        <div class="source"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><button class="credits-link interactive" aria-haspopup="dialog">Map credits</button></div>
+        </div>
+        <div class="feature-text">
+          <div class="kicker">3D simulation<span>WebGL</span></div>
+          <h3>Waterloo Explorer</h3>
+          <p>I’m recreating my campus in 3D using building footprints, elevation data and photographs. Walk to class, ride the ION or fly over Ring Road.</p>
+          <div class="actions">
+            <a id="launch" class="pill" href="https://ryanahowe.com/waterloo/#dp-stairs" target="_blank" rel="noopener"><span aria-live="polite">Play at Dana Porter</span><svg><use href="#out"/></svg></a>
+            <button id="show-map" class="link interactive">View particle map <svg><use href="#globe"/></svg></button>
+          </div>
+        </div>
+      </article>
+      <div class="projects">
+        <article>
+          <div class="demo interactive"><canvas class="mini" data-demo="graph" aria-hidden="true"></canvas><div class="demo-controls"></div></div>
+          <div class="kicker">Machine learning<span>C++20</span></div>
+          <h3>rahml</h3>
+          <p>I built a neural network library from scalar operations. Each operation records its inputs so a single backward pass can compute every gradient.</p>
+          <a class="link" href="https://github.com/somehowe/rahml" target="_blank" rel="noopener">View source <svg><use href="#out"/></svg></a>
+        </article>
+        <article>
+          <div class="demo interactive"><canvas class="mini" data-demo="batch" aria-hidden="true"></canvas><div class="demo-controls"></div></div>
+          <div class="kicker">Open source<span>Python</span></div>
+          <h3>PyTorch</h3>
+          <p>PyTorch’s Rprop optimizer computed gradient signs one tensor at a time. My merged change batches the work into one call per group.</p>
+          <a class="link" href="https://github.com/pytorch/pytorch/pull/206058" target="_blank" rel="noopener">Read the pull request <svg><use href="#out"/></svg></a>
+        </article>
+        <article>
+          <div class="demo interactive"><canvas class="mini" data-demo="chip" aria-hidden="true"></canvas><div class="demo-controls"></div></div>
+          <div class="kicker">Emulation<span>C++ &amp; SDL2</span></div>
+          <h3>CHIP-8</h3>
+          <p>My virtual machine has a 64 × 32 pixel display. A table of function pointers dispatches 34 opcodes, and a sound timer drives a sine-wave buzzer.</p>
+          <a class="link" href="https://github.com/somehowe/chip8-emulator" target="_blank" rel="noopener">View source <svg><use href="#out"/></svg></a>
+        </article>
+      </div>
+    </section>
+    <section class="page" id="about" aria-labelledby="about-title">
+      <div class="about-left">
+        <img class="portrait" src="ryan.jpg" width="88" height="88" alt="Ryan Howe" loading="lazy">
+        <h2 id="about-title">About <em>me</em></h2>
+        <a class="link" href="https://ryanahowe.com/resume.html" target="_blank" rel="noopener">View résumé <svg><use href="#out"/></svg></a>
+      </div>
+      <div class="bio">
+        <p>I’m Ryan, a Computer Science and Statistics student at the University of Waterloo. I like figuring out how software works by building small versions of it.</p>
+        <div class="job"><h3>University of Waterloo <span>Undergraduate researcher</span></h3><p>My research team is building SQL-P, a C++ query engine for studying how AI agents query databases.</p></div>
+        <div class="job"><h3>Westinghouse <span>Software engineering intern</span></h3><p>I wrote Python and Perl tools that cut manual review work by 89%.</p></div>
+      </div>
+    </section>
+    <footer id="contact">
+      <div class="page">
+        <h2>Get in <em>touch</em></h2>
+        <div class="email">
+          <a href="mailto:r3howe@uwaterloo.ca">r3howe@uwaterloo.ca</a>
+          <button class="round interactive" id="copy-email" title="Copy email" aria-label="Copy email"><svg><use href="#copy"/></svg></button>
+          <span role="status"></span>
+        </div>
+        <div class="foot-links">
+          <a href="https://ryanahowe.com/">Original site <svg><use href="#out"/></svg></a>
+          <a href="https://github.com/somehowe" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
+          <a href="https://www.linkedin.com/in/ryan-howe-b8230034b/" target="_blank" rel="noopener">LinkedIn <svg><use href="#out"/></svg></a>
+          <button class="credits-link interactive" aria-haspopup="dialog">Credits</button>
+          <a class="up" href="#home">Back to top <svg><use href="#down"/></svg></a>
+        </div>
+      </div>
+    </footer>
+  </main>
+  <dialog id="details" aria-labelledby="scene-title">
+    <button class="close round" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <div class="kicker">Particle study</div>
+    <h2 id="scene-title"></h2>
+    <p id="explain"></p>
+    <pre id="formula"></pre>
+    <p class="tip">Drag or use the arrow keys to rotate. Tap or press Enter to make a wave. Press Home to reset the view.</p>
+    <div class="actions"><button class="pill" id="reset">Reset view</button><a class="link" id="from-map" href="https://ryanahowe.com/waterloo/" target="_blank" rel="noopener" hidden>Play Waterloo Explorer <svg><use href="#out"/></svg></a></div>
+  </dialog>
+  <dialog id="credits" aria-labelledby="credit-title">
+    <button class="close round" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2 id="credit-title">Credits</h2>
+    <p>The campus sculpture and images come from <a href="https://ryanahowe.com/waterloo/">Waterloo Explorer</a>. The sculpture shows a selection of buildings, paths and shoreline with exaggerated heights.</p>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, licensed under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Terrain from Natural Resources Canada, HRDEM 2018. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
+    <p>Contains information licensed under the <a href="https://www.ontario.ca/page/open-government-licence-ontario">Open Government Licence – Ontario</a>. Contains information provided by the <a href="https://data.waterloo.ca/pages/open-data-licence">City of Waterloo</a> and the <a href="https://www.grt.ca/about-grt/open-data/">Regional Municipality of Waterloo</a> under licence.</p>
+    <p><a href="https://github.com/somehowe/somehowe.github.io/tree/main/waterloo/survey">Campus survey and sources</a></p>
+    <p>Inter, Instrument Serif and DM Mono are distributed under the SIL Open Font License.</p>
+  </dialog>
+</body>
+</html>
