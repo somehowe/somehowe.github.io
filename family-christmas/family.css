@@ -188,7 +188,7 @@ dialog{padding:18px}#render{height:190px}
 #render:has(img):before,.art:has(img):before{display:none}
 #render[tabindex="0"]{cursor:grab;touch-action:pan-y}
 #render[tabindex="0"]:active{cursor:grabbing}
-#spin{padding:0 14px;font-size:.89rem;color:var(--pine)}
+
 #pictureOptions{padding-block:4px}
 #wish.family #render{height:auto;aspect-ratio:1.68;max-height:max(205px,calc(92dvh - 166px))}
 #wish.family #render:after{display:none}
@@ -245,8 +245,8 @@ dialog{padding:18px}#render{height:190px}
   #pictureOptions{gap:6px;flex-wrap:wrap}
   #wish .line{top:-18px}
   #wish.family .line{top:-14px}
-  #dragHint{display:none}
-  #spin{padding:0 11px}
+  
+  
   #portrait .ico{width:16px}
   .listPanel{padding-inline:14px}
   #wish.family{padding:14px 9px}
@@ -325,3 +325,8 @@ dialog{padding:18px}#render{height:190px}
   #calendar .day:is([aria-label*="December 24,"],[aria-label*="December 25,"])::before{top:2px;right:1px;width:12px;height:12px}
   #calendar .day:is([aria-label*="December 24,"],[aria-label*="December 25,"]) .num{transform:translateX(-2px)}
 }
+#pictureOptions{gap:6px;flex-wrap:wrap}
+#wish.family #render{aspect-ratio:1.8}
+#render img{height:96%;inset:2% 0}
+#wish.petView #render{height:clamp(245px,57dvh,580px)}
+@media(max-width:425px){#pictureOptions button{font-size:.8rem;padding:0 8px}}

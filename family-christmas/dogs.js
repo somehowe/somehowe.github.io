@@ -19,9 +19,10 @@ function section(rows,t) {
 
 export function createDog(style) {
   const feisty=style==='sunny';
-  const fur=C(feisty?0xa74624:0xfff6e1), honey=C(feisty?0x63270f:0xf4bd68);
-  const wheat=C(feisty?0xdd7636:0xffe7ab), cream=C(feisty?0xf2ab62:0xfffcee);
-  const ivory=C(feisty?0xffd096:0xfffef8), tawny=C(feisty?0x6d2914:0xc59c6c);
+  const fur=C(feisty?0x6e321d:0xfff6e1), honey=C(feisty?0x401e19:0xf4bd68);
+  const wheat=C(feisty?0x9b5131:0xffe7ab), cream=C(feisty?0xc68d64:0xfffcee);
+  const ivory=C(feisty?0xe1bf9b:0xfffef8), tawny=C(feisty?0x462519:0xc59c6c);
+  const silver=0xc4bdb4;
   const lip=C(0x2a1b1a), edge=C(0x1c1717), shadow=C(0x522513);
   let seed=feisty?5889:7608;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -87,9 +88,9 @@ export function createDog(style) {
     for(let j=0;j<n;j++){
       const a=offset+arc*rng(),t=from+rand()*(to-from);
       const dir=flow(a,t),l=length*(.57+.72*rand()),w=width*(.18+.82*rand()**2);
-      const raised=lift*(.32+.83*rand()),sag=drop*(.5+.76*rand());
-      const p=s.at(a,t),n0=s.normal(a,t),c=s.color(p,a,t).clone().multiplyScalar(.81+rand()*.38);
-      const bend=rng()*.13,twist=rng()*.094,phase=rand()*tau;
+      const raised=lift*(.22+.67*rand()),sag=drop*(.54+.57*rand());
+      const p=s.at(a,t),n0=s.normal(a,t),c=s.color(p,a,t).clone().multiplyScalar(.866+rand()*.29);
+      const bend=rng()*.062,twist=rng()*.047,phase=rand()*tau;
       const o=b.p.length/3;
       for(let k=0;k<=4;k++){
         const f=k*.25,v=min(.99,max(.025,t-l*f)),u=a+(dir+bend)*f+twist*sin(f*6+phase)*f;
@@ -104,13 +105,37 @@ export function createDog(style) {
         }
         const id=o+2*k;
         if(k>0) {
-          if(s.alongZ)b.i.push(id-2,id-1,id,id-1,id+1,id);
+          if(s.alongZ===(length>0))b.i.push(id-2,id-1,id,id-1,id+1,id);
           else b.i.push(id-2,id,id-1,id-1,id,id+1);
         }
       }
     }
   }
   const ripple=(a,t)=>.005*(sin(23*a+sin(13*t))+.44*sin(37*a+7*t));
+  // Short, fine guard hairs lie over the longer feathering. Each one shares
+  // the existing coat draw call and needs only a single tapered triangle.
+  function guard(surface,count,base,span,low,high,length,drift){
+    const b=batch('coat'),fleck=feisty?C(silver):ivory;
+    for(let i=0;i<count;i++){
+      const a=base+span*rng(),t=low+(high-low)*rand(),p=surface.at(a,t);
+      const across=surface.at(a+.003,t).sub(p).normalize();
+      const down=surface.at(a,t-.009).sub(p).normalize();
+      const n=down.clone().cross(across).normalize();
+      const tip=p.clone().addScaledVector(down,length*(.48+.75*rand()))
+        .addScaledVector(across,length*(drift+.107*rng()))
+        .addScaledVector(n,length*(.124+.323*rand()));
+      const c=surface.color(p,a,t).clone();
+      const highlight=rand();
+      tip.y=max(.007-translation.y,tip.y);
+      c.lerp(fleck,(feisty?.135:.49)*highlight**4).multiplyScalar(.69+.49*highlight);
+      const w=.00065+rand()*.00166,k=b.p.length/3;
+      p.addScaledVector(n,.00032);
+      vertex(b,p.clone().addScaledVector(across,-w),n.clone(),c);
+      vertex(b,tip,n.clone().addScaledVector(across,.186).normalize(),c.clone().multiplyScalar(1.14));
+      vertex(b,p.clone().addScaledVector(across,w),n,c);
+      b.i.push(k,k+1,k+2);
+    }
+  }
   function wave(p,a,t) {
     const r=ripple(a,t)*sin(PI*t);
     p.x+=sin(a)*r;p.z+=cos(a)*r;
@@ -142,13 +167,15 @@ export function createDog(style) {
     [1.711,0,.153,.006,.006]
   ],(p,a,t)=>{
     const chest=clamp((cos(a)-.42)*1.9)*bump(p.y-.92,.48);
-    const col=tint(fur,cream,chest);
+    let col=tint(fur,cream,chest);
+    if(feisty)col=tint(col,silver,.39*chest*bump(p.y-1.04,.193)*(.79+.21*sin(31*a+t*5)));
     return col.multiplyScalar((.92+.086*cos(11*a+2*sin(8*t)))*(.77+.23*clamp(p.y/.54))*(1-.29*bump(p.y-1.355,.15)));
   },{edit:slender,ring:64,steps:4});
-  comb(body,1200,.26,.94,.088,.013,.024,.057,(a,t)=>.34*sin(a)*sin(17*t));
-  comb(body,1100,.42,.65,.063,.009,.029,.048,(a,t)=>.43*sin(a)*sin(14*t),1.45);
-  comb(body,440,.77,.951,.086,.013,.043,.062,(a,t)=>.39*sin(a)*cos(15*t));
+  comb(body,1400,.26,.94,.088,.009,.018,.057,(a,t)=>.16*sin(a)*sin(14*t));
+  comb(body,1260,.42,.67,.073,.006,.023,.043,(a,t)=>.23*sin(a)*sin(11*t),1.45);
+  comb(body,440,.77,.951,.086,.011,.036,.062,(a,t)=>.23*sin(a)*cos(15*t));
 
+  const haunches=[];
   for(const s of [-1,1]){
     const x=s*(feisty?.341:.219), base=-.04+s*(feisty?.024:-.035);
     const rear=loft([
@@ -156,6 +183,7 @@ export function createDog(style) {
       [.193,x,-.336,.164,.276],[.341,x,-.29,.165,.287],
       [.511,x*.91,-.249,.163,.244],[.628,x*.8,-.217,.106,.158],[.687,x*.62,-.192,.014,.041]
     ],(p,a)=>tint(honey,wheat,.61+.19*cos(a)).multiplyScalar(.8+.2*clamp(p.y/.5)),{edit:legFur(x)});
+    haunches.push(rear);
     comb(rear,270,.22,.9,.144,.014,.023,.068);
     const fore=s*(feisty?.207:.129), z=.268+s*(feisty?.013:-.061);
     const leg=loft([
@@ -182,38 +210,76 @@ export function createDog(style) {
     }
     paw(x*1.11,base,feisty?.88:.722);paw(fore*1.07,z+.066,feisty?1:.767);
   }
-  if(feisty){
-    // Bondi's feathered tail sweeps round one hip.
-    const tail=loft([
-      [-.68,.18,.263,.01,.01],[-.61,.326,.169,.105,.102],
-      [-.469,.428,.123,.129,.111],[-.19,.51,.105,.116,.089],
-      [.043,.557,.105,.106,.082],[.221,.536,.092,.088,.074],
-      [.327,.479,.064,.057,.048],[.4,.389,.039,.011,.01]
-    ],(p,a,t)=>tint(fur,cream,t*.77+.13*cos(a)),{alongZ:true,ring:28});
-    comb(tail,490,.051,.92,-.111,.009,.023,.018,()=>0,1.84);
-  }else{
-    // Rosie's fine tail starts inside the haunch, lies low and curls up at the tip.
-    const path=[
-      [-.492,-.047,.422,.056],[-.612,-.101,.367,.051],[-.630,-.222,.288,.045],
-      [-.545,-.336,.207,.039],[-.358,-.403,.163,.034],[-.181,-.482,.136,.030],
-      [-.034,-.595,.116,.026],[.060,-.671,.086,.023],[.136,-.690,.045,.020],
-      [.218,-.644,.025,.017],[.269,-.56,.023,.014],[.260,-.508,.048,.011],
-      [.222,-.521,.076,.008],[.207,-.553,.068,0]
-    ].map(([z,x,y,r])=>[z,x,y,r,r]);
-    // Keep each ring perpendicular to the spine, even where it doubles back.
-    const center=t=>{const [z,x,y]=section(path,t);return V(x,y,z)};
-    const steps=5,firstRing=1/((path.length-1)*steps);
-    const tail=loft(path,(p,a,t)=>tint(wheat,0xe4a78a,.18+.58*t+.07*cos(a)),{
-      alongZ:true,ring:20,steps,edit:(p,a,t)=>{
-        // Match the first two rings inside the rump to avoid pinching the root.
-        const u=max(firstRing,t);
-        const tangent=center(u+.001).sub(center(u-.001)).normalize();
-        const across=V(0,1,0).cross(tangent).normalize(),up=tangent.cross(across);
-        const origin=center(t),x=p.x-origin.x,y=p.y-origin.y;
-        p.copy(origin).addScaledVector(across,x).addScaledVector(up,y);
+  for(const s of [-1,1]){
+    guard(body,1260,s*1.59,1.071,.203,.735,.073,s*.134);
+    guard(haunches[s>0?1:0],690,s*1.51,1.4,.236,.939,.053,s*.077);
+  }
+  // The first part of either tail sits deep inside the croup. Transport an
+  // orthonormal frame along the spine to keep cross sections round in bends.
+  function tailSweep(points, radial, paint, steps, ring) {
+    const path=new T.CatmullRomCurve3(points.map(p=>V(...p)));
+    path.arcLengthDivisions=480;
+    const {normals,binormals}=path.computeFrenetFrames(steps,false);
+    const at=(a,t)=>{
+      const f=clamp(t)*steps, j=min(steps-1,Math.floor(f));
+      const axis=normals[j].clone().lerp(normals[j+1],f-j);
+      const cross=binormals[j].clone().lerp(binormals[j+1],f-j);
+      const r=radial(clamp(t));
+      return path.getPointAt(clamp(t)).addScaledVector(axis,r*cos(a)).addScaledVector(cross,r*sin(a));
+    };
+    const normal=(a,t)=>{
+      const around=at(a+.005,t).sub(at(a-.005,t));
+      const along=at(a,t+.0007).sub(at(a,t-.0007));
+      return around.cross(along).normalize();
+    };
+    const b=batch('coat'), start=b.p.length/3;
+    for(let i=0;i<=steps;i++)for(let j=0;j<ring;j++){
+      const t=i/steps,a=j*tau/ring,p=at(a,t);
+      vertex(b,p,normal(a,t),paint(p,a,t));
+      if(i<steps){
+        const l=start+i*ring+j,r=start+i*ring+(j+1)%ring;
+        b.i.push(l,r,l+ring,r,r+ring,l+ring);
       }
-    });
-    comb(tail,490,.081,.94,.03,.002,.0017,.001);
+    }
+    // Close the buried end with the adjoining body vertex. The root and the
+    // torso also belong to one connected component of the indexed mesh.
+    const anchor=12*64+33,tip=start+ring*steps;
+    for(let j=0;j<ring;j++){
+      const k=(j+1)%ring;
+      b.i.push(anchor,start+k,start+j);
+      if(j&&j+1<ring)b.i.push(tip,tip+j,tip+j+1);
+    }
+    return {at,normal,color:paint,alongZ:false};
+  }
+  if(feisty){
+    const tail=tailSweep([
+      [.041,.387,-.429],[.085,.321,-.659],[.214,.22,-.741],[.397,.156,-.602],
+      [.513,.123,-.34],[.545,.112,-.058],[.56,.099,.127],[.504,.083,.297],
+      [.348,.051,.424],[.223,.029,.487]
+    ],t=>.011+.071*(1-t)+.052*bump(t-.49,.263),
+    (p,a,t)=>tint(fur,cream,.16+.44*t+.103*cos(a)),78,28);
+    comb(tail,650,.083,.937,-.111,.009,.019,.013,()=>0);
+  }else{
+    // Rosie's pale fringe blends into a bare, subtly ringed, pink-taupe tail.
+    const ringlet=t=>.5+.5*cos(tau*(39*t+7*t*t));
+    const tail=tailSweep([
+      [.01,.386,-.363],[.028,.363,-.514],[.078,.295,-.644],
+      [.226,.198,-.659],[.339,.145,-.512],[.348,.105,-.305],
+      [.385,.064,-.109],[.489,.046,.018],[.698,.043,.09],
+      [.828,.102,.048],[.836,.229,-.012],[.754,.298,-.035],
+      [.661,.276,-.018],[.632,.219,.009]
+    ],t=>(.008+.044*(1-t)+.036*bump(t,.153))*
+      (1-.034*ringlet(t))*(.071+.929*clamp((1-t)*82)),
+    (p,a,t)=>{
+      const pink=tint(0xb57866,0xf7b8aa,.29+.52*t+.096*cos(a));
+      return tint(cream,pink,clamp((t-.133)*8)).multiplyScalar(.985-.162*ringlet(t)**3);
+    },288,18);
+    comb(tail,118,.116,.196,-.054,.004,.006,.004);
+    // Sparse individual blond hairs along the ridges. Leave the pink skin
+    // visible all the way along the curl.
+    const fuzz={...tail,color:(p,a,t)=>tint(tail.color(p,a,t),wheat,.55+.18*cos(13*a+32*t))};
+    comb(fuzz,710,.169,.954,-.017,.00145,.0067,.0015,a=>.166*sin(5*a));
+    comb(fuzz,220,.163,.46,-.022,.00163,.009,.0023);
   }
 
   // A leather collar with binding, brass loops and an engraved paw charm.
@@ -224,19 +290,21 @@ export function createDog(style) {
     (p,a,t)=>tint(collar,trim,.56*(bump(t-.268,.052)+bump(t-.705,.052))),
     {edit:(p,a)=>{p.y-=.044*cos(a)},steps:3,ring:54,finish:'hide'});
   const brass=0xe7a341;
-  thread(brass,.008,[[0,1.228,.356],[0,1.205,.386],[0,1.17,.406],[0,1.151,.419]],'metal');
-  add(new T.TorusGeometry(.026,.006,6,18),brass,0,1.161,.417,1,1,1,'metal',.34);
-  oval(0xf4b747,0,1.088,.452,.069,.069,.013,'metal',.34);
-  add(new T.TorusGeometry(.063,.005,6,28),0xffdd85,0,1.088,.452,1,1,1,'metal',.34);
-  oval(0x945217,0,1.072,.472,.023,.016,.003,'hide',.34);
-  for(const u of [-1.5,-.5,.5,1.5])oval(0x945217,u*.021,1.107-.008*u*u,.464+.003*u*u,.008,.011,.003,'hide',.34,0,-u*.23);
+  thread(brass,.008,[[0,1.228,.347],[0,1.205,.379],[0,1.17,.406],[0,1.151,.419]],'metal');
+  add(new T.TorusGeometry(.026,.006,6,18),brass,0,1.161,.417,1,1,1,'metal',-.34);
+  oval(0xf4b747,0,1.088,.452,.069,.069,.013,'metal',-.34);
+  add(new T.TorusGeometry(.063,.005,6,28),0xffdd85,0,1.088,.452,1,1,1,'metal',-.34);
+  oval(0x945217,0,1.072,.472,.023,.016,.003,'hide',-.34);
+  for(const u of [-1.5,-.5,.5,1.5])oval(0x945217,u*.021,1.107-.008*u*u,.461+.003*u*u,.008,.011,.003,'hide',-.34,0,-u*.23);
 
   // The skull, stop and brows are a continuous surface. Sculpt the orbits
   // back into the head so the lids can wrap around the eye.
   q.setFromEuler(new T.Euler(feisty?-.15:-.113,feisty?-.065:.149,feisty?-.105:.185));
-  translation.set(0,feisty?1.715:1.743,.17);
-  scale=1.11;
+  translation.set(0,feisty?1.866:1.789,feisty?.206:.179);
+  scale=feisty?1.724:1.332;
   const hw=feisty?1:.792;
+  const arch=(x,s)=>feisty?.116+.24*(x-.12)+.012*s-.91*sq(x-.14):
+    .128+.012*s-2.77*sq(x-.129);
   const skull=loft([
     [-.277,0,-.003,.015,.02],[-.239,0,.018,.132,.169],[-.185,0,.017,.212,.213],
     [-.114,0,.006,.267,.252],[-.04,0,-.009,.278,.264],[.034,0,-.014,.271,.273],
@@ -248,16 +316,39 @@ export function createDog(style) {
     c=tint(c,cream,front*.81*bump(y+.177,.098));
     c=tint(c,tawny,front*.93*bump(x-.139,.084)*bump(y-.045,.057));
     c=tint(c,shadow,front*.8*bump(x-.132,.06)*bump(y-.041,.029));
+    const brow=arch(x,Math.sign(p.x));
+    const muscle=bump(x-.137,.066)*front;
+    c=tint(c,honey,muscle*.61*bump(y-brow+.011,.014));
+    c=tint(c,wheat,muscle*.93*bump(y-brow-.009,.025));
+    c=tint(c,cream,.42*front*bump(x,.047)*bump(y-.103,.121));
+    if(feisty){
+      c=tint(c,silver,.69*muscle*bump(y-brow-.018,.024));
+      c=tint(c,silver,.43*front*bump(x-.19,.088)*bump(y+.089,.077));
+    }
     return c.multiplyScalar(.98-.18*bump(t-.2,.17)-.19*bump(cos(a),.5));
   },{ring:86,steps:5,edit:(p,a,t)=>{
     const x=abs(p.x),y=p.y,front=clamp(cos(a)*1.8);
-    p.z+=front*(.014*bump(x-.124,.098)*bump(y-.103,.043)
-      -.025*bump(x-.135,.08)*bump(y-.044,.043)
+    p.z+=front*((feisty?.029:.015)*bump(x-.124,.09)*bump(y-arch(x,Math.sign(p.x)),.033)
+      -.014*bump(x-.135,.08)*bump(y-.044,.043)
       -.006*bump(x,.024)*bump(y-.172,.115)+.012*bump(x-.17,.084)*bump(y+.032,.05));
     p.x*=hw;
   }});
-  comb(skull,780,.12,.87,.059,.005,.005,.009,a=>.14*sin(a));
+  comb(skull,feisty?1700:1180,.12,.87,.037,.003,.003,.006,a=>.105*sin(a));
+  if(feisty){
+    const frosted={...skull,color:(p,a,t)=>tint(skull.color(p,a,t),silver,.08+.44*bump(p.y+.084,.117))};
+    comb(frosted,570,.21,.774,.051,.0018,.004,.005,a=>.119*sin(a),1.72);
+  }
   comb(skull,470,.15,.59,.091,.008,.017,.043,a=>.24*sin(a),1.7,PI);
+  // Fit the lid boundary to the skull instead of floating a sphere over it.
+  function faceZ(x,y) {
+    let lo=0,hi=1;
+    for(let k=0;k<14;k++) {
+      const t=(lo+hi)*.5;
+      if(skull.at(0,t).y<y)lo=t;else hi=t;
+    }
+    const t=(lo+hi)*.5;
+    return skull.at(Math.asin(x/skull.at(PI/2,t).x),t).z;
+  }
   for(const s of [-1,1]){
     // Each ear hangs forward from the temple, with a rolled edge, a deep
     // running fold, and longer coppery waves along the tapering tip.
@@ -269,73 +360,72 @@ export function createDog(style) {
       [.133,e*.273,-.02,.066,.128],[.179,e*.243,-.029,.059,.089],
       [.19,e*.214,-.048,.01,.014]
     ],(p,a,t)=>{
-      const ridges=sin(7*a+2.5*sin(t*4));
-      return tint(honey,feisty?fur:wheat,.23+.48*t+.12*ridges)
+      const ridges=sin(9*a+1.47*sin(t*5));
+      return tint(honey,feisty?fur:wheat,.21+.51*t+.14*ridges)
         .multiplyScalar((feisty?.78:.94)+.17*t+.09*ridges-.18*max(0,-s*sin(a)));
     },{ring:46,steps:4,edit:(p,a,t)=>{
       p.y+=s*.016*t-.043*(1-t);
       p.x+=s*(.014*sin(5*a+2.4*sin(t*5))+.005*sin(12*a-4*t))*sin(t*PI);
-      p.z+=.01*sin(9*a+4*t)*sin(t*PI);
+      p.z+=(.012*sin(9*a+4*t)+.021*cos(2*a+5*t))*sin(t*PI);
+      p.x+=s*(.024*bump(t-.6,.22)-.029*bump(t-.11,.17)-.031*bump(t-.97,.119));
       if(!feisty) {
         p.y+=.043*t+.024;
         p.z=.065+(p.z-.065)*.847;
         p.x+=s*.036*(1-t);
       }
     }});
-    comb(ear,610,.085,.96,.127,.006,.009,.034,(a,t)=>.25*s*sin(10*t));
-    comb(ear,180,.122,.56,.211,.007,.016,.061,(a,t)=>.34*s*cos(8*t));
+    comb(ear,850,.085,.96,.152,.005,.015,.031,(a,t)=>.234*s*sin(10*t));
+    comb(ear,260,.122,.56,.211,.005,.019,.036,(a,t)=>.34*s*cos(8*t));
+    if(feisty)comb({...ear,color:(p,a,t)=>tint(ear.color(p,a,t),silver,.19)},115,.176,.926,.192,.00194,.013,.021);
+    guard(ear,1070,s*.89,1.63,.158,.927,.045,s*.092);
+    guard(skull,810,s*.988,.521,.201,.337,.018,s*.832);
+    guard(skull,370,s*.88,.807,.572,.886,.015,s*.611);
 
-    // Almond-shaped domes. Place amber pigment around a deep black pupil,
-    // then a pair of small reflected highlights under the upper eyelid.
-    if(!feisty) {
-      // Open, glossy and round, with a warm edge below the pupil.
-      const x=s*.115;
-      oval(edge,x,.059,.215,.065,.069,.049,'eye',0,s*.47,.032*s);
-      oval(0x754426,x+.007*s,.058,.232,.056,.061,.044,'eye',0,s*.47);
-      oval(0x120f14,x+.011*s,.064,.244,.051,.052,.041,'eye',0,s*.47);
-      oval(0xfffef9,x-.011+.012*s,.084,.281,.014,.015,.009,'glint');
-      oval(0xffebcf,x+.023,.049,.275,.006,.007,.006,'glint');
-      thread(0xc79655,.008,[[s*.064,.139,.238],[s*.103,.162,.199],[s*.141,.161,.163],[s*.157,.148,.142]]);
-      continue;
-    }
-    // A taut brow and a curled bridge accentuate Bondi’s scrunch.
-    const rise=s>0?.02:0;
-    thread(0x632410,.014,[[s*.064,.096,.256],[s*.104,.113+rise,.243],
-      [s*.152,.131+rise,.214],[s*.191,.118+rise,.17]]);
-    thread(0xdc813f,.009,[[s*.075,.106,.254],[s*.117,.129+rise,.244],
-      [s*.159,.142+rise,.214],[s*.188,.132+rise,.164]]);
-    const eye=(x,y,z)=>V(s*(.133*hw+x),.053+y+.137*x,.226+z-.59*x);
-    const radius=.058*hw;
-    const crown=(x,y)=>.025-.017*sq(x/radius)-.008*sq(y/.031);
+    const ex=.134*hw, ey=feisty?.049:.056;
+    const width=feisty?.057:.053, upper=feisty?.034:.044, lower=feisty?.032:.042;
+    const curve=feisty?.183:.025, size=feisty?.032:.042;
+    const edgeHeight=u=>pow(max(.000001,1-u*u),feisty?.676:.543);
+    const dome=(u,v)=>{
+      const x=s*(ex+u*width),y=ey+u*width*curve+(v>0?upper:lower)*v*edgeHeight(u);
+      return V(x,y,faceZ(x,y)+.0036+(feisty?.022:.029)*max(0,1-u*u)*(1-v*v));
+    };
+    const cols=38,rows=24,stride=cols+1,grid=[];
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++)grid.push(dome(i*2/cols-1,j*2/rows-1));
     const b=batch('eye'),o=b.p.length/3;
-    for(let j=0;j<=16;j++)for(let i=0;i<=28;i++){
-      const u=i/14-1,v=j/8-1,x=radius*u, h=pow(max(.0006,1-u*u),.697), y=(v>0?.04:.034)*v*h;
-      const z=crown(x,y),r=sqrt(sq(x+.005)+sq(y-.002));
-      const iris=tint(0x392318,0x9c5525,clamp(-y/.022)*.76);
-      const pigment=tint(0x0c0b0d,iris,(r-.017)/.005);
-      const c=tint(pigment,0x151112,max((r-.031)/.006,(abs(v)-.715)/.116));
-      const normal=V(s*(.59+.66*u),.49*v*h,1).normalize();
-      vertex(b,eye(x,y,z),normal,c);
-      const k=o+j*29+i;
-      if(i<28&&j<16){
-        if(s>0)b.i.push(k,k+1,k+29,k+1,k+30,k+29);
-        else b.i.push(k,k+29,k+1,k+1,k+29,k+30);
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+      const k=j*stride+i,p=grid[k], u=i*2/cols-1,v=j*2/rows-1;
+      const x=p.x*s-ex+.004, y=p.y-ey-.001;
+      const r=Math.hypot(x,y)/size;
+      const pigment=.64+.19*sin(31*Math.atan2(y,x)+r*3)+.13*cos(14*r);
+      const iris=tint(0x3c2116,feisty?0xb76826:0x975531,pigment*clamp(.32-y/size));
+      const c=tint(tint(0x0d0b0d,iris,(r-.624)/.088),0x1b1314,max((r-.888)/.112,(abs(v)-.786)/.171));
+      const right=grid[i===cols?k:k+1].clone().sub(grid[i?k-1:k]);
+      const up=grid[j===rows?k:k+stride].clone().sub(grid[j?k-stride:k]);
+      const n=right.cross(up).multiplyScalar(s).normalize();
+      vertex(b,p,n,c.multiplyScalar(.94-.25*max(v,0)));
+      const l=o+k;
+      if(i<cols&&j<rows) {
+        if(s>0)b.i.push(l,l+1,l+stride,l+1,l+1+stride,l+stride);
+        else b.i.push(l,l+stride,l+1,l+1,l+stride,l+1+stride);
       }
     }
-    for(const j of [1,-1]){
-      const path=[];
-      for(let i=-6;i<=6;i++){
-        const x=radius*i/6,y=(j>0?.04:-.034)*pow(1-sq(i/6),.697);
-        path.push(eye(x,y,crown(x,y)).toArray());
+    for(const dir of [1,-1]){
+      const line=[],fold=[];
+      for(let i=-10;i<=10;i++){
+        const u=i/10,p=dome(u,dir);
+        line.push(p.toArray());
+        const y=p.y+dir*.008*edgeHeight(u);
+        fold.push([p.x,y,faceZ(p.x,y)+.002]);
       }
-      thread(j>0?edge:lip,j>0?.005:.0036,path,'hide');
+      thread(dir>0?edge:lip,dir>0?.0056:.0039,line,'hide');
+      thread(dir>0?tawny:honey,.0037,fold);
     }
-    for(const [x,y,r] of [[-.005-.011*s,.01,.008],[.01*s,-.008,.0035]]){
-      const p=eye(x,y,crown(x,y)+.001);
-      oval(0xfff9ed,p.x,p.y,p.z,r,r*.94,r*.77,'glint');
+    for(const [u,v,r] of [[-.09-.21*s,.334,feisty?.0071:.009],[.193*s,-.237,.0031]]) {
+      const p=dome(u,v);
+      oval(0xfff9ed,p.x,p.y,p.z+.0009,r,r*.912,r*.708,'glint');
     }
   }
-  const gap=feisty?.091:.099;
+  const gap=feisty?.089:.095;
   const snout=(p,a,t)=>{
     if(!feisty) {
       p.x*=.85-.26*clamp((p.z-.18)/.24);
@@ -343,23 +433,33 @@ export function createDog(style) {
     }
   };
   // The mandible slopes gently up at the corner of the mouth.
-  loft([
+  const jaw=loft([
     [.089,0,-.146,.116,.029],[.2,0,-.151,.181,.053],
     [.291,0,-.177-gap*.45,.152,.041],[.377,0,-.188-gap*.81,.127,.042],
     [.424,0,-.189-gap,.104,.036],[.455,0,-.185-gap,.062,.024],[.464,0,-.185-gap,.001,.001]
-  ],(p,a)=>tint(ivory,lip,clamp(2*(cos(a)+.05))).multiplyScalar(.84),{alongZ:true,edit:snout});
+  ],(p,a,t)=>tint(tint(fur,ivory,.54+.36*t),lip,clamp(3.75*(cos(a)+.024)))
+    .multiplyScalar(.89),{alongZ:true,edit:(p,a,t)=>{
+      snout(p,a,t);
+      p.y+=.006*cos(a)*bump(t-.615,.194);
+      p.x*=1-.059*bump(t-.5,.21);
+    }});
+  comb(jaw,132,.299,.897,.077,.003,.003,.004,()=>0,1.51,PI);
   loft([
     [.156,0,-.11,.12,.03],[.226,0,-.116,.165,.025],
     [.31,0,-.139-gap*.25,.133,.021+gap*.28],[.381,0,-.158-gap*.41,.122,.021+gap*.46],
     [.436,0,-.167-gap*.46,.107,.014+gap*.5],[.459,0,-.166-gap*.46,.074,.012+gap*.35],[.464,0,-.164-gap*.42,.01,.004]
-  ],0x291619,{alongZ:true,edit:snout,finish:'hide'});
+  ],(p,a,t)=>tint(0x1b1015,0x914449,.45*bump(t-.594,.31)*bump(cos(a),.467)),{alongZ:true,edit:snout,finish:'hide'});
   if(!feisty){
     loft([
       [-.343,0,.488,.003,.004],[-.337,0,.493,.038,.01],[-.32,0,.495,.064,.015],
       [-.293,0,.49,.074,.018],[-.256,0,.472,.075,.033],[-.218,0,.448,.079,.052],
       [-.196,0,.427,.072,.052],[-.185,0,.402,.059,.024],[-.181,0,.391,.004,.004]
-    ],(p,a,t)=>tint(0xff8a98,0xc23351,t*.93+.23*bump(p.x,.006)),{
-      finish:'hide',edit:(p,a,t)=>{p.z-=.006*bump(p.x,.01)*sin(t*PI)*cos(a);p.z+=.082;p.x=p.x*.774+.047*(1-t);p.y-=.044*(1-t)}});
+    ],(p,a,t)=>tint(0xff9392,0xbc3b51,t*.862+.34*bump(p.x-.042*(1-t),.004)),{
+      finish:'hide',ring:48,steps:4,edit:(p,a,t)=>{
+        p.z-=.007*bump(p.x,.009)*sin(t*PI)*cos(a);
+        p.z+=.08+.009*sin(PI*t)-.006*bump(t-.07,.18);
+        p.x=p.x*.793+.042*(1-t);p.y-=.041*(1-t);
+      }});
   }
   const muzzle=loft([
     [.084,0,-.032,.15,.108],[.162,0,-.023,.192,.123],
@@ -371,42 +471,49 @@ export function createDog(style) {
     const top=clamp(2*(cos(a)-.38));
     let color=tint(fur,cream,.36+.61*clamp(t*1.6)-top*(feisty?.36:.65));
     color=tint(color,ivory,.54*bump(p.y+.094,.06)*t);
+    if(feisty)color=tint(color,silver,(.33+.41*bump(p.x,.118))*clamp(t*1.41)*(.93+.07*cos(19*a)));
     return tint(color,lip,clamp((-cos(a)-.39)*3.7)*clamp((t-.25)*5));
   },{alongZ:true,ring:58,steps:4,edit:(p,a,t)=>{
     p.x*=(1-.21*clamp(cos(a))*bump(t-.38,.25));
     snout(p,a,t);
-    if(feisty)p.y+=.034*clamp(-cos(a))*clamp((t-.29)/.38);
+    if(feisty) {
+      p.y+=.034*clamp(-cos(a))*clamp((t-.29)/.38);
+      p.y+=max(0,cos(a))*(.014*bump(t-.37,.042)+.009*bump(t-.48,.036));
+      p.x*=1+.054*bump(t-.638,.132);
+    }
     else p.y+=.025*clamp(-cos(a))*t;
     p.y+=.011*bump(p.x,.034)*max(0,-cos(a))*t;
     p.z-=.014*bump(p.x,.024)*t;
     p.y+=.022*max(0,-cos(a))*bump(t-.3,.16);
   }});
-  comb(muzzle,360,.41,.94,.064,.003,.003,.003,a=>.09*sin(a));
+  comb(muzzle,560,.35,.94,.063,.0025,.003,.003,a=>.09*sin(a));
+  if(feisty)comb({...muzzle,color:()=>C(0xe4dacb)},273,.38,.925,.049,.00127,.004,.002,a=>.135*sin(a));
   if(feisty){
     // Scalloped gums follow the turn of the muzzle. Each tooth grows from its
     // own socket, with longer curved canines framing the smaller incisors.
-    const enamel=0xfffdf4;
+    const enamel=0xfff6dc;
     const canine=(x,y,z,s,length,dir)=>{
       const rows=[[0,.017],[.18,.019],[.41,.017],[.72,.01],[.94,.005],[1,0]].map(([u,r])=>
         [y+dir*length*u,x+s*.006*u,z-.014*u*u,r,r*.93]);
-      loft(dir<0?rows.reverse():rows,enamel,{ring:16,steps:2,finish:'tooth'});
+      loft(dir<0?rows.reverse():rows,(p,a,t)=>tint(enamel,0xd0a27b,.36*(dir<0?t:1-t)**3),{ring:16,steps:3,finish:'tooth'});
     };
     for(const s of [-1,1]){
-      thread(0xd35761,.018,[[0,-.139,.466],[s*.059,-.142,.458],[s*.105,-.13,.425],
+      thread(0xcd5d69,.018,[[0,-.139,.466],[s*.059,-.142,.458],[s*.105,-.13,.425],
         [s*.121,-.127,.391],[s*.131,-.124,.351],[s*.143,-.114,.313]],'hide');
       thread(0xac3d50,.013,[[0,-.241,.457],[s*.059,-.24,.448],[s*.102,-.218,.413],
         [s*.118,-.203,.371],[s*.134,-.185,.313]],'hide');
       for(let i=0;i<3;i++){
         const dx=.014+i*.027;
-        oval(enamel,s*dx,-.162+.003*i,.474-.007*i,.0147,.026,.012,'tooth',-.13,s*.15*i);
-        oval(enamel,s*(dx-.002),-.226+.001*i,.46-.005*i,.013,.019,.012,'tooth',.051,s*.15*i);
+        const cut=.022+i*.002;
+        oval(enamel,s*dx,-.162+.003*i,.474-.007*i,.0147,cut,.012,'tooth',-.13,s*.19*i,s*.046*i);
+        oval(enamel,s*(dx-.002),-.226+.001*i,.46-.005*i,.013,.016+i*.001,.012,'tooth',.051,s*.15*i);
       }
       canine(.098*s,-.138,.441,s,.074,-1);
       canine(.084*s,-.228,.438,s,.045,1);
       for(let i=0;i<4;i++){
         const z=.397-.028*i;
-        oval(enamel,s*(.123+.006*i),-.145+.005*i,z,.014,.024,.013,'tooth');
-        oval(enamel,s*(.112+.008*i),-.207+.011*i,z,.013,.02,.012,'tooth');
+        oval(enamel,s*(.123+.006*i),-.145+.005*i,z,.013,.022-i*.001,.013,'tooth',.084);
+        oval(enamel,s*(.112+.008*i),-.207+.011*i,z,.013,.018-i*.001,.012,'tooth',-.109);
       }
     }
   }
@@ -415,7 +522,8 @@ export function createDog(style) {
       [s*.141,-.103,.356],[s*.162,-.108,.288],[s*.184,-.089,.216]]:
       [[s*.004,-.134,.544],[s*.048,-.149,.522],[s*.08,-.137,.469],
       [s*.091,-.119,.369],[s*.13,-.109,.272],[s*.159,-.079,.196]];
-    thread(lip,.007,smile,'hide');
+    thread(lip,.0063,smile,'hide');
+    oval(lip,...smile[5],.008,.007,.013,'hide',-.27,s*.22);
     for(let i=0;i<14;i++){
       const a=s*(1.55+.18*(i%3)+.075*rng()),t=.58+.061*(i%5)+.02*rng();
       const p=muzzle.at(a,t).addScaledVector(muzzle.normal(a,t),.001);
@@ -447,11 +555,15 @@ export function createDog(style) {
     }});
   if(feisty)for(const s of [-1,1]){
     oval(0x100d0e,s*.05,-.059,.521,.023,.013,.006,'hide',-.16,s*.43,s*.26);
-    thread(rim,.004,[[s*.03,-.067,.526],[s*.051,-.074,.52],[s*.068,-.072,.506],[s*.083,-.068,.495]],'hide');
+    thread(rim,.0035,[[s*.03,-.067,.526],[s*.051,-.074,.52],[s*.068,-.072,.506],[s*.083,-.068,.495]],'hide');
   }
   else {
-    for(const s of [-1,1])oval(0x17141c,s*.036,-.051,.599,.017,.011,.007,'hide',-.16,s*.43,s*.26);
-    oval(0xf0c8b7,-.018,-.027,.601,.012,.005,.003,'hide');
+    for(const s of [-1,1]){
+      oval(0x17141c,s*.036,-.051,.599,.017,.011,.007,'hide',-.16,s*.43,s*.26);
+      thread(rim,.0031,[[s*.024,-.057,.604],[s*.036,-.064,.6],[s*.051,-.064,.585],[s*.06,-.059,.577]],'hide');
+    }
+    oval(0x956954,-.018,-.027,.599,.012,.005,.003,'hide');
+    thread(rim,.0023,[[0,-.08,.602],[0,-.102,.581],[0,-.117,.551],[0,-.136,.548]],'hide');
   }
   if(feisty)thread(rim,.003,[[0,-.085,.522],[0,-.109,.507],[0,-.127,.474],[0,-.151,.465]],'hide');
   for(const [kind,b] of batches){

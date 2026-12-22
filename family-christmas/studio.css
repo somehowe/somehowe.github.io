@@ -1,0 +1,35 @@
+.snowStudio{
+  border:0;padding:19px 22px 15px;max-width:96vw;max-height:96dvh;width:min(96vw,680px);overflow:auto;
+  border-radius:26px;box-shadow:0 24px 120px #16060666;background:#fffaf0;color:#143e35;overscroll-behavior:contain
+}
+.snowStudio.wideGroup{width:min(97vw,1150px)}
+.snowStudio::backdrop{background:#211218b8;backdrop-filter:blur(7px)}
+body:has(.snowStudio[open]){overflow:hidden}
+.snowTitle,.snowActions{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.snowTitle{margin:0 1px 13px 6px}
+.snowTitle h2{font:540 clamp(1.65rem,5vw,2.3rem)/1.2 Fraunces,Georgia,serif;overflow-wrap:anywhere;letter-spacing:-.035em}
+.snowExit{border:1px solid #e0d9c9;width:42px;flex:none;font:400 29px/1 DM}
+.snowStage{display:grid;place-items:center;width:100%;height:clamp(218px,calc(94dvh - 156px),780px);overflow:hidden;
+  background:radial-gradient(ellipse at 50% 40%,#fffaf2db,transparent 72%),var(--bg);border-radius:17px;position:relative;touch-action:pan-y;cursor:grab}
+.snowStage:active{cursor:grabbing}
+.wideGroup .snowStage{aspect-ratio:1.77;height:auto;max-height:calc(94dvh - 156px);min-height:160px}
+.snowStage:before{content:"";position:absolute;bottom:2%;left:32%;width:36%;height:6%;background:#49272e22;filter:blur(9px);border-radius:50%}
+.snowStage img,.snowStage canvas{position:absolute;width:100%;height:98%;inset:1% 0;object-fit:contain;pointer-events:none}
+.snowActions{margin-top:11px;flex-wrap:wrap;font-size:.95rem}
+.turnAction,.flatAction,.cardAction{padding:0 18px;border-radius:35px;min-height:42px;white-space:nowrap}
+.turnAction{color:white;background:#155345}
+.turnAction:hover{background:#0b4237}
+.flatAction{border:1px solid #dfd9ca}
+.cardAction{color:#992937;background:#faebe5;margin-left:auto}
+.flatAction:hover,.cardAction:hover,.snowExit:hover{background:#f0ded2}
+.turnHint{font-size:.85rem;color:#52665d}
+@media(max-width:550px){
+  .snowStudio{padding:13px 10px 11px;border-radius:19px}
+  .snowActions,#pictureOptions{gap:5px;font-size:.85rem}
+  .turnAction,.flatAction,.cardAction{padding:0 11px}
+  .turnHint{display:none}
+  .snowStage{height:clamp(220px,min(129vw,calc(93dvh - 137px)),670px)}
+}
+@media(max-width:365px){
+  .turnAction,.flatAction,.cardAction{padding:0 8px;font-size:.79rem}
+}

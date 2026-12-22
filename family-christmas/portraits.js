@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {createFigure} from './figures.js?v=5';
-import {createDog} from './dogs.js?v=5';
+import {createFigure,setSkinMap} from './figures.js?v=6';
+import {createDog} from './dogs.js?v=6';
 
 // Match the six existing lists without copying names or contents into the source.
 const styles=new Map([[1709618922,"pine"],[3289445171,"berry"],[3679585744,"blonde"],[769886431,"braid"],[173842116,"blue"],[3603569176,"curls"]]);
@@ -9,7 +9,20 @@ export function styleFor(id){
   const key=Array.from(id).reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,2166136261);
   return styles.get(key)||'';
 }
-const painted=new Map();
+const painted=new Map(), preload=new Map();
+export function loadPortrait(kind){
+  const keys=kind==='family'?[...styles.values()]:[kind];
+  return Promise.all(keys.filter(k=>k!=='honey'&&k!=='sunny').map(k=>{
+    if(!preload.has(k)){
+      const url=new URL('./'+k+'-uv.webp?v=5',import.meta.url).href;
+      const job=new T.TextureLoader().loadAsync(url).then(map=>{
+        map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;setSkinMap(k,map);
+      }).catch(e=>{preload.delete(k);throw e});
+      preload.set(k,job);
+    }
+    return preload.get(k);
+  }));
+}
 function model(key,build){
   if(!painted.has(key))painted.set(key,build());
   return painted.get(key).clone();
@@ -46,12 +59,6 @@ function groupPortrait(portrait){
     ['sunny',-2.53,-.74,.31,1.44,.24],['honey',2.54,-.74,.31,1.41,-.26]
   ]){
     asFigure(group,style,height,x,y,z,angle,portrait,true);
-  }
-  // In the rotating view the dogs swing toward the camera. Fit the full
-  // turn, including the paws and curled tail, inside the studio frame.
-  if(!portrait){
-    group.scale.setScalar(.84);
-    group.position.y=.155;
   }
   return group;
 }

@@ -1,6 +1,6 @@
-import {quiff} from './quiff.js?v=4';
-import {locksFor} from './locks.js?v=4';
-import {sculptFace,chinFor} from './sculpt.js?v=5';
+import {quiff} from './quiff.js?v=5';
+import {locksFor} from './locks.js?v=5';
+import {sculptFace,chinFor} from './sculpt.js?v=6';
 import * as T from './three.module.min.js';
 
 // These holiday figures are solid models, with painted details on both sides.
@@ -10,6 +10,8 @@ const {PI,sin,cos} = Math;
 const red=0xb51127;
 const gold=0xf6af32, snow=0xfff9ed, ice=0xabc8da;
 
+const skinMaps=new Map();
+export function setSkinMap(key,texture){skinMaps.set(key,texture)}
 export function createFigure(style,portrait=false,inGroup=false) {
   let frame = new T.Matrix4();
   const buffers = new Map();
@@ -49,6 +51,16 @@ export function createFigure(style,portrait=false,inGroup=false) {
       for(const [name,values] of [['position',b.p],['normal',b.n],['color',b.c]])
         geo.setAttribute(name,new T.Float32BufferAttribute(values,3));
       geo.setIndex(b.i);
+      if(finish.startsWith('complexion-')){
+        const uv=[];
+        for(let j=0;j<=158;j++)for(let i=0;i<=172;i++)uv.push(i/172,j/158);
+        geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+        geo.deleteAttribute('color');
+        const material=new T.MeshPhongMaterial({map:skinMaps.get(finish.slice(11))||null,shininess:13,specular:0x0e0c0d});
+        material.name=finish;
+        const skull=new T.Mesh(geo,material);skull.name=finish;g.add(skull);
+        continue;
+      }
       const style = finish==='glow' ? new T.MeshBasicMaterial({vertexColors:true})
         : new T.MeshPhongMaterial({vertexColors:true,shininess:finish==='eye'?65:finish==='shine'?40:14,
           specular:finish==='eye'?0x373541:finish==='shine'?0x908678:0x1b1613});
@@ -102,9 +114,9 @@ export function createFigure(style,portrait=false,inGroup=false) {
   }
   const palette={
     blue:   [0x102545,0x071832,0xb6cbde,0x92603a,0xc99a65,0xffc8a1],
-    curls:  [0x86b7dd,0x6091bc,0xfff7db,0x995c31,0xd19354,0xffcc9f],
-    blonde: [0x0fa6a3,0x057a79,0x9ff1d9,0xe6ae63,0xffde97,0xffccad],
-    braid:  [0x45cbea,0x189ac5,0xacfcff,0xac6a35,0xecaf67,0xffc59e],
+    curls:  [0x12543f,0x063528,0xa1c6aa,0x995c31,0xd19354,0xffcc9f],
+    blonde: [0x069f9f,0x057579,0x8de8e3,0xe6ae63,0xffde97,0xffccad],
+    braid:  [0x99cde8,0x6da8c8,0xe6f6fe,0xac6a35,0xecaf67,0xffc59e],
     pine:   [0x1a1b24,0x0a0c16,0x838795,0x57535e,0x929098,0xfac299],
     berry:  [0xfff1d9,0xdfc8a2,0xfff8ef,0xb87c43,0xe2ab63,0xffc7a1]
   };
@@ -112,11 +124,11 @@ export function createFigure(style,portrait=false,inGroup=false) {
   const [coat,trim,light,hair,locks,skin]=palette[style];
   const blue=style==='blue', curls=style==='curls', blonde=style==='blonde';
   const braid=style==='braid', dad=style==='pine', mom=style==='berry';
-  const girl=blonde||braid||mom, dress=blonde||braid;
+  const jeans=blonde||braid;
   const fern=0x006b51,pearl=0xfff3d9;
-  const jacketWidth=dad?1.26:dress?.949:blue?.91:curls?1.049:1;
+  const jacketWidth=dad?1.26:jeans?.949:blue?.91:curls?1.049:1;
   const side=[-1,1];
-  const tilt=blue?-.073:curls?.103:blonde?-.108:braid?.065:dad?.031:-.068;
+  const tilt=blue?.019:curls?.092:blonde?.157:braid?.046:dad?.009:.205;
   // Tapered sweeps for the locks of hair and soft folds of the clothing.
   function sweep(color,coords,radii,finish='paint',density=4) {
     const path=new T.CatmullRomCurve3(coords.map(p=>V(...p)));
@@ -140,84 +152,194 @@ export function createFigure(style,portrait=false,inGroup=false) {
   function belt(c,y,r,h) {
     put(new T.TorusGeometry(r,h,9,32),c,xform(0,y,0,PI/2).scale(V(jacketWidth,.822,1)));
   }
-  function flower(x,y,z,a,color){
-    place(x,y,z,0,a,0,()=>{
-      for(let j=0;j<5;j++)place(0,0,0,0,0,2*PI*j/5,()=>{
-        ball(color,0,.044,0,.029,.044,.021);
+  // Ankle boots, shearling cuffs and low trainers use the same planted sole.
+  function winterBoot(s,shift){
+    const trouser=blue?0x7f5536:curls?0xbda37a:blonde?0x182942:0x223f64;
+    const leather=blue?0x874929:curls?0xfffcf5:blonde?0xe3cca6:0xefe3cc;
+    const welt=blue?0x4d3026:curls?0xdce3e8:blonde?0xb78b60:0x97714d;
+    const lace=blue?0xb4885c:0xfffbef;
+    const bootTop=blonde?.551:curls?.34:.471;
+    // Shape the thighs in towards the hip so the patterned hem stays clear.
+    const pant=new T.CylinderGeometry(jeans?.202:.214,jeans?.133:.17,.86,18,5);
+    const leg=pant.attributes.position;
+    for(let i=0;i<leg.count;i++){
+      const f=T.MathUtils.smoothstep(leg.getY(i),-.023,.304);
+      leg.setXYZ(i,leg.getX(i)-s*.063*f,leg.getY(i),leg.getZ(i)-shift*f);
+    }
+    put(pant,trouser,xform(0,.75,0));
+    if(!jeans){
+      cyl(blue?0x68442d:0xa58c63,0,bootTop+.028,0,.176,.078,undefined,.181,18);
+      ring(trouser,0,bootTop+.061,0,.173,.013);
+    }else{
+      tube(0x52627e,.006,[[s*.151,.54,0],[s*.167,.728,0],[s*.151,.885,-shift*.5],[s*.129,.978,-shift*.88]]);
+    }
+    box(curls?0xd9dedc:0x473831,0,.048,.084,.397,.094,.61,.045);
+    box(welt,0,.092,.084,.404,.059,.618,.028);
+    box(leather,0,.189,.086,.393,.212,.6,.101);
+    cyl(leather,0,(bootTop+.194)*.5,0,.199,bootTop-.194,undefined,.177,18);
+    if(blonde){
+      // A softly scalloped fleece cuff over the suede shaft.
+      const fleece=new T.TorusGeometry(.18,.049,7,42);
+      const p=fleece.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const a=Math.atan2(p.getY(i),p.getX(i)),f=1+.033*cos(14*a);
+        p.setXYZ(i,p.getX(i)*f,p.getY(i)*f,p.getZ(i)*1.48*f);
+      }
+      fleece.computeVertexNormals();
+      put(fleece,0xfff1d6,xform(0,.525,0,PI/2));
+      tube(0xc9a57c,.009,[[.185*s,.451,0],[.195*s,.301,.012],[.196*s,.217,.067]]);
+    }else{
+      ring(blue?0x563223:curls?0xd4dedf:0xd1b994,0,bootTop-.021,0,.17,.025);
+      if(curls)box(0xe3ede9,0,.205,-.194,.276,.132,.058,.025);
+      // Slope the tongue from the vamp up to the ankle, with the laces
+      // following that surface all the way to the eyelets at either side.
+      const pitch=curls?.208:.897;
+      place(0,curls?.293:.341,curls?.202:.218,pitch,0,0,()=>{
+        box(leather,0,-.024,0,.213,.065,curls?.212:.255,.017);
+        for(let j=-1;j<=1;j++){
+          const z=(curls?.049:.071)*j;
+          tube(lace,.011,[[-.091,.003,z],[0,.017,z+.007],[.091,.003,z]]);
+        }
       });
-      ball(gold,0,0,.014,.027,.027,.019);
-    });
+      if(!curls){
+        tube(welt,.008,[[-.175,.235,.27],[-.116,.278,.297],[0,.293,.302],[.116,.278,.297],[.175,.235,.27]]);
+      }
+    }
   }
 
   function boots(){
     for(const s of side) {
-      const x=.237*s,shift=((s===1)===blue||blonde&&s===1)?.087:-.025;
+      const x=(dad?.227:.237)*s,shift=((s===1)===blue||blonde&&s===1)?.087:-.025;
       place(x,0,shift,0,.164*s,0,()=>{
-        if(!dad&&!mom){
-          cyl(skin,0,.665,0,.123,.936,undefined,.174,16);
-          if(!dress){
-            const shorts=blue?0x7c4c2b:0xc6a273;
-            cyl(shorts,0,.832,0,.219,.528,undefined,.235,16);
-            ring(blue?0x653b22:0xb1895d,0,.599,0,.212,.017);
-          }
-          if(blue){
-            box(0x1d2634,0,.05,.093,.408,.101,.636,.05);
-            box(skin,0,.167,.097,.345,.169,.506,.078);
-            box(0x23293a,0,.215,.154,.397,.19,.215,.071);
-            for(let i=-1;i<=1;i++)box(0x44536a,0,.304,.156+i*.041,.274,.019,.018,.008);
-            return;
-          }
-          if(dress){
-            box(0xbc8f5c,0,.054,.074,.397,.112,.554,.054);
-            box(snow,0,.154,.074,.395,.188,.558,.089);
-            ball(skin,0,.246,.034,.136,.077,.155);
-            ring(gold,0,.271,0,.136,.018,'shine');
-            ball(gold,0,.247,.245,.049,.042,.05,'shine');
-            return;
-          }
-        }
-        const boot=mom?0xa9532e:dad?0x793825:0xf7f1de;
-        const sole=curls?0x6588a5:0x482832;
-        if(dad||mom)cyl(mom?0x273450:0xb38c68,0,.763,0,.157,.803,undefined,.208,16);
-        box(sole,0,.088,.081,.406,.17,.626,.082);
+        if(!dad&&!mom)return winterBoot(s,shift);
+        const boot=mom?0xa9532e:0x793825;
+        cyl(mom?0x273450:0xb38c68,0,.763,0,dad?.146:.157,.803,undefined,dad?.191:.208,16);
+        box(0x482832,0,.088,.081,.406,.17,.626,.082);
         box(boot,0,.235,.081,.399,.271,.606,.131);
         cyl(boot,0,.36,0,.194,.249,undefined,.192,20);
         ring(mom?pearl:light,0,.456,0,.166,.043);
-        if(dad||curls) {
+        if(dad) {
           for(let j=0;j<2;j++)tube(pearl,.014,[[-.09,.357+j*.051,.191-j*.023],[0,.37+j*.053,.215-j*.023],[.09,.357+j*.051,.191-j*.023]]);
         }else for(const x of [-.087,0,.087])ball(pearl,x,.47,.147,.058,.07,.054);
       });
     }
   }
-  function clothes(){
-    if(dress){
-      // A full, flared skirt, tiny waist seam, cap sleeves and neckline piping.
-      const cut=[[0,.558],[.627,.558],[.682,.584],[.677,.664],[.585,.93],[.458,1.25],[.419,1.411],[.477,1.768],[.417,1.947],[.329,2.047],[0,2.082]];
-      put(new T.LatheGeometry(cut.map(p=>new T.Vector2(...p)),36),coat,xform(0,0,0).scale(V(jacketWidth,1,.822)));
-      cyl(skin,0,2.109,0,.245,.348);
-      belt(light,.646,.674,.021);
-      belt(trim,1.38,.421,.05);
-      belt(light,1.417,.419,.019);
-      belt(pearl,2.026,.325,.033);
-      if(blonde){
-        for(const [y,r,n] of [[.786,.644,11],[1.096,.537,9],[1.686,.473,8]]){
-          for(let j=0;j<n;j++){
-            const a=2*PI*(j+(n===9?.5:0))/n;
-            flower(r*jacketWidth*sin(a),y,r*.822*cos(a),a,[pearl,0xff9a92,light][j%3]);
+
+  // Curved stitch charts. Adjacent stitches in a row share a continuous
+  // strip of triangles that hugs the torso from the chest to the back.
+  function knitwear(profile){
+    const tau=2*PI;
+    const radius=y=>{
+      let i=1;
+      while(i<profile.length-1&&profile[i][1]<y)i++;
+      const [r0,y0]=profile[i-1],[r1,y1]=profile[i];
+      return r0+(r1-r0)*(y-y0)/(y1-y0);
+    };
+    function mapped(a,y,depth){
+      const r=radius(y)+depth;
+      return [r*jacketWidth*sin(a),y,r*.822*cos(a)];
+    }
+    const flake=[
+      '......#......',
+      '.#...###...#.',
+      '..#..###..#..',
+      '...#..#..#...',
+      '....#.#.#....',
+      '.##..###..##.',
+      '######.######',
+      '.##..###..##.',
+      '....#.#.#....',
+      '...#..#..#...',
+      '..#..###..#..',
+      '.#...###...#.',
+      '......#......'
+    ];
+    const sprig=['...#...','.#.#.#.','..###..','#######','..###..','.#.#.#.','...#...'];
+    const deer=[
+      '..........#...#..',
+      '.........##.#.#..',
+      '.........####.#..',
+      '...........###...',
+      '...........####..',
+      '..........#######',
+      '.........####....',
+      '##.....#####.....',
+      '.##########......',
+      '..#########......',
+      '..#########......',
+      '..###...###......',
+      '.##.#...#.#......',
+      '.#..#..#..#......',
+      '#...#..#...#.....'
+    ];
+    function row(pattern,cy,height,span,repeats,offset=0,color=pearl) {
+      const pos=[],idx=[],h=height/pattern.length;
+      for(let n=0;n<repeats;n++)for(let j=0;j<pattern.length;j++){
+        const line=pattern[j],w=span/line.length,y=cy+height/2-h*j;
+        let k=0;
+        while(k<line.length){
+          if(line[k]!== '#'){k++;continue}
+          const start=k;
+          while(line[k]==='#')k++;
+          for(let u=start;u<=k;u++){
+            const a=tau*(n+offset)/repeats+(u-line.length/2)*w,i=pos.length/3;
+            pos.push(...mapped(a,y-h,.009),...mapped(a,y,.009));
+            if(u<k)idx.push(i,i+2,i+1,i+1,i+2,i+3);
           }
         }
-      }else{
-        tube(gold,.012,[[-.206,2.011,.234],[-.131,1.864,.343],[0,1.779,.399],[.131,1.864,.343],[.206,2.011,.234]],'shine');
-        ball(snow,0,1.769,.411,.046,.06,.026,'shine');
-        for(let k=0;k<14;k++){
-          const a=PI*k/7;
-          ball(pearl,.661*jacketWidth*sin(a),.714,.661*.822*cos(a),.018);
+      }
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+      g.setIndex(idx);g.computeVertexNormals();put(g,color);
+    }
+    // Knit hem and contrasting two-colour yoke.
+    cyl(skin,0,2.108,0,.228,.317);
+    belt(trim,1.014,.444,.041);
+    belt(light,1.074,.48,.014);
+    belt(trim,1.962,.386,.042);
+    if(braid){
+      // Climbing pairs alternate which strand is on top at each crossing.
+      for(let k=0;k<8;k++){
+        const a=tau*k/8;
+        for(const s of side){
+          const p=[];
+          for(let j=0;j<=22;j++){
+            const f=tau*j/8;
+            p.push(mapped(a+s*.064*sin(f),1.096+.036*j,.012+.014*s*cos(f)));
+          }
+          const path=new T.CatmullRomCurve3(p.map(v=>V(...v)));
+          put(new T.TubeGeometry(path,26,.018,5,false),0xb9e0f3);
         }
       }
+      for(const y of [1.178,1.403,1.628])row(sprig,y,.146,.314,8,.5,snow);
+      tube(0xdbe5ed,.011,[[-.242,1.985,.284],[-.185,1.816,.38],[0,1.601,.452],[.185,1.816,.38],[.242,1.985,.284]],'shine');
+      ball(0xc2d1e0,0,1.562,.451,.046,.067,.027,'shine');
+      ball(snow,0,1.577,.474,.018,.024,.008,'shine');
       return;
     }
+    const tops=curls?6:8;
+    row(curls?deer:flake,1.407,.337,curls?.694:.626,tops);
+    row(sprig,1.407,.144,curls?.268:.221,tops,.5);
+    const diamond=['..#..','.#.#.','..#..'];
+    for(const y of [1.153,1.664]){
+      row(diamond,y,.065,tau/24,24,0,light);
+      for(const d of [-1,1])belt(pearl,y+.048*d,radius(y+.048*d),.009);
+    }
+    row(sprig,1.806,.12,.243,14,.5);
+    if(blue||curls){
+      const shirt=curls?0xd5e6e9:0x477ab1;
+      ball(shirt,0,1.925,.291,.192,.158,.089);
+      for(const s of side){
+        const lapel=new T.Shape().moveTo(-.119,0).lineTo(.134,0).lineTo(.046,-.235).closePath();
+        put(new T.ExtrudeGeometry(lapel,{depth:.032,bevelSegments:1,bevelSize:.009,bevelThickness:.011}),shirt,xform(.15*s,2.017,.311,-.37,.486*s,.194*s));
+        if(curls)for(const x of [.108,.157,.203])tube(0x83a8bf,.008,[[x*s,1.993,.36],[(x+.027)*s,1.909,.38],[(x+.044)*s,1.849,.384]]);
+      }
+    }
+  }
+  function clothes(){
     const profile=[[0,.94],[.365,.941],[.45,.962],[.492,1.076],[.51,1.361],[.476,1.764],[.438,1.937],[.344,2.043],[0,2.1]];
     put(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),36),coat,xform(0,0,0).scale(V(jacketWidth,1,.822)));
+    if(!dad&&!mom)return knitwear(profile);
     cyl(skin,0,2.14,0,.235,.371);
     belt(trim,1,.431,.056);
     belt(light,1.074,.461,.017);
@@ -252,61 +374,59 @@ export function createFigure(style,portrait=false,inGroup=false) {
         ball(gold,0,0,.011,.031,.031,.018,'shine');
       });
     }
-    if(blue||curls){
-      const n=curls?22:18;
-      for(let j=0;j<n;j++){
-        const a=(j+.5)*PI*2/n;
-        tube(curls?pearl:0xf9fcff,curls?.015:.009,profile.slice(2,8).map(([r,y])=>[r*jacketWidth*sin(a),y,r*.827*cos(a)]));
-      }
-      box(trim,0,1.433,.415,.072,.711,.027,.012);
-      for(let i=0;i<4;i++)ball(pearl,0,1.138+i*.21,.441,.021,.021,.013);
-      ball(skin,0,2.006,.298,.191,.159,.075);
-      for(const s of side){
-        const lapel=new T.Shape().moveTo(-.142,0).lineTo(.158,0).lineTo(.06,-.246).closePath();
-        put(new T.ExtrudeGeometry(lapel,{depth:.044,bevelSegments:2,bevelSize:.012,bevelThickness:.014}),curls?0xb3d6f0:0x1b385e,xform(.179*s,2.093,.306,-.381,.505*s,.229*s));
-        tube(snow,.014,[[.286*s,2.109,.251],[.132*s,1.985,.379],[.024*s,1.789,.414]]);
+  }
+
+  function knittedSleeve(start,elbow,wrist) {
+    // Ease the fabric into the bend instead of superimposing an elbow cap.
+    const a=V(...start),b=V(...elbow),c=V(...wrist);
+    const curve=new T.CatmullRomCurve3([a,a.clone().lerp(b,.58),
+      b.clone().lerp(a,.085).lerp(c,.085),b.clone().lerp(c,.434),c]);
+    const sleeve=new T.TubeGeometry(curve,20,1,16,false),p=sleeve.attributes.position;
+    for(let j=0;j<=20;j++){
+      const t=j/20,at=curve.getPointAt(t);
+      const radius=.175+.018*sin(t*PI)-.031*t**4+.005*sin(13*PI*t)*t;
+      for(let i=0;i<=16;i++){
+        const id=j*17+i;
+        point.fromBufferAttribute(p,id).sub(at).multiplyScalar(radius).add(at);
+        p.setXYZ(id,point.x,point.y,point.z);
       }
     }
+    put(sleeve,coat);
   }
 
   function arms(){
     for(const s of side){
-      const wave=(blue&&s<0)||(mom&&s>0)||(braid&&s<0);
-      const hold=(blonde&&s>0)||(curls&&s<0)||(dad&&s>0);
-      const start=[.336*jacketWidth*s,1.817,-.013], elbow=[.633*s,1.445,.022],wrist=[(dress?.735:.58)*s,1.099,.123];
-      if(wave){elbow.splice(0,3,(braid?1.077:.944)*s,1.527,braid?.339:.146);wrist.splice(0,3,(braid?1.221:1.079)*s,2.023,braid?.629:.323);}
+      const wave=(blue&&s<0)||(mom&&s>0);
+      const hold=(jeans&&s>0)||(curls&&s<0)||(dad&&s>0);
+      const start=[(dad?.278:.336)*jacketWidth*s,1.817,-.013], elbow=[.633*s,1.445,.022],wrist=[(jeans?.735:dad?.627:.58)*s,1.099,.123];
+      if(wave){elbow.splice(0,3,.944*s,1.527,.146);wrist.splice(0,3,1.079*s,2.023,.323);}
       if(hold){elbow.splice(0,3,.674*s,1.451,.119);wrist.splice(0,3,.433*s,1.542,.61);}
+      if(dad&&hold){elbow.splice(0,3,.605,1.445,.12);wrist.splice(0,3,.409,1.465,.649);}
+      if(braid&&hold)wrist.splice(0,3,.633,1.385,.552);
+      if(curls&&hold)wrist.splice(0,3,-.603,1.405,.547);
       if(curls&&!hold){elbow.splice(0,3,.66*s,1.407,.072);wrist.splice(0,3,.343*s,1.236,.381);}
       const dir=V(...wrist).sub(V(...elbow)).normalize();
       const bend=V(...elbow).addScaledVector(dir,.115);
-      const short=dress||blue||curls;
-      if(short){
-        const shoulder=V(...start), upper=V(...elbow).sub(shoulder);
-        const cuff=shoulder.clone().addScaledVector(upper,dress?.498:.712);
-        const middle=shoulder.clone().lerp(cuff,.51);
-        sweep(skin,[middle.toArray(),elbow,bend.toArray(),wrist],[.132,.134,.127,.119,.103]);
-        ball(skin,...elbow,.132);
-        sweep(coat,[start,middle.toArray(),cuff.toArray()],[.16,.197,.17]);
-        ball(coat,...middle.toArray(),.182,.181,.18);
-        const seam=new T.Quaternion().setFromUnitVectors(V(0,1,0),upper.normalize());
-        put(new T.CylinderGeometry(.176,.17,.056,18),light,new T.Matrix4().makeRotationFromQuaternion(seam).setPosition(cuff));
-      }else{
-        sweep(coat,[start,elbow,bend.toArray(),wrist],[.169,.19,.187,.173,.142]);
-        ball(coat,...elbow,.193);
-      }
+      if(dad||mom){
+        sweep(coat,[start,elbow,bend.toArray(),wrist],dad?[.163,.171,.168,.157,.139]:[.169,.19,.187,.173,.142]);
+        ball(coat,...elbow,dad?.173:.193);
+      }else knittedSleeve(start,elbow,wrist);
       const spin=new T.Quaternion().setFromUnitVectors(V(0,1,0),dir);
       const old=frame;
       frame=frame.clone().multiply(new T.Matrix4().makeRotationFromQuaternion(spin).setPosition(...wrist));
-      if(!short)cyl(trim,0,0,0,.167,.131);
+      cyl(trim,0,0,0,.167,.131);
+      if(!dad&&!mom){
+        ring(pearl,0,-.105,0,.162,.015);
+        ring(light,0,-.154,0,.168,.011);
+        cyl(skin,0,.062,0,.124,.112);
+      }
       if(blue&&wave){
         cyl(0x323039,0,.028,0,.183,.147);
         ball(0x494957,0,.041,.177,.133,.133,.053,'shine');
         ball(0x121f29,0,.041,.202,.107,.107,.042);
         tube(pearl,.011,[[-.042,.077,.242],[0,.037,.244],[.055,.075,.239]]);
       }
-      if(!short)ring(light,0,.021,0,.165,.016);
-      else cyl(skin,0,.038,0,.111,.147);
-      if(dress)ring(gold,0,.009,0,.117,.015,'shine');
+      if(!(blue&&wave))ring(light,0,.021,0,.165,.016);
       const glove=skin;
       if(wave){
         ball(glove,0,.189,0,.152,.156,.11);
@@ -327,6 +447,21 @@ export function createFigure(style,portrait=false,inGroup=false) {
           box(gold,x-.101,y+.301,z+.148,.068,.379,.395,.017);
           box(gold,x-.101,y+.301,z+.148,.422,.38,.063,.012);
           for(const d of side)place(x-.101+d*.064,y+.528,z+.162,0,0,d*.802,()=>ball(gold,0,0,0,.052,.099,.045,'shine'));
+        } else if(braid){
+          place(x-.022,y-.035,z+.25,0,0,.204,()=>{
+            const path=new T.CatmullRomCurve3([V(0,-.31,0),V(0,.16,0),V(0,.365,0),
+              V(-.04,.454,0),V(-.124,.489,0),V(-.216,.445,0),V(-.236,.358,0)]);
+            const cane=new T.TubeGeometry(path,72,.049,10,false);
+            const colors=[],white=new T.Color(snow),berry=new T.Color(red);
+            for(let j=0;j<=72;j++)for(let i=0;i<=10;i++){
+              const c=(j+i*.9)%9<3.85?berry:white;
+              colors.push(c.r,c.g,c.b);
+            }
+            cane.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+            put(cane,snow,undefined,'shine');
+            ball(snow,0,-.31,0,.049);
+            ball(snow,-.236,.358,0,.049);
+          });
         } else if(curls){
           ball(snow,x+.131,y+.246,z+.135,.225);
           ball(ice,x+.238,y+.16,z+.284,.047);
@@ -341,14 +476,21 @@ export function createFigure(style,portrait=false,inGroup=false) {
     }
   }
 
-  const chin=chinFor(style);
+  const chin=chinFor();
   function face(){sculptFace({style,T,V,ball,place,put,xform,sweep,skin,gold})}
 
   frame.makeScale(.655,.518,.66);
-  boots();clothes();arms();
+  boots();
+  // Fit the jacket and its embroidered details together. Keep the cup,
+  // boots, hands and head in their original proportions.
+  const bodyFrame=frame;
+  if(dad)frame=frame.clone().scale(V(.815,1,.879));
+  clothes();
+  frame=bodyFrame;
+  arms();
   frame.identity();
   place(0,1.007+chin*1.373,0,inGroup?-.193:-.057,.075,tilt*.66,()=>{
-    frame.scale(V(blue?1.392:1.417,1.373,1.373));
+    frame.scale(V(1.31,1.373,1.373));
     face();
     if(blue)quiff({T,V,put,portrait,sweep,ball,place,xform});
     else locksFor({style,T,put,sweep,ball,place,xform,V,hair,locks,gold});

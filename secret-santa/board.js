@@ -55,6 +55,7 @@ function update(data) {
   $('new').disabled=busy;
   board.setAttribute('aria-busy','false');
   board.replaceChildren(...(lists.length? lists.map(card):[empty()]));
+  board.dispatchEvent(new Event('lists-rendered'));
   if(active)board.querySelector('[data-focus-id="'+CSS.escape(active)+'"]')?.focus({preventScroll:true});
 }
 async function refresh() {
@@ -109,6 +110,7 @@ function link(url) {
 }
 function card(list) {
   const c=el('article','card'), top=el('div','card-top'), person=el('div','person');
+  c.dataset.listId=list.id;
   const avatar=el('div','avatar',avatars[list.avatar]), title=el('div');
   avatar.style.setProperty('--tint',tints[list.avatar]);avatar.setAttribute('aria-hidden','true');
   const todos=list.items.filter(i=>i.type==='todo'), wishes=list.items.filter(i=>i.type==='wish'), count=todos.filter(i=>i.done).length;
