@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 210" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#548d88"/><stop offset=".65" stop-color="#437972"/><stop offset="1" stop-color="#265650"/>
+    </linearGradient>
+    <linearGradient id="frost" x2="0" y2="1">
+      <stop stop-color="#72a99d"/><stop offset=".56" stop-color="#4c817e"/><stop offset="1" stop-color="#315f62"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff3b4" stop-opacity=".94"/><stop offset=".28" stop-color="#ffcc67" stop-opacity=".63"/>
+      <stop offset="1" stop-color="#ffa639" stop-opacity="0"/>
+    </radialGradient>
+    <path id="pine" d="M0-100Q-3-87-8-79L-5-80Q-7-73-12-68L-7-69L-10-63L-8-64Q-12-55-16-53L-10-54L-14-47L-11-48Q-14-42-21-37L-13-39L-18-32L-14-33Q-18-25-24-22L-16-24L-19-19L-16-20Q-20-14-28-10L-14-12L-16-9L-2-12V0H2V-13L13-10L11-13L28-9Q21-14 16-21L22-19L14-28L20-26Q15-32 14-36L21-34L12-47L14-46L10-54L16-52Q11-58 8-66L13-64L7-73L9-72L5-81L8-80Q3-87 0-100Z"/>
+    <g id="spruce">
+      <use xlink:href="#pine"/>
+      <path fill="#8ec5b9" opacity=".38" d="M0-100Q1-92 8-80L3-83L2-81L0-88ZM5-80Q9-68 13-64L8-66L6-65L3-70L7-68ZM8-65Q11-57 16-52L9-55L6-54L3-58L10-56ZM10-54L14-46L12-47L21-34L14-37L11-36L8-42L13-40L7-48L10-47ZM14-35Q16-30 20-26L14-28L9-28L6-33L15-30ZM16-20Q21-14 28-9L16-13L14-12L6-20L17-15Z"/>
+      <path fill="#76b6b0" opacity=".2" d="M-6-73L-12-68L-7-69L-4-74ZM-10-54L-16-53L-8-60L-2-62ZM-13-39L-21-37L-8-46L-11-41L-5-43L-8-38ZM-16-24L-24-22L-10-30L-13-26L-4-29L-10-23ZM-14-12L-28-10L-9-17Z"/>
+    </g>
+    <g id="copse">
+      <use xlink:href="#pine" transform="translate(0 0) scale(.24 .27)"/>
+      <use xlink:href="#pine" transform="translate(9 0) scale(.33 .36)"/>
+      <use xlink:href="#pine" transform="translate(18 1) scale(.21 .24)"/>
+      <use xlink:href="#pine" transform="translate(24 0) scale(.27 .31)"/>
+      <use xlink:href="#pine" transform="translate(34 1) scale(.38 .45)"/>
+      <use xlink:href="#pine" transform="translate(42 0) scale(.28 .35)"/>
+      <use xlink:href="#pine" transform="translate(50 0) scale(.16 .24)"/>
+      <use xlink:href="#pine" transform="translate(56 0) scale(.28 .29)"/>
+      <use xlink:href="#pine" transform="translate(69 0) scale(.34 .41)"/>
+      <use xlink:href="#pine" transform="translate(78 1) scale(.26 .28)"/>
+      <use xlink:href="#pine" transform="translate(87 0) scale(.22 .34)"/>
+      <use xlink:href="#pine" transform="translate(94 0) scale(.18 .22)"/>
+      <path d="M-1-5L13-13L18-11L38-15L49-9L71-13L84-10L96-8V8H-1Z"/>
+    </g>
+    <g id="ridge">
+      <use xlink:href="#copse" transform="scale(.5 .42)"/>
+      <use xlink:href="#copse" transform="translate(87 1) scale(-.44 .32)"/>
+      <use xlink:href="#copse" transform="translate(86 0) scale(.57 .53)"/>
+      <use xlink:href="#copse" transform="translate(178 0) scale(-.45 .39)"/>
+    </g>
+    <g id="lamp">
+      <circle r="7.5" fill="url(#glow)"/>
+      <path fill="#ffefbb" d="M-1.3-1.8H1.3V1.8H-1.3Z"/>
+    </g>
+    <g id="cottage">
+      <path fill="#e7faf1" opacity=".3" d="M8-22C15-27 1-27 1-33Q1-36-5-37C6-37 0-33 8-31Q18-27 8-22Z"/>
+      <path fill="#103639" d="M-17 1V-11L-7-22L17-12V1Z"/>
+      <path fill="#234749" d="M2-12H17V1H2Z"/>
+      <path fill="#1a393b" d="M-20-10L-8-23H9L20-10H0L-8-19L-16-10Z"/>
+      <path fill="#bcdcd2" d="M-20-11L-9-24Q-4-25 9-24L21-11Q13-13 3-11L-8-22L-19-10Z"/>
+      <path fill="#345452" d="M6-19V-26H10V-18Z"/>
+      <path fill="#d4eee3" d="M5-27H11V-25H5Z"/>
+      <use xlink:href="#lamp" x="-12" y="-6"/>
+      <use xlink:href="#lamp" x="-4" y="-6"/>
+      <use xlink:href="#lamp" x="11" y="-5"/>
+      <use xlink:href="#lamp" transform="translate(-8 -14) scale(.7)"/>
+      <ellipse cy="1" rx="25" ry="3.8" fill="url(#glow)" opacity=".43"/>
+      <path fill="#95c7ba" d="M-25 2Q-17-2-8 1Q4-1 20 0L26 2Z"/>
+    </g>
+  </defs>
+  <!-- Tree lines on the far side of the valley -->
+  <g opacity=".75" fill="#529088">
+    <path d="M0 103Q100 98 260 124T534 130T782 131T1088 134T1440 86V210H0Z"/>
+    <use xlink:href="#ridge" transform="translate(0 98) rotate(4) scale(1.1 .84)"/>
+    <use xlink:href="#ridge" transform="translate(189 111) rotate(8) scale(1 .53)"/>
+    <use xlink:href="#ridge" transform="translate(356 134) rotate(2) scale(1.1 .72)"/>
+    <use xlink:href="#ridge" transform="translate(544 132) rotate(-3) scale(1 .84)"/>
+    <use xlink:href="#ridge" transform="translate(716 124) rotate(5) scale(1.1 .76)"/>
+    <use xlink:href="#ridge" transform="translate(907 137) rotate(-2) scale(.98 .94)"/>
+    <use xlink:href="#ridge" transform="translate(1078 133) rotate(-6) scale(1.02 .73)"/>
+    <use xlink:href="#ridge" transform="translate(1249 110) rotate(-8) scale(1.1 1.1)"/>
+  </g>
+  <path fill="url(#mist)" d="M0 117C123 98 304 122 382 143Q524 145 661 125Q773 117 904 148Q1091 173 1214 125Q1334 90 1440 108V210H0Z"/>
+  <g fill="#245b57">
+    <use xlink:href="#ridge" transform="translate(38 115) rotate(5) scale(1.2 1.08)"/>
+    <use xlink:href="#ridge" transform="translate(245 133) rotate(5) scale(1.09 .95)"/>
+    <use xlink:href="#ridge" transform="translate(429 150) rotate(-3) scale(1.15 1.2)"/>
+    <use xlink:href="#ridge" transform="translate(620 138) scale(1.2 1.05)"/>
+    <use xlink:href="#ridge" transform="translate(815 142) rotate(3) scale(1.1 1.16)"/>
+    <use xlink:href="#ridge" transform="translate(1000 151) rotate(-4) scale(1.2 1.1)"/>
+    <use xlink:href="#ridge" transform="translate(1193 138) rotate(-7) scale(1.3 1.14)"/>
+    <path d="M0 115Q175 110 336 137Q389 151 510 144Q698 121 866 143Q1090 169 1301 118L1440 98V210H0Z"/>
+  </g>
+  <!-- A few cottages set back in the snow -->
+  <path fill="url(#frost)" d="M0 108C126 91 186 115 292 136Q428 159 546 141T795 140Q1020 172 1230 129T1440 102V210H0Z"/>
+  <g opacity=".91">
+    <use xlink:href="#cottage" transform="translate(176 126) scale(-.67 .67)"/>
+    <use xlink:href="#cottage" transform="translate(321 143) scale(.49)"/>
+    <use xlink:href="#cottage" transform="translate(358 146) scale(-.4 .4)"/>
+    <use xlink:href="#cottage" transform="translate(580 140) scale(.52)"/>
+    <use xlink:href="#cottage" transform="translate(727 136) scale(-.52 .52)"/>
+    <use xlink:href="#cottage" transform="translate(753 139) scale(.35)"/>
+    <use xlink:href="#cottage" transform="translate(1155 143) scale(-.62 .62)"/>
+    <use xlink:href="#cottage" transform="translate(1272 124) scale(.61)"/>
+  </g>
+  <path fill="#96c3b3" opacity=".56" d="M193 124Q279 138 311 150Q223 131 193 133ZM460 153Q576 131 715 136Q594 137 460 160ZM1035 163Q1150 136 1245 132Q1172 145 1035 163Z"/>
+  <g fill="#134744">
+    <use xlink:href="#copse" transform="translate(0 137) scale(1.4 1.65)"/>
+    <use xlink:href="#copse" transform="translate(126 137) scale(.46 1.1)"/>
+    <use xlink:href="#copse" transform="translate(188 145) scale(.7 .94)"/>
+    <use xlink:href="#copse" transform="translate(306 149) scale(-.42 .68)"/>
+    <use xlink:href="#copse" transform="translate(370 161) scale(.87 .85)"/>
+    <use xlink:href="#copse" transform="translate(505 164) scale(-.67 1.04)"/>
+    <use xlink:href="#copse" transform="translate(510 160) scale(.55 .8)"/>
+    <use xlink:href="#copse" transform="translate(591 154) scale(.52 1.12)"/>
+    <use xlink:href="#copse" transform="translate(680 148) scale(.4 .78)"/>
+    <use xlink:href="#copse" transform="translate(766 156) scale(.84 .87)"/>
+    <use xlink:href="#copse" transform="translate(953 164) scale(-1.2 1.22)"/>
+    <use xlink:href="#copse" transform="translate(950 164) scale(1 1.13)"/>
+    <use xlink:href="#copse" transform="translate(1145 155) scale(-1 1.12)"/>
+    <use xlink:href="#copse" transform="translate(1170 149) scale(.52 .88)"/>
+    <use xlink:href="#copse" transform="translate(1249 141) scale(.64 .74)"/>
+    <use xlink:href="#copse" transform="translate(1300 138) scale(1.5 1.72)"/>
+  </g>
+  <path fill="#366b66" d="M0 111Q152 131 240 138Q394 164 555 150T807 148Q967 170 1152 151Q1241 141 1440 105V210H0Z"/>
+  <path fill="#6a9e92" d="M74 135Q207 115 360 163Q221 132 74 142ZM442 172Q599 128 737 146Q632 143 442 172ZM1190 151Q1345 109 1410 116Q1308 134 1190 151Z"/>
+  <use xlink:href="#cottage" transform="translate(135 135) scale(.93)"/>
+  <use xlink:href="#cottage" transform="translate(265 146) scale(-.72 .72)"/>
+  <use xlink:href="#cottage" transform="translate(657 146) scale(.94)"/>
+  <use xlink:href="#cottage" transform="translate(1233 143) scale(-.83 .83)"/>
+  <use xlink:href="#cottage" transform="translate(1310 128) scale(.79)"/>
+  <!-- Moonlit branches at the near edge of the snowfield -->
+  <g fill="#0b3939">
+    <use xlink:href="#spruce" transform="translate(61 139) scale(.87 .98)"/>
+    <use xlink:href="#spruce" transform="translate(97 146) scale(.76 .85)"/>
+    <use xlink:href="#spruce" transform="translate(159 157) scale(.74 .86)"/>
+    <use xlink:href="#spruce" transform="translate(184 156) scale(-.39 .62)"/>
+    <use xlink:href="#spruce" transform="translate(231 164) scale(.52 .58)"/>
+    <use xlink:href="#copse" transform="translate(280 167) scale(.65 .75)"/>
+    <use xlink:href="#spruce" transform="translate(339 170) scale(.56 .63)"/>
+    <use xlink:href="#copse" transform="translate(452 177) scale(-1 1.28)"/>
+    <use xlink:href="#copse" transform="translate(462 178) scale(.83 1.42)"/>
+    <use xlink:href="#spruce" transform="translate(560 173) scale(.54 .6)"/>
+    <use xlink:href="#copse" transform="translate(613 174) scale(-.65 .97)"/>
+    <use xlink:href="#spruce" transform="translate(632 164) scale(.49 .58)"/>
+    <use xlink:href="#spruce" transform="translate(699 161) scale(-.46 .54)"/>
+    <use xlink:href="#copse" transform="translate(709 168) scale(.8 .9)"/>
+    <use xlink:href="#spruce" transform="translate(803 168) scale(.53 .63)"/>
+    <use xlink:href="#copse" transform="translate(810 171) scale(1.23 1.37)"/>
+    <use xlink:href="#copse" transform="translate(1044 178) scale(-1.33 1.36)"/>
+    <use xlink:href="#copse" transform="translate(1035 177) scale(1 1.39)"/>
+    <use xlink:href="#spruce" transform="translate(1141 177) scale(.59 .66)"/>
+    <use xlink:href="#copse" transform="translate(1211 169) scale(-.65 .87)"/>
+    <use xlink:href="#spruce" transform="translate(1258 163) scale(-.67 .82)"/>
+    <use xlink:href="#spruce" transform="translate(1282 158) scale(-.51 .63)"/>
+    <use xlink:href="#spruce" transform="translate(1338 153) scale(-.91 1.08)"/>
+    <use xlink:href="#spruce" transform="translate(1376 145) scale(.94 .99)"/>
+    <use xlink:href="#spruce" transform="translate(1438 140) scale(-1.15 1.19)"/>
+    <path d="M0 125Q158 151 325 154T614 162Q748 144 872 159Q1086 181 1190 154L1440 121V210H0Z"/>
+  </g>
+  <g fill="#062b2e">
+    <use xlink:href="#spruce" transform="translate(8 143) scale(1.09 1.17)"/>
+    <use xlink:href="#spruce" transform="translate(38 151) scale(1.38 1.48)"/>
+    <use xlink:href="#spruce" transform="translate(81 151) scale(.8 .94)"/>
+    <use xlink:href="#spruce" transform="translate(110 150) scale(.61 .62)"/>
+    <use xlink:href="#spruce" transform="translate(202 172) scale(.52 .6)"/>
+    <use xlink:href="#spruce" transform="translate(1187 182) scale(-.57 .76)"/>
+    <use xlink:href="#spruce" transform="translate(1296 165) scale(-.56 .71)"/>
+    <use xlink:href="#spruce" transform="translate(1359 152) scale(-.85 1.04)"/>
+    <use xlink:href="#spruce" transform="translate(1403 147) scale(-1.23 1.42)"/>
+    <use xlink:href="#spruce" transform="translate(1438 145) scale(-.91 .95)"/>
+  </g>
+</svg>
