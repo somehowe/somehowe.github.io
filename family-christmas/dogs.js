@@ -18,7 +18,7 @@ function section(rows,t) {
 }
 
 export function createDog(style) {
-  const feisty=style==='sunny', side=feisty?1:-1;
+  const feisty=style==='sunny';
   const fur=C(feisty?0xa74624:0xfff6e1), honey=C(feisty?0x63270f:0xf4bd68);
   const wheat=C(feisty?0xdd7636:0xffe7ab), cream=C(feisty?0xf2ab62:0xfffcee);
   const ivory=C(feisty?0xffd096:0xfffef8), tawny=C(feisty?0x6d2914:0xc59c6c);
@@ -182,14 +182,39 @@ export function createDog(style) {
     }
     paw(x*1.11,base,feisty?.88:.722);paw(fore*1.07,z+.066,feisty?1:.767);
   }
-  // A feathered tail swept round one hip.
-  const tail=loft([
-    [-.68,side*.18,.263,.01,.01],[-.61,side*.326,.169,.105,.102],
-    [-.469,side*.428,.123,.129,.111],[-.19,side*.51,.105,.116,.089],
-    [.043,side*.557,.105,.106,.082],[.221,side*.536,.092,.088,.074],
-    [.327,side*.479,.064,.057,.048],[.4,side*.389,.039,.011,.01]
-  ],(p,a,t)=>tint(fur,cream,t*.77+.13*cos(a)),{alongZ:true,ring:28,edit:p=>{if(!feisty)p.x*=.757}});
-  comb(tail,490,.051,.92,-.111,.009,.023,.018,()=>0,1.84);
+  if(feisty){
+    // Bondi's feathered tail sweeps round one hip.
+    const tail=loft([
+      [-.68,.18,.263,.01,.01],[-.61,.326,.169,.105,.102],
+      [-.469,.428,.123,.129,.111],[-.19,.51,.105,.116,.089],
+      [.043,.557,.105,.106,.082],[.221,.536,.092,.088,.074],
+      [.327,.479,.064,.057,.048],[.4,.389,.039,.011,.01]
+    ],(p,a,t)=>tint(fur,cream,t*.77+.13*cos(a)),{alongZ:true,ring:28});
+    comb(tail,490,.051,.92,-.111,.009,.023,.018,()=>0,1.84);
+  }else{
+    // Rosie's fine tail starts inside the haunch, lies low and curls up at the tip.
+    const path=[
+      [-.492,-.047,.422,.056],[-.612,-.101,.367,.051],[-.630,-.222,.288,.045],
+      [-.545,-.336,.207,.039],[-.358,-.403,.163,.034],[-.181,-.482,.136,.030],
+      [-.034,-.595,.116,.026],[.060,-.671,.086,.023],[.136,-.690,.045,.020],
+      [.218,-.644,.025,.017],[.269,-.56,.023,.014],[.260,-.508,.048,.011],
+      [.222,-.521,.076,.008],[.207,-.553,.068,0]
+    ].map(([z,x,y,r])=>[z,x,y,r,r]);
+    // Keep each ring perpendicular to the spine, even where it doubles back.
+    const center=t=>{const [z,x,y]=section(path,t);return V(x,y,z)};
+    const steps=5,firstRing=1/((path.length-1)*steps);
+    const tail=loft(path,(p,a,t)=>tint(wheat,0xe4a78a,.18+.58*t+.07*cos(a)),{
+      alongZ:true,ring:20,steps,edit:(p,a,t)=>{
+        // Match the first two rings inside the rump to avoid pinching the root.
+        const u=max(firstRing,t);
+        const tangent=center(u+.001).sub(center(u-.001)).normalize();
+        const across=V(0,1,0).cross(tangent).normalize(),up=tangent.cross(across);
+        const origin=center(t),x=p.x-origin.x,y=p.y-origin.y;
+        p.copy(origin).addScaledVector(across,x).addScaledVector(up,y);
+      }
+    });
+    comb(tail,490,.081,.94,.03,.002,.0017,.001);
+  }
 
   // A leather collar with binding, brass loops and an engraved paw charm.
   const collar=feisty?0x153e79:0xec4c86, trim=feisty?0x457ebb:0xffaabd;

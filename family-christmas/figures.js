@@ -1,6 +1,6 @@
 import {quiff} from './quiff.js?v=4';
 import {locksFor} from './locks.js?v=4';
-import {sculptFace,chinFor} from './sculpt.js?v=4';
+import {sculptFace,chinFor} from './sculpt.js?v=5';
 import * as T from './three.module.min.js';
 
 // These holiday figures are solid models, with painted details on both sides.

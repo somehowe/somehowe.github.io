@@ -50,7 +50,14 @@ export function sculptFace({style,T,V,ball,place,put,xform,sweep,skin,gold}){
     }
     put(g,0xffffff,undefined,finish);
   }
-  const width=y=>breadth*(1+jaw*clamp(-y/chin)+cheek*bell(y+.18,.167)+(blue?.034:dad?.036:.011)*bell(y+.5,.166));
+  function width(y){
+    const w=breadth*(1+jaw*clamp(-y/chin)+cheek*bell(y+.18,.167)+(blue?.034:dad?.036:.011)*bell(y+.5,.166));
+    if(!blonde||y>=-.17)return w;
+    // Pull in below the cheekbone, then turn at the jaw angle into a
+    // straighter diagonal. Soften the turn and round off the chin.
+    const t=clamp((-y-.17)/.32),corner=-y-.49;
+    return w-.036*t*t*(3-2*t)-.35*(corner+Math.hypot(corner,.021))+.04*bell(y+chin,.062);
+  }
   const dz=y=>y/(y<0?chin:top);
   const radius=y=>sqrt(max(0,1-dz(y)**2));
   const shift=y=>(blue?.196:dad?.138:.144)*clamp(-y/chin)**3;
@@ -64,6 +71,11 @@ export function sculptFace({style,T,V,ball,place,put,xform,sweep,skin,gold}){
     z-=(blue?.023:.009)*bell(u-.373,.09)*bell(y+.354,.11);
     z+=.053*bell(x,.285)*bell(y-my,.158);
     z+=(blue?.113:dad?.078:.064)*bell(x,.226)*bell(y+chin*.777,.15);
+    if(blonde){
+      // Define the plane beneath the cheek and the forward point of the chin.
+      z-=.024*bell(u-.376,.106)*bell(y+.35,.115);
+      z+=.034*bell(x,.157)*bell(y+.603,.116);
+    }
     z-=.011*bell(x,.144)*bell(y-my+.163,.04);
     // Nose is sculpted into the head, from the glabella to the alar groove.
     const r=clamp((.14-y)/(.14-ny)),slope=bell(max(0,ny-y-.01),.055);

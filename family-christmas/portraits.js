@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {createFigure} from './figures.js?v=4';
-import {createDog} from './dogs.js?v=4';
+import {createFigure} from './figures.js?v=5';
+import {createDog} from './dogs.js?v=5';
 
 // Match the six existing lists without copying names or contents into the source.
 const styles=new Map([[1709618922,"pine"],[3289445171,"berry"],[3679585744,"blonde"],[769886431,"braid"],[173842116,"blue"],[3603569176,"curls"]]);
@@ -46,6 +46,12 @@ function groupPortrait(portrait){
     ['sunny',-2.53,-.74,.31,1.44,.24],['honey',2.54,-.74,.31,1.41,-.26]
   ]){
     asFigure(group,style,height,x,y,z,angle,portrait,true);
+  }
+  // In the rotating view the dogs swing toward the camera. Fit the full
+  // turn, including the paws and curled tail, inside the studio frame.
+  if(!portrait){
+    group.scale.setScalar(.84);
+    group.position.y=.155;
   }
   return group;
 }
