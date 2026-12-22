@@ -54,7 +54,9 @@ const library=Promise.all([import('./three.module.min.js'),import('./miniatures.
 const artFor=idea=>kinds.find(([re])=>re.test(idea?.text||''));
 function match(person){
   const wishes=person.items.filter(i=>i.type==='wish');
-  const art=kinds.find(([re])=>wishes.some(w=>re.test(w.text)))||kinds.at(-1);
+  const featured={blonde:'sushi',blue:'phone',braid:'lamp',curls:'earbuds',berry:'hike',pine:'puppy'}[styleFor(person.id)];
+  const hasWish=([re])=>wishes.some(w=>re.test(w.text));
+  const art=kinds.find(k=>k[1]===featured&&hasWish(k))||kinds.find(hasWish)||kinds.at(-1);
   return {wishes,art,star:wishes.find(w=>art[0].test(w.text))};
 }
 function show(){
