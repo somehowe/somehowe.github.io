@@ -6,6 +6,8 @@ const avatars = ['🎄','🎅','⛄','🦌','🎁','🧦','🍪','🐧'];
 const names = ['Pine tree','Santa','Snowman','Reindeer','Gift','Stocking','Cookie','Penguin'];
 const tints = ['#e0efdf','#fce2d9','#dbeff7','#f6e9d9','#f7dfde','#e6efeb','#ffefc9','#e2e9f6'];
 let lists = [], loaded = false, busy = false, reading = false, generation = 0, timer;
+// The gallery and the editable board display the same server revision.
+export const currentLists = () => loaded ? lists : null;
 const uid = () => crypto.randomUUID();
 function el(tag,cls='',str='') {
   const e=document.createElement(tag);
@@ -15,7 +17,7 @@ function el(tag,cls='',str='') {
 }
 function icon(name) {
   const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  s.classList.add('ic');s.setAttribute('aria-hidden','true');
+  s.classList.add('ico');s.setAttribute('aria-hidden','true');
   const u=document.createElementNS(s.namespaceURI,'use');
   u.setAttribute('href','#'+name);s.append(u);return s;
 }
@@ -30,7 +32,7 @@ function button(cls,label,fn,symbol='',only=false) {
 }
 function flash(text) {
   $('toast').textContent=text;
-  clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3000);
+  clearTimeout(timer);timer=setTimeout(()=>{if($('toast').textContent===text)$('toast').textContent=''},3000);
 }
 function showNotice(message) {
   notice.hidden=!message;
@@ -53,6 +55,11 @@ function update(data) {
   const active = document.activeElement?.dataset.focusId;
   loaded=true;lists=data;
   $('new').disabled=busy;
+  const items=lists.flatMap(list=>list.items);
+  const wishes=items.filter(item=>item.type==='wish').length, tasks=items.length-wishes;
+  $('summary').textContent=lists.length ?
+    [lists.length+(lists.length===1?' list':' lists'),wishes+(wishes===1?' gift idea':' gift ideas'),
+     tasks?tasks+(tasks===1?' to-do':' to-dos'):''].filter(Boolean).join(' · ') : 'Start a list for your gift ideas and to-dos.';
   board.setAttribute('aria-busy','false');
   board.replaceChildren(...(lists.length? lists.map(card):[empty()]));
   board.dispatchEvent(new Event('lists-rendered'));
@@ -68,7 +75,7 @@ async function refresh() {
     update(data);showNotice('');
   } catch {
     if(current===generation) {
-      if(!loaded)$('loading').hidden=true;
+      if(!loaded)$('summary').textContent='Waiting for a connection…';
       showNotice(loaded?'Sync paused. Your view may be out of date.':'Could not load the family lists. Check your connection.');
     }
   } finally {reading=false}
@@ -97,20 +104,24 @@ async function save(list,message,action='save') {
 }
 function empty() {
   const box=el('div','empty'), art=el('img'), text=el('div');
-  art.src='sleigh.svg';art.alt='';art.width=480;art.height=255;
+  art.src='sleigh.svg?v=7';art.alt='';art.width=480;art.height=255;
   const p=el('p');
   p.append('Start with your name, then add things to do or gifts you’d love. Everyone here can join in.');
   text.append(el('h3','','First on the nice list?'),p);
   box.append(art,text);return box;
 }
-function link(url) {
+export function link(url) {
   const u = new URL(/^https?:\/\//i.test(url)?url:'https://'+url);
   if(!['https:','http:'].includes(u.protocol)||u.username||u.password||!u.hostname.includes('.')||u.href.length>1200)throw new Error('Use a valid http or https link.');
   return u.href;
 }
+export function planItem(text) {
+  window.dispatchEvent(new CustomEvent('planwish',{detail:text}));
+}
 function card(list) {
-  const c=el('article','card'), top=el('div','card-top'), person=el('div','person');
+  const c=el('article','listPanel'), top=el('div','card-top'), person=el('div','person');
   c.dataset.listId=list.id;
+  c.tabIndex=-1;c.setAttribute('aria-label',list.name+'’s list');
   const avatar=el('div','avatar',avatars[list.avatar]), title=el('div');
   avatar.style.setProperty('--tint',tints[list.avatar]);avatar.setAttribute('aria-hidden','true');
   const todos=list.items.filter(i=>i.type==='todo'), wishes=list.items.filter(i=>i.type==='wish'), count=todos.filter(i=>i.done).length;
@@ -156,6 +167,10 @@ function card(list) {
           a.append(icon('link'));row.append(a);
         }catch{}
       }
+      const plan=button('icon schedule','Plan this',()=>planItem(item.text),'cal',true);
+      plan.title='Plan this on the family calendar';
+      plan.dataset.focusId='plan-'+list.id+'-'+item.id;
+      row.append(plan);
       const editItemButton=button('icon','Edit '+item.text,()=>editItem(list,item.type,item),'pencil',true);
       editItemButton.dataset.focusId=list.id+item.id;row.append(editItemButton);
       c.append(row);
@@ -175,13 +190,13 @@ function field(label,value,placeholder,max,optional=false,multi=false) {
   f.append(input);fields.append(f);
   return input;
 }
-function openEditor(title,submit,handler,remove=null) {
+function openEditor(title,submit,handler,remove=null,cancel=()=>editor.close()) {
   fields.replaceChildren();error.hidden=true;
   $('edit-title').textContent=title;
   const actions=$('actions');actions.replaceChildren();
   if(remove)actions.append(button('danger','Delete',remove));
-  actions.append(button('secondary','Cancel',()=>editor.close()));
-  const go=el('button','primary',submit);go.type='submit';actions.append(go);
+  actions.append(button('secondary','Cancel',cancel));
+  const go=el('button','red',submit);go.type='submit';actions.append(go);
   form.onsubmit=async e=>{
     e.preventDefault();if(busy)return;
     try{await handler()}catch(err){error.textContent=err.message;error.hidden=false}
@@ -190,7 +205,15 @@ function openEditor(title,submit,handler,remove=null) {
   requestAnimationFrame(()=>fields.querySelector('input,textarea')?.focus());
 }
 function confirmDelete(title,copy,handler) {
-  openEditor(title,'Delete',handler);
+  // Keep the original controls, including any unsaved field values.
+  const actions=$('actions'), heading=$('edit-title').textContent, submit=form.onsubmit;
+  const draft=[...fields.children],controls=[...actions.children];
+  openEditor(title,'Delete',handler,null,()=>{
+    $('edit-title').textContent=heading;error.hidden=true;
+    fields.replaceChildren(...draft);actions.replaceChildren(...controls);
+    form.onsubmit=submit;
+    fields.querySelector('input,textarea')?.focus();
+  });
   fields.append(el('p','',copy));
   $('actions').querySelector('.secondary').focus();
 }
@@ -213,6 +236,7 @@ function editList(current=null) {
     }
     if(await save(list,isNew?'List created!':'List saved') && isNew){
       window.dispatchEvent(new CustomEvent('merry',{detail:{all:true}}));
+      board.dispatchEvent(new Event('show-lists'));
       board.querySelector('[data-focus-id="'+list.id+'"]')?.closest('article').scrollIntoView({block:'nearest'});
     }
   },isNew?null:()=>confirmDelete('Delete list?','Remove '+base.name+'’s entire list for everyone? This cannot be undone.',()=>save(base,'List deleted','delete')));
@@ -229,38 +253,42 @@ function editList(current=null) {
 }
 function editItem(list,type,item=null) {
   const wish=type==='wish', noun=wish?'gift idea':'to-do', id=item?.id||uid();
-  function latest(){
+  function latest(deleting=false){
     const now=lists.find(l=>l.id===list.id);
-    if(!now||(item&&JSON.stringify(now.items.find(i=>i.id===item.id))!==JSON.stringify(item)))
+    const current=now?.items.find(i=>i.id===id);
+    if(!now||(item&&(!current||current.type!==type||current.text!==item.text||
+        current.url!==item.url||deleting&&current.done!==item.done)))
       throw new Error('Someone changed this item. Close this window to see the latest list.');
     return now;
   }
   openEditor((item?'Edit ':'Add ')+noun,item?'Save':'Add '+noun,async()=>{
     const text=desc.value.trim(), now=latest();
     if(!text)throw new Error('Enter a '+noun+'.');
-    if(!item&&now.items.length>=60)throw new Error('This list already has 60 items.');
     let href='';
     if(url.value.trim()){
       try{href=link(url.value.trim())}catch{throw new Error('Check the link, for example https://example.com/gift.')}
     }
-    const next={id,type,text,url:href,done:item?.done||false};
+    const current=now.items.find(i=>i.id===id);
+    // A save can reach the server even if the phone never gets its reply.
+    if(!item&&current){
+      if(current.type!==type||current.text!==text||current.url!==href)
+        throw new Error('Your earlier save went through. Check the saved item before editing it again.');
+      editor.close();flash('Already saved');return;
+    }
+    if(!item&&now.items.length>=60)throw new Error('This list already has 60 items.');
+    const next={id,type,text,url:href,done:current?.done||false};
     const items=item?now.items.map(i=>i.id===id?next:i):[...now.items,next];
     if(await save({...now,items},item?'Changes saved':wish?'Gift idea added':'To-do added'))
       window.dispatchEvent(new CustomEvent('merry',{detail:{all:false}}));
   },item?()=>confirmDelete('Delete '+noun+'?','Remove “'+item.text+'” for everyone?',()=>{
-    const now=latest();return save({...now,items:now.items.filter(i=>i.id!==id)},'Item removed');
+    const now=latest(true);return save({...now,items:now.items.filter(i=>i.id!==id)},'Item removed');
   }):null);
   const desc=field(wish?'Gift idea':'To-do',item?.text||'',wish?'A book, a cozy sweater…':'Pick up wrapping paper',180);
   const url=field('Link',item?.url||'','https://…',1200,true);url.inputMode='url';
 }
 $('new').onclick=()=>editList();
-form.querySelector('.close').onclick=()=>editor.close();
-editor.oncancel=e=>{if(busy)e.preventDefault()};
-$('copy').onclick=async()=>{
-  const address=location.origin+location.pathname;
-  try{await navigator.clipboard.writeText(address);flash('Family link copied!')}
-  catch{window.prompt('Copy this link to share with family',address)}
-};
+$('closeEditor').onclick=()=>$('actions').querySelector('.secondary').click();
+editor.oncancel=e=>{e.preventDefault();if(!busy)$('closeEditor').click()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 window.addEventListener('online',refresh);
 setInterval(refresh,12000);

@@ -612,14 +612,29 @@ export function mountTrain(canvas) {
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
   const scene=new T.Scene(), root=new T.Group();
   const camera=new T.PerspectiveCamera(15,1,.1,54);
-  scene.add(root,new T.HemisphereLight(0xfffaff,0x9ec4fa,1.29));
+  const skyLight=new T.HemisphereLight(0xfffaff,0x9ec4fa,1.29);
+  scene.add(root,skyLight);
   function sun(c,k,x,y,z) {
     const l=new T.DirectionalLight(c,k);
-    l.position.set(x,y,z);scene.add(l);
+    l.position.set(x,y,z);scene.add(l);return l;
   }
-  sun(0xffefd5,2.21,-5,6,4);
-  sun(0xa5dafb,1.12,5,2,1);
-  sun(0xb6ecff,1.38,-1,4,-4);
+  const key=sun(0xffefd5,2.21,-5,6,4);
+  const fill=sun(0xa5dafb,1.12,5,2,1);
+  const rim=sun(0xb6ecff,1.38,-1,4,-4);
+  let northern=false;
+  function setLight(on){
+    northern=on;
+    skyLight.color.setHex(on?0x91beef:0xfffaff);
+    skyLight.groundColor.setHex(on?0x62569c:0x9ec4fa);
+    skyLight.intensity=on?.80:1.29;
+    key.color.setHex(on?0xffdbbc:0xffefd5);
+    key.intensity=on?1.25:2.21;
+    fill.color.setHex(on?0x9580ff:0xa5dafb);
+    fill.intensity=on?1.6:1.12;
+    rim.color.setHex(on?0x2cffe2:0xb6ecff);
+    rim.intensity=on?2.33:1.38;
+    schedule();
+  }
   const uniforms={pixels:{value:1},clock:{value:0}};
 
   const advance=build(root,uniforms);
@@ -651,6 +666,7 @@ export function mountTrain(canvas) {
     camera.position.set(0,1.48+26*Math.sin(tilt),26*Math.cos(tilt));
     camera.lookAt(0,1.48,0);
     uniforms.clock.value=elapsed;
+    if(northern)rim.intensity=2.45+.33*Math.sin(.9*elapsed);
     advance(elapsed,dt,boost);
     boost=Math.max(0,boost-dt*.463);
     renderer.render(scene,camera);
@@ -703,8 +719,9 @@ export function mountTrain(canvas) {
   reduce.addEventListener("change",visibility);
   resize();
   cancelAnimationFrame(raf);render(performance.now());
+  if(canvas.parentElement)mountSky({setLight},canvas);
   return {
-    whistle,
+    whistle,setLight,
     turn(direction) {rotation+=direction*.24;velocity=0;schedule();},
     dispose() {
       disposed=true;cancelAnimationFrame(raf);observer.disconnect();intersection.disconnect();
@@ -716,5 +733,54 @@ export function mountTrain(canvas) {
       renderer.dispose();
     }
   };
+}
+
+// Generate the two curtains of polar light once. Only their transforms animate.
+function mountSky(toy,canvas){
+  const $=id=>document.getElementById(id);
+  const el=(tag,cls='',value='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=value;return e};
+  const sky=el('div','arcticSky'),button=el('button','polarSwitch'),caption=el('span','','Northern lights');
+  sky.setAttribute('aria-hidden','true');
+  button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Northern lights');
+  button.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 16.5a9.3 9.3 0 0 1-11-13A9.5 9.5 0 1 0 20.5 16zM17 3v7M13.5 6.5h7M20.5 9v3M19 10.5h3"/></svg>';
+  button.append(caption);
+  canvas.parentElement.append(button);
+  document.querySelector('header').prepend(sky);
+  let active=false,painted=false;
+  function polarLights(){
+    const {sin,cos}=Math;
+    for(let layer=0;layer<2;layer++){
+      const light=el('canvas'),ctx=light.getContext('2d'),w=light.width=1720,h=light.height=690;
+      for(let i=0;i<w;i++){
+        const x=i/w,phase=10*x+layer*4;
+        const peak=(.49+layer*.06+.16*sin(phase)+.042*cos(18*x)+.023*sin(29*x+layer)+.015*cos(phase*6))*h;
+        const height=(.56+.14*cos(phase+1)+.07*sin(53*x)+.03*sin(80*x))*h;
+        const hue=layer?197+53*cos(phase):159+14*cos(phase);
+        const beam=ctx.createLinearGradient(0,peak-height,0,peak+.12*height);
+        for(const [k,a] of [[0,0],[.54,.18],[.8,.53],[.88,.88],[.94,.18],[1,0]])
+          beam.addColorStop(k,'hsla('+(hue+(1-k)*59)+',94%,66%,'+a+')');
+        ctx.globalAlpha=(layer?.49:.73)*(.76+.071*cos(phase*35)+.044*sin(phase*69)+.055*sin(phase*94)+.05*cos(phase*181));
+        ctx.fillStyle=beam;ctx.fillRect(i,0,1,h);
+      }
+      sky.append(light);
+    }
+    sky.append(el('i','comet'),el('i','comet'));
+    painted=true;
+  }
+  function change(on){
+    active=on;
+    if(on&&!painted)polarLights();
+    toy.setLight(on);
+    document.body.classList.toggle('polar',on);
+    button.setAttribute('aria-pressed',String(on));
+    caption.textContent=on?'Daylight':'Northern lights';
+  }
+  button.onclick=()=>{
+    change(!active);
+    try{sessionStorage.setItem('christmas-sky',active?'aurora':'day')}catch{}
+  };
+  let night=!!$('editPerson');
+  try{const pref=sessionStorage.getItem('christmas-sky');if(pref)night=pref==='aurora'}catch{}
+  if(night)change(true);
 }
 

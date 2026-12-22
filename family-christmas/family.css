@@ -269,6 +269,12 @@ dialog{padding:18px}#render{height:190px}
 #calendar .upcoming{border-color:#bfd8e1;padding-bottom:10px}
 #calendar .eventRow{background:#ffffffeb}
 #calendar .eventRow:hover{box-shadow:0 3px 8px #16475417}
+#eventForm .localDownload{margin-left:auto;min-height:36px;font-size:.82rem;padding:0 12px}
+#eventForm .savedDraft{border-radius:12px;padding:10px;background:#f5ebd7;font-size:.85rem;overflow-wrap:anywhere}
+#eventForm .savedDraft span{display:block;margin-bottom:5px}
+#eventForm .savedDraft button{padding-inline:9px}
+#eventForm #error button{display:flex;margin-top:8px}
+@media(max-width:390px){#eventForm .line{gap:6px}#eventForm .localDownload{padding-inline:8px;font-size:.78rem}}
 #calendar .week{color:#476579}
 #calendar .round:not(#plusDay),#calendar #today{border-color:#bbd4de;background:#ffffffab}
 #calendar .round:not(#plusDay):hover,#calendar #today:hover{background:#d5eaf1}

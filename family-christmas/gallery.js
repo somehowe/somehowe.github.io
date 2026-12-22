@@ -72,11 +72,12 @@ function drawCards(){
   art.forEach((box,i)=>{
     const kind=kinds[i];
     if(!kind||box.firstElementChild?.tagName==='IMG')return;
+    if(i<data.length)studio.miniature($('shortcuts').children[i],kind);
     const photo=studio.studioPhoto(kind);
     photo.onload=()=>box.replaceChildren(photo);
   });
 }
-function open(person){
+function open(person,jump=false){
   const kind=person.style||styleFor(person.id),family=kind==='family';
   dialog.classList.toggle('family',family);
   dialog.classList.toggle('petView',!!person.line);
@@ -84,14 +85,21 @@ function open(person){
   const ideas=$('ideas');ideas.replaceChildren();
   if(person.items)wishRows(ideas,person);
   if(person.line)ideas.append(el('p','petLine',person.line));
-  stop();render.replaceChildren();
+  const cinema=dialog.classList.contains("cinema");
+  stop();render.replaceChildren();dialog.classList.toggle("cinema",cinema);
   render.hidden=$('pictureOptions').hidden=!kind;
-  dialog.showModal();dialog.scrollTop=0;
-  if(kind)stop=studio.mountPortrait({kind,name:person.name,line:person.line,render,options:$('pictureOptions')});
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
+  if(!kind)return;
+  const cast=[{style:'family',name:'Our family'},...data,...pets].map(member=>({
+      name:member.name,kind:member.style||studio.styleFor(member.id),select:()=>open(member,true)
+    })).filter(member=>member.kind);
+  if(kind)stop=studio.mountPortrait({kind,name:person.name,line:person.line,render,options:$('pictureOptions'),cast,immediate:jump});
+  if(jump)dialog.querySelector('.studioCast [aria-pressed=true]')?.focus({preventScroll:true});
 }
 $('portrait').onclick=()=>open({name:'Our family',style:'family'});
 dialog.onclose=()=>{stop();render.replaceChildren()};
-import('./studio.js?v=5').then(mod=>{
+import('./studio.js?v=7').then(mod=>{
   studio=mod;styleFor=studio.styleFor;
   $('portrait').hidden=false;showPets();drawCards();
 }).catch(()=>{ /* Wishlists and calendar work without 3D. */ });

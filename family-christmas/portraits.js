@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {createFigure,setSkinMap} from './figures.js?v=6';
-import {createDog} from './dogs.js?v=6';
+import {createFigure,setSkinMap} from './figures.js?v=7';
+import {createDog,setCoatMap} from './dogs.js?v=7';
 
 // Match the six existing lists without copying names or contents into the source.
 const styles=new Map([[1709618922,"pine"],[3289445171,"berry"],[3679585744,"blonde"],[769886431,"braid"],[173842116,"blue"],[3603569176,"curls"]]);
@@ -9,14 +9,16 @@ export function styleFor(id){
   const key=Array.from(id).reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,2166136261);
   return styles.get(key)||'';
 }
-const painted=new Map(), preload=new Map();
+const painted=new Map(), preload=new Map(),finishMaps=new Map();
 export function loadPortrait(kind){
-  const keys=kind==='family'?[...styles.values()]:[kind];
-  return Promise.all(keys.filter(k=>k!=='honey'&&k!=='sunny').map(k=>{
+  const keys=kind==='family'?[...styles.values(),'sunny','honey']:[kind];
+  return Promise.all(keys.map(k=>{
+    const dog=k==='honey'||k==='sunny';
     if(!preload.has(k)){
-      const url=new URL('./'+k+'-uv.webp?v=5',import.meta.url).href;
+      const url=new URL('./'+k+(dog?'':'-uv')+'.webp?v=7',import.meta.url).href;
       const job=new T.TextureLoader().loadAsync(url).then(map=>{
-        map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;setSkinMap(k,map);
+        map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;finishMaps.set((dog?'coat-':'complexion-')+k,map);
+        (dog?setCoatMap:setSkinMap)(k,map);
       }).catch(e=>{preload.delete(k);throw e});
       preload.set(k,job);
     }
@@ -40,9 +42,21 @@ function disc(parent,w,h,d,x,y,z,color){
   const solid=new T.Mesh(new T.CylinderGeometry(1,1.02,1,54),new T.MeshPhongMaterial({color,shininess:15}));
   solid.position.set(x,y,z);solid.scale.set(w,h,d);parent.add(solid);
 }
+function keepsakeBase(root,radius,dog){
+  // A turned wooden base with a curved snowcap and inset brass edging.
+  function turn(profile,color,shine,specular){
+    const path=profile.map(([x,y])=>new T.Vector2(radius*x,-.88+y));
+    const skin=new T.MeshPhongMaterial({color,specular,shininess:shine});
+    root.add(new T.Mesh(new T.LatheGeometry(path,96),skin));
+  }
+  turn([[0,-.081],[.934,-.081],[.973,-.074],[.983,-.068],[.976,-.057],[.948,-.036],[.952,-.021],[0,-.021]],dog?0x772539:0x0b5149,40,0x4f3730);
+  turn([[.963,-.077],[.989,-.072],[.991,-.067],[.974,-.061],[.963,-.06]],0xf6b855,65,0xffdb84);
+  turn([[.948,-.045],[.992,-.044],[1.004,-.039],[1.008,-.031],[1.005,-.027],[.98,-.02],[.95,-.021]],0xf1b455,65,0xffdd96);
+  turn([[.97,-.026],[.99,-.019],[.978,-.012],[.949,-.003],[.91,0],[0,0]],0xfbfbfa,18,0x101624);
+}
 function asFigure(root,style,height,x,y,z,angle,portrait=false,inGroup=false){
   const dog=style==='honey'||style==='sunny';
-  place(root,model(style+(portrait?'-studio':'')+(inGroup?'-group':''),()=>dog?createDog(style):createFigure(style,portrait,inGroup)),height,x,y,z,angle);
+  place(root,model(dog?style:style+(portrait?'-studio':'')+(inGroup?'-group':''),()=>dog?createDog(style):createFigure(style,portrait,inGroup)),height,x,y,z,angle);
   const r=height*(dog?.269:.195);
   disc(root,r,.006,r*(dog?1.13:.63),x,y+.001,z,0xcadce4);
 }
@@ -68,7 +82,23 @@ export function makePortrait(key,portrait=false){
   const dog=key==='sunny'||key==='honey';
   asFigure(root,key,1.79,0,-.88,0,dog?(key==='sunny'?.29:-.19):0);
   const radius=dog?.83:.64;
-  disc(root,radius,.05,radius,0,-.905,0,0xf5faff);
-  disc(root,radius,.028,radius,0,-.943,0,0xe0ae64);
+  keepsakeBase(root,radius,dog);
   return root;
+}
+// The worker sends the underlying buffers by transfer. Reconnect the textures here.
+export function assemble(parts){
+  const model=new T.Group();
+  for(const {position,normal,color,uv,index,matrix,basic,finish,tone,specular,shininess,side} of parts){
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.BufferAttribute(position,3));
+    geo.setAttribute('normal',new T.BufferAttribute(normal,3,normal instanceof Int16Array));
+    if(color)geo.setAttribute('color',new T.BufferAttribute(color,3,color instanceof Uint8Array));
+    if(uv)geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+    if(index)geo.setIndex(new T.BufferAttribute(index,1));
+    const params={name:finish,color:new T.Color(...tone),map:finishMaps.get(finish)||null,side,vertexColors:!!color};
+    const paint=basic?new T.MeshBasicMaterial(params):new T.MeshPhongMaterial({...params,shininess,specular:new T.Color(...specular)});
+    const mesh=new T.Mesh(geo,paint);
+    mesh.matrixAutoUpdate=false;mesh.matrix.fromArray(matrix);model.add(mesh);
+  }
+  return model;
 }

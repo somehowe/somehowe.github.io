@@ -1,6 +1,7 @@
-import {quiff} from './quiff.js?v=5';
-import {locksFor} from './locks.js?v=5';
-import {sculptFace,chinFor} from './sculpt.js?v=6';
+import {quiff} from './quiff.js?v=7';
+import {locksFor} from './locks.js?v=7';
+import {sculptFace,chinFor} from './sculpt.js?v=7';
+import {dressHand,sweaterSleeve} from './hands.js?v=7';
 import * as T from './three.module.min.js';
 
 // These holiday figures are solid models, with painted details on both sides.
@@ -64,6 +65,7 @@ export function createFigure(style,portrait=false,inGroup=false) {
       const style = finish==='glow' ? new T.MeshBasicMaterial({vertexColors:true})
         : new T.MeshPhongMaterial({vertexColors:true,shininess:finish==='eye'?65:finish==='shine'?40:14,
           specular:finish==='eye'?0x373541:finish==='shine'?0x908678:0x1b1613});
+      if(finish==='hair'){style.side=T.DoubleSide;style.shininess=22;style.specular.setHex(0x190f0b)}
       style.name=finish;
       const figurePart=new T.Mesh(geo,style);
       figurePart.name=finish;
@@ -381,17 +383,7 @@ export function createFigure(style,portrait=false,inGroup=false) {
     const a=V(...start),b=V(...elbow),c=V(...wrist);
     const curve=new T.CatmullRomCurve3([a,a.clone().lerp(b,.58),
       b.clone().lerp(a,.085).lerp(c,.085),b.clone().lerp(c,.434),c]);
-    const sleeve=new T.TubeGeometry(curve,20,1,16,false),p=sleeve.attributes.position;
-    for(let j=0;j<=20;j++){
-      const t=j/20,at=curve.getPointAt(t);
-      const radius=.175+.018*sin(t*PI)-.031*t**4+.005*sin(13*PI*t)*t;
-      for(let i=0;i<=16;i++){
-        const id=j*17+i;
-        point.fromBufferAttribute(p,id).sub(at).multiplyScalar(radius).add(at);
-        p.setXYZ(id,point.x,point.y,point.z);
-      }
-    }
-    put(sleeve,coat);
+    sweaterSleeve(T,curve,coat,style,put);
   }
 
   function arms(){
@@ -406,19 +398,13 @@ export function createFigure(style,portrait=false,inGroup=false) {
       if(curls&&hold)wrist.splice(0,3,-.603,1.405,.547);
       if(curls&&!hold){elbow.splice(0,3,.66*s,1.407,.072);wrist.splice(0,3,.343*s,1.236,.381);}
       const dir=V(...wrist).sub(V(...elbow)).normalize();
-      const bend=V(...elbow).addScaledVector(dir,.115);
-      if(dad||mom){
-        sweep(coat,[start,elbow,bend.toArray(),wrist],dad?[.163,.171,.168,.157,.139]:[.169,.19,.187,.173,.142]);
-        ball(coat,...elbow,dad?.173:.193);
-      }else knittedSleeve(start,elbow,wrist);
+      knittedSleeve(start,elbow,wrist);
       const spin=new T.Quaternion().setFromUnitVectors(V(0,1,0),dir);
       const old=frame;
       frame=frame.clone().multiply(new T.Matrix4().makeRotationFromQuaternion(spin).setPosition(...wrist));
-      cyl(trim,0,0,0,.167,.131);
       if(!dad&&!mom){
         ring(pearl,0,-.105,0,.162,.015);
         ring(light,0,-.154,0,.168,.011);
-        cyl(skin,0,.062,0,.124,.112);
       }
       if(blue&&wave){
         cyl(0x323039,0,.028,0,.183,.147);
@@ -427,19 +413,8 @@ export function createFigure(style,portrait=false,inGroup=false) {
         tube(pearl,.011,[[-.042,.077,.242],[0,.037,.244],[.055,.075,.239]]);
       }
       if(!(blue&&wave))ring(light,0,.021,0,.165,.016);
-      const glove=skin;
-      if(wave){
-        ball(glove,0,.189,0,.152,.156,.11);
-        for(let i=0;i<4;i++) {
-          const x=(i-1.5)*.075;
-          place(x,.331-.013*(i-1.4)**2,0,0,0,-x*1.67,()=>ball(glove,0,0,0,.04,.111,.048));
-        }
-        place(-s*.143,.172,0,0,0,s*.63,()=>ball(glove,0,0,0,.066,.113,.061));
-      }else{
-        ball(glove,0,.209,0,.152,.18,.152);
-        ball(glove,.127*s,.155,0,.076,.101,.076);
-      }
       frame=old;
+      dressHand({T,put,skin,trim,style,wrist,dir,spin,wave,hold,s});
       if(hold){
         const [x,y,z]=wrist;
         if(blonde){
@@ -492,8 +467,8 @@ export function createFigure(style,portrait=false,inGroup=false) {
   place(0,1.007+chin*1.373,0,inGroup?-.193:-.057,.075,tilt*.66,()=>{
     frame.scale(V(1.31,1.373,1.373));
     face();
-    if(blue)quiff({T,V,put,portrait,sweep,ball,place,xform});
-    else locksFor({style,T,put,sweep,ball,place,xform,V,hair,locks,gold});
+    if(blue)quiff({T,V,put,portrait,density:inGroup?.33:.78,sweep,ball,place,xform});
+    else locksFor({style,T,detail:inGroup?.33:.78,put,sweep,ball,place,xform,V,hair,locks,gold});
   });
   return done();
 }

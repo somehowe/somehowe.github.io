@@ -33,3 +33,218 @@ body:has(.snowStudio[open]){overflow:hidden}
 @media(max-width:365px){
   .turnAction,.flatAction,.cardAction{padding:0 8px;font-size:.79rem}
 }
+/* The photograph and the WebGL scene share one stage and the same controls. */
+.winterStudio,#render.winterStudio{isolation:isolate;position:relative;background:#0e314f url('./grove.webp?v=7') center/100% 100% no-repeat}
+.winterStudio::after,#render.winterStudio::after{display:none}
+#render.winterStudio::before,.winterStudio::before{
+  display:block;position:absolute;content:"";height:6%;width:39%;border-radius:50%;bottom:0;left:30.5%;
+  background:#08133555;filter:blur(7px);pointer-events:none
+}
+.turnStage,.lightSnow{position:absolute;inset:0;overflow:hidden}
+.turnStage{display:grid;place-items:center;cursor:grab;touch-action:pan-y;isolation:isolate}
+.turnStage:focus-visible{outline-offset:-4px;border-radius:16px}
+.turnStage:active{cursor:grabbing}
+#render.winterStudio .turnStage img,.winterStudio .turnStage img{
+  position:absolute;object-fit:contain;width:100%;height:94%;inset:3% 0;filter:drop-shadow(1px 5px 7px #14264452);
+  transform-origin:50% 0%;transition:transform .35s cubic-bezier(.3,.88,.3,1)
+}
+#render.winterStudio .turnStage canvas,.winterStudio .turnStage canvas{width:100%;height:100%;inset:0;position:absolute;object-fit:contain}
+.turnStage.magnified img{transform:scale(1.54)}
+.lensTools{position:absolute;right:11px;top:11px;display:grid;gap:6px;z-index:1}
+.lensTools button{background:rgba(8,29,47,.67);border:1px solid #fbfbf749;color:#fffef7;width:39px;min-height:39px;backdrop-filter:blur(8px)}
+.lensTools button:hover{background:#0c314f}
+.lensTools button:focus-visible{outline-color:#ffdf88}
+.lightSnow{pointer-events:none}
+.lightSnow i{position:absolute;display:block;top:0;width:var(--size);height:var(--size);background:#fffefa;border-radius:50%;
+  animation:studioFlake linear infinite;box-shadow:0 0 5px #dbedff88}
+@keyframes studioFlake{
+  from{top:-2%;opacity:0;transform:translateX(0)}
+  18%{opacity:.84}75%{opacity:.48}
+  to{top:95%;transform:translateX(var(--drift));opacity:0}
+}
+#pictureOptions .turnAction,#pictureOptions .cardAction,#pictureOptions .flatAction{font-weight:650;min-height:41px;padding-inline:14px}
+#pictureOptions .turnAction{background:#144c40;color:white}
+#pictureOptions .flatAction{color:#163e36;border-color:#d4ddd5}
+#pictureOptions .cardAction{color:#8c2a32;background:#faebe5}
+#pictureOptions .turnAction:hover{background:#236d5c}
+#pictureOptions .cardAction:hover{background:#f9dfd5}
+#pictureOptions .flatAction:hover{background:#ecf5f2}
+#wish.cinema,.snowStudio.cinema{width:min(98vw,1000px);max-height:98dvh;padding:14px 18px;overflow:auto}
+#wish.cinema.family,.snowStudio.cinema.wideGroup{width:min(98vw,1500px)}
+#wish.cinema #render,.snowStudio.cinema .snowStage{
+  height:calc(97dvh - 165px);max-height:97dvh;aspect-ratio:auto;min-height:160px
+}
+#wish.cinema #ideas,#wish.cinema #editPerson{display:none}
+#wish.cinema #pictureOptions{margin-bottom:0}
+#wish.cinema .line{top:-14px}
+#wish #person{margin-right:auto;overflow-wrap:anywhere}
+#pictureOptions button{gap:6px}
+#pictureOptions .cardAction{margin-left:auto}
+@media(max-width:524px){
+  #wish:not(.family) #render.winterStudio{height:clamp(245px,45dvh,395px)}
+  #wish.cinema:not(.family) #render.winterStudio{height:clamp(185px,calc(95dvh - 156px),135vw)}
+  #wish.cinema.family #render{height:clamp(160px,min(72vw,calc(96dvh - 145px)),510px)}
+  .lensTools{right:7px;top:7px;gap:5px}
+  .lensTools button{min-height:36px;width:36px}
+  #wish.cinema{padding:13px 9px}
+  #pictureOptions .turnAction,#pictureOptions .cardAction,#pictureOptions .flatAction{padding-inline:11px;font-size:.82rem}
+  #pictureOptions .turnHint{display:none}
+  #pictureOptions .cardAction svg{display:none}
+  #wish.family .lensTools{display:flex}
+  #wish.family .lensTools button{min-height:33px;width:33px}
+}
+@media(max-width:368px){
+  #pictureOptions .turnAction,#pictureOptions .cardAction,#pictureOptions .flatAction{font-size:.75rem;padding-inline:7px}
+  #pictureOptions .turnAction svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .lightSnow{display:none}
+  #render .turnStage img{transition:none}
+}
+/* The names in the header lead directly to their live lists. */
+.tinyPortrait{
+  width:34px;height:34px;flex:none;display:grid;place-items:center;position:relative;
+  border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at top,#fff8ee,var(--tone));
+  outline:1px solid #fff4ceb3;outline-offset:-1px;pointer-events:none
+}
+.tinyPortrait img{position:absolute;top:0;width:auto;height:203%;left:50%;transform:translateX(-50%)}
+.tinyPortrait[data-kind=blue] img{height:193%}
+.tinyPortrait[data-kind=pine] img{height:181%}
+.tinyPortrait[data-kind=curls] img{height:179%}
+.tinyPortrait[data-kind=blonde] img{height:211%;left:51%}
+.tinyPortrait[data-kind=sunny] img,.tinyPortrait[data-kind=honey] img{height:235%}
+#shortcuts{max-width:403px}
+#shortcuts button:has(.tinyPortrait){padding:4px 11px 4px 5px;gap:7px;justify-content:flex-start;white-space:normal;line-height:1.1}
+#shortcuts button:hover .tinyPortrait{outline-color:white;box-shadow:0 0 0 2px #c57c32}
+@media(min-width:781px) and (max-width:1024px){
+  .hero .intro{max-width:44%}#shortcuts{gap:5px}
+  #shortcuts button:has(.tinyPortrait){padding-right:4px;font-size:.8rem;gap:4px}
+  #shortcuts .tinyPortrait{width:27px;height:27px}
+}
+@media(max-width:780px){
+  #shortcuts{gap:6px}
+  #shortcuts button:has(.tinyPortrait){padding-right:6px;gap:5px;font-size:.8rem}
+  #shortcuts .tinyPortrait{width:27px;height:27px}
+}
+@media(max-width:374px),(min-width:781px) and (max-width:845px){
+  #shortcuts button:has(.tinyPortrait){font-size:.74rem;padding-right:3px;gap:3px}
+  #shortcuts .tinyPortrait{width:23px;height:23px}
+}
+.studioCast{
+  display:none;justify-content:center;gap:clamp(3px,1vw,10px);margin:9px auto 0;max-width:540px;
+}
+.studioCast.browsing,#wish:is(.cinema,.family) .studioCast{display:flex}
+.studioCast button{
+  min-height:0;border-radius:50%;background:#fff3de;aspect-ratio:1;max-width:45px;flex:1;position:relative;
+  transition:box-shadow .22s,transform .22s
+}
+.studioCast button:hover{transform:translateY(-2px)}
+.studioCast button[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px #bb811e;z-index:1}
+.studioCast .tinyPortrait{position:absolute;inset:0;width:100%;height:100%}
+.studioCast .allTogether{background:#155345;color:white}
+#pictureOptions:has(+.studioCast){margin-bottom:0}
+#wish.cinema #render.winterStudio{
+  height:clamp(167px,calc(96dvh - 205px),850px)
+}
+@media(max-width:524px){
+  #wish.cinema:not(.family) #render.winterStudio{height:clamp(165px,calc(95dvh - 203px),135vw)}
+  #wish.cinema.family #render.winterStudio{height:clamp(162px,min(75vw,calc(96dvh - 205px)),495px)}
+  .studioCast{gap:5px;margin:12px 3px 8px}
+}
+.art:has(img)::before{
+  display:block;left:35%;bottom:1.25%;height:5%;width:30%;border-radius:50%;filter:blur(4px);background:#482a281f
+}
+.art:has(img){background:radial-gradient(ellipse 89% 26% at 50% 118%,#fffdfb 60%,#fffefa73 92%,transparent 93%),radial-gradient(ellipse at 50% 46%,#fffaf2a6,transparent 66%),var(--bg)}
+.art:has(img)::after{animation:twinkle 5s ease-in-out infinite}
+.card:nth-child(even) .art:has(img)::after{animation-delay:-2.5s}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.48;transform:scale(.76)}}
+@media(prefers-reduced-motion:reduce){.art:has(img)::after{animation:none}}
+.tinyPortrait[data-kind=honey] img{left:65%;height:222%}
+@media(max-width:345px){
+  #shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px}
+  #shortcuts button:has(.tinyPortrait){font-size:.79rem;gap:7px}
+}
+.arcticSky{
+  position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse at 75% 70%,#126889,transparent 39%),linear-gradient(155deg,#08182f,#0e2746 60%,#312258);
+  opacity:0;transition:opacity .64s
+}
+.arcticSky::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#07162fc2 0%,#07162f9c 28%,#07162f00 59%)
+}
+.arcticSky canvas{
+  position:absolute;width:120%;height:100%;left:-10%;top:-7%;
+  transform:skewX(10deg);animation:lightDance 12s ease-in-out alternate infinite;
+  mix-blend-mode:screen;filter:blur(1px)
+}
+.arcticSky canvas:nth-child(2){animation-duration:18s;animation-direction:alternate-reverse;top:3%}
+.arcticSky .comet{
+  position:absolute;right:15%;top:6%;width:100px;height:1.5px;border-radius:100%;
+  background:linear-gradient(90deg,#fff,#9cd9ff70,transparent);
+  animation:meteor 11s 1.7s ease-in-out infinite;opacity:0
+}
+.arcticSky .comet:last-child{right:42%;top:19%;animation-delay:6s;animation-duration:13s}
+.polar .arcticSky{opacity:1}
+body:not(.polar) .arcticSky>*{animation-play-state:paused}
+.polar .flakes i{color:white}
+.polar header #shortcuts button{background:#091e3d88;color:#fff6dc}
+.polar header #shortcuts button:hover{background:#14405a}
+.polarSwitch{
+  position:absolute;bottom:4%;left:-1%;background:#521627dc;min-height:39px;font-size:.86rem;
+  border:1px solid #fff3cb52;color:#fff8e9;border-radius:24px;padding:0 14px
+}
+.polarSwitch .ico{color:var(--gold);width:18px}
+.polar .polarSwitch,.polar #whistle{background:#0d203bda}
+.polarSwitch:hover,.polar .polarSwitch:hover,.polar #whistle:hover{background:#ffffff22}
+@keyframes lightDance{
+  from{opacity:.83;transform:skewX(10deg) translate(-2%,-4%) scaleY(.96)}
+  to{opacity:1;transform:skewX(-9deg) translate(4%,3%) scaleY(1.07)}
+}
+@keyframes meteor{
+  0%{opacity:0;transform:translate(0,0) rotate(-28deg)}
+  3%{opacity:1}
+  9%,100%{opacity:0;transform:translate(-262px,138px) rotate(-28deg)}
+}
+.snowVista::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 19% 35%,#fff 1px,transparent 1.9px) 0 0/46px 61px,
+             radial-gradient(circle at 65% 72%,#ffffffe0 1.5px,transparent 2.2px) 0 0/77px 83px;
+  animation:vistaSnow 8s linear infinite;opacity:.78
+}
+@keyframes vistaSnow{to{background-position:46px 122px,0 249px}}
+@media(max-width:970px){.polarSwitch{bottom:-4%}}
+@media(max-width:780px){
+  .polarSwitch{left:0;min-height:34px;font-size:.81rem;padding:0 12px}
+  .arcticSky::after{background:linear-gradient(180deg,#06152f66 10%,#0b1a37aa 50%,transparent 77%)}
+  .arcticSky canvas{height:79%;top:18%}
+  .arcticSky canvas:nth-child(2){top:30%}
+}
+@media(max-width:355px){
+  .polarSwitch,#whistle{padding-inline:9px;gap:4px;font-size:.76rem}
+}
+@media(prefers-reduced-motion:reduce){.arcticSky>*,.snowVista::after{animation:none!important}}
+#shortcuts button:has(.tinyPortrait){padding-right:4px;gap:5px;letter-spacing:-.012em}
+@media(min-width:1025px){#shortcuts button:has(.tinyPortrait){font-size:.86rem}}
+@media(min-width:781px) and (max-width:900px), (max-width:410px){
+  #shortcuts button:has(.tinyPortrait){font-size:.745rem;gap:3px;padding-right:2px}
+  #shortcuts .tinyPortrait{width:23px;height:23px}
+}
+@media(max-width:365px){#shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:970px){#shortcuts{column-gap:5px}}
+.winterStudio .turnStage:has(canvas){touch-action:none}
+#wish #render .turnStage canvas{touch-action:none;pointer-events:none}
+.postcardEditor{width:min(600px,95vw);padding:18px 21px;max-height:96dvh}
+.postcardEditor .line{justify-content:space-between}
+.postcardEditor .round{font:400 27px/1 DM}
+.postcardEditor h3{font-size:clamp(1.32rem,5vw,1.8rem)}
+.postcardEditor img{margin:12px auto;display:block;max-height:56dvh;max-width:100%;object-fit:contain;border-radius:10px;-webkit-touch-callout:default;user-select:auto}
+.postcardFooter{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:12px}
+.postcardFooter small{font-size:.84rem;max-width:300px}
+.postcardEditor .postcardSave{flex:none;text-decoration:none;border-radius:30px;padding:12px 18px;color:white;background:#aa2a37;font-size:.93rem;display:inline-flex;align-items:center;min-height:43px}
+.postcardSave:not([href]){opacity:.6;pointer-events:none}
+@media(max-width:440px){
+  .postcardEditor{padding:15px}
+  .postcardEditor .postcardSave{padding:10px 12px;font-size:.85rem}
+  .postcardFooter{gap:10px}.postcardFooter small{font-size:.77rem}
+}
