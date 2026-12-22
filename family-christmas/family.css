@@ -180,7 +180,16 @@ dialog{padding:18px}#render{height:190px}
 }
 @media(max-width:380px){.brand{font-size:1rem}#share{padding:0 10px}#share .ico,#add .ico{display:none}.month h3{font-size:1.16rem}.round{width:32px}.art{height:120px}.red{padding:0 11px}}
 @media(prefers-reduced-motion:reduce){.flakes i{animation:none}*{transition:none!important}}
-#wish.family{width:min(94vw,900px)}
+#wish{width:min(94vw,570px)}
+#wish .line{position:sticky;top:-26px;z-index:2;background:var(--card);box-shadow:0 -15px var(--card),0 8px var(--card)}
+#wish:not(.family) #render{height:clamp(220px,42dvh,375px)}
+#wish.family{width:min(94vw,940px)}
+#render img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#render:has(img):before,.art:has(img):before{display:none}
+#render[tabindex="0"]{cursor:grab;touch-action:pan-y}
+#render[tabindex="0"]:active{cursor:grabbing}
+#spin{padding:0 14px;font-size:.89rem;color:var(--pine)}
+#pictureOptions{padding-block:4px}
 #wish.family #render{height:auto;aspect-ratio:1.68;max-height:max(205px,calc(92dvh - 166px))}
 #wish.family #render:after{display:none}
 .card .details{width:100%}
@@ -234,6 +243,10 @@ dialog{padding:18px}#render{height:190px}
   .wishCount{font-size:.77rem}
   .details{padding:12px 12px 14px}
   #pictureOptions{gap:6px;flex-wrap:wrap}
+  #wish .line{top:-18px}
+  #wish.family .line{top:-14px}
+  #dragHint{display:none}
+  #spin{padding:0 11px}
   #portrait .ico{width:16px}
   .listPanel{padding-inline:14px}
   #wish.family{padding:14px 9px}

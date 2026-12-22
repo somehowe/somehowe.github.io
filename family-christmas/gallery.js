@@ -9,29 +9,25 @@ let data=[],loaded=false,reading=false,stop=()=>{},studio;
 let styleFor=()=>'';
 function studioFor(T,figures){
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,40),models=new Map(),photos=new Map();
+  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,40),models=new Map();
   const key=new T.DirectionalLight(0xfff4e2,2.05),rim=new T.DirectionalLight(0xe0f6ff,1.5);
   key.position.set(-2,4,4);rim.position.set(3,2,-2);
   scene.add(new T.HemisphereLight(0xfff9f0,0xffdec8,1.49),key,rim);
-  function paint(kind,angle=0,detail=false){
+  function paint(kind,angle=0){
     const family=kind==='family';
     if(!models.has(kind))models.set(kind,figures.makePortrait(kind));
-    const group=models.get(kind),aspect=family?1.84:detail?1.51:1.17;
-    const h=family?860:detail?710:440,w=Math.round(h*aspect);
+    const group=models.get(kind),aspect=family?1.84:1.14;
+    const h=family?840:755,w=Math.round(h*aspect);
     if(renderer.domElement.width!==w)renderer.setSize(w,h,false);
     const zoom=family?1.92:1.07;
     camera.left=-aspect*zoom;camera.right=aspect*zoom;camera.top=zoom;camera.bottom=-zoom;camera.updateProjectionMatrix();
     camera.position.set(family?0:.65,family?2.47:.88,7);
-    camera.lookAt(0,family?.44:0,0);
+    camera.lookAt(0,family?.47:0,0);
     group.rotation.y=angle;scene.add(group);
     renderer.render(scene,camera);scene.remove(group);
     return renderer.domElement;
   }
-  function picture(kind){
-    if(!photos.has(kind))photos.set(kind,paint(kind).toDataURL('image/png'));
-    const img=el('img');img.src=photos.get(kind);img.alt='';return img;
-  }
-  return {picture,paint};
+  return {paint};
 }
 function wishRows(parent,person){
   const wishes=wishesOf(person);
@@ -92,19 +88,21 @@ function showPets(){
   }
   row.hidden=false;
 }
-let batch=0;
+function studioPhoto(kind){
+  const img=el('img');
+  img.alt='';img.draggable=false;
+  img.src='./'+kind+'.webp?v=4';
+  return img;
+}
 function drawCards(){
-  if(!studio)return;
-  const current=++batch;
   const art=[...cards.querySelectorAll('.art'),...$('pets').querySelectorAll('.dogArt')];
   const kinds=[...data.map(p=>styleFor(p.id)),...pets.map(p=>p.style)];
-  function draw(i){
-    if(current!==batch||i>=art.length||dialog.open)return;
+  art.forEach((box,i)=>{
     const kind=kinds[i];
-    if(kind)art[i].replaceChildren(studio.picture(kind));
-    requestAnimationFrame(()=>draw(i+1));
-  }
-  requestAnimationFrame(()=>draw(0));
+    if(!kind||box.firstElementChild?.tagName==='IMG')return;
+    const photo=studioPhoto(kind);
+    photo.onload=()=>box.replaceChildren(photo);
+  });
 }
 function open(person){
   const kind=person.style||styleFor(person.id),family=kind==='family',bg=colors[kind]||'#d5e8e3';
@@ -115,34 +113,74 @@ function open(person){
   if(person.items)wishRows(ideas,person);
   if(person.line)ideas.append(el('p','petLine',person.line));
   stop();render.style.setProperty('--bg',bg);render.replaceChildren();
-  render.hidden=$('pictureOptions').hidden=!studio||!kind;
+  render.hidden=$('pictureOptions').hidden=!kind;
   dialog.showModal();dialog.scrollTop=0;
-  if(render.hidden)return;
-  const canvas=studio.paint(kind,0,true);
-  render.append(canvas);
-  canvas.tabIndex=0;canvas.setAttribute('aria-label','3D portrait. Drag to turn or use the left and right keys.');
-  let angle=0,x=0,down=false,frame,started=performance.now(),previous=0;
-  const update=()=>{studio.paint(kind,angle,true)};
-  function animate(t){
-    if(t-previous>33){previous=t;angle=Math.sin((t-started)/1650)*(family?.092:.32);update()}
-    frame=requestAnimationFrame(animate);
+  if(!kind)return;
+  const photo=studioPhoto(kind),spin=$('spin'),save=$('download');
+  render.append(photo);
+  render.tabIndex=studio?0:-1;
+  render.setAttribute('role','img');
+  render.setAttribute('aria-label',person.name+' portrait.'+(studio?' Drag to turn or use the left and right keys.':''));
+  spin.hidden=$('dragHint').hidden=!studio;
+  let angle=0,x=0,down=false,moving=false,frame,previous=0,canvas;
+  const pause=()=>{cancelAnimationFrame(frame);moving=false};
+  const showPhoto=()=>{
+    pause();canvas=null;angle=0;
+    render.replaceChildren(photo);spin.textContent='Spin in 3D';
+    save.disabled=!photo.naturalWidth;
+  };
+  function show3D(){
+    if(!studio)return;
+    canvas=studio.paint(kind,angle);
+    if(canvas.parentElement!==render)render.replaceChildren(canvas);
+    spin.textContent='Studio view';save.disabled=false;
   }
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)frame=requestAnimationFrame(animate);
-  stop=()=>cancelAnimationFrame(frame);
-  canvas.onpointerdown=e=>{stop();down=true;x=e.clientX;canvas.setPointerCapture(e.pointerId)};
-  canvas.onpointermove=e=>{if(down){angle+=(e.clientX-x)*.014;x=e.clientX;update()}};
-  canvas.onpointerup=canvas.onlostpointercapture=()=>{down=false};
-  canvas.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){stop();angle+=e.key==='ArrowLeft'?-.3:.3;update();e.preventDefault()}};
-  $('download').onclick=()=>postcard(canvas,bg,person.name,person.line||'Merry Christmas!',family);
+  function tick(t){
+    if(!moving)return;
+    if(t-previous>36){
+      angle+=Math.min(t-previous,70)*(family?.00024:.00069);
+      previous=t;show3D();
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  spin.onclick=()=>{
+    if(canvas){showPhoto();return}
+    show3D();previous=performance.now();moving=true;
+    frame=requestAnimationFrame(tick);
+  };
+  render.onpointerdown=e=>{
+    if(!studio||!e.isPrimary)return;
+    pause();down=true;x=e.clientX;render.setPointerCapture(e.pointerId);
+  };
+  render.onpointermove=e=>{
+    if(!down||!e.isPrimary||Math.abs(e.clientX-x)<1)return;
+    angle+=(e.clientX-x)*.014;x=e.clientX;show3D();
+  };
+  render.onpointerup=render.onlostpointercapture=render.onpointercancel=()=>{down=false};
+  render.onkeydown=e=>{
+    if(!studio)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      pause();angle+=e.key==='ArrowLeft'?-.24:.24;show3D();e.preventDefault();
+    }
+    if(e.key==='Home'){showPhoto();e.preventDefault()}
+  };
+  save.disabled=!photo.naturalWidth;
+  photo.onload=()=>{if(dialog.open&&photo.parentElement===render)save.disabled=false};
+  photo.onerror=()=>{if(dialog.open&&photo.parentElement===render&&studio)show3D()};
+  save.onclick=()=>postcard(canvas||photo,bg,person.name,person.line||'Merry Christmas!',family);
+  stop=()=>{
+    pause();photo.onload=photo.onerror=null;
+    render.onpointerdown=render.onpointermove=render.onkeydown=null;
+    spin.onclick=save.onclick=null;
+  };
 }
 $('portrait').onclick=()=>open({name:'Our family',style:'family'});
-dialog.onclose=()=>{stop();render.replaceChildren();drawCards()};
-Promise.all([import('./three.module.min.js'),import('./portraits.js?v=3')]).then(([T,figures])=>{
+dialog.onclose=()=>{stop();render.replaceChildren()};
+Promise.all([import('./three.module.min.js'),import('./portraits.js?v=4')]).then(([T,figures])=>{
   styleFor=figures.styleFor;
-  studio=studioFor(T,figures);
-  $('portrait').hidden=false;showPets();
-  if(loaded)show();else drawCards();
-}).catch(()=>{ /* Wishlists and calendar work without WebGL. */ });
+  try{studio=studioFor(T,figures)}catch{ /* Studio artwork also works without WebGL. */ }
+  $('portrait').hidden=false;showPets();drawCards();
+}).catch(()=>{ /* Wishlists and calendar work without the 3D modules. */ });
 function postcard(image,bg,name,greeting,family){
   const c=el('canvas'),w=c.width=family?1800:1200,h=c.height=1400;
   const g=c.getContext('2d');
@@ -179,11 +217,12 @@ function postcard(image,bg,name,greeting,family){
   g.textAlign='center';g.fillStyle='#ffdf99';g.font='700 33px DM';
   g.fillText('✦    C H R I S T M A S     T O G E T H E R    ✦',w/2,143);
   g.fillStyle='#fff6e7';g.font='italic 560 118px Fraunces';g.fillText(family?greeting:name,w/2,282,w-210);
-  const sw=family?1550:1190,sh=sw*image.height/image.width;
+  const ratio=(image.naturalWidth||image.width)/(image.naturalHeight||image.height);
+  const sw=Math.min(family?1550:1120,834*ratio),sh=sw/ratio;
   g.drawImage(image,(w-sw)/2,1148-sh,sw,sh);
   g.fillStyle='#792038';g.font='620 59px Fraunces';
   g.fillText(family?name+'  ·  '+new Date().getFullYear():greeting,w/2,1263,w-200);
-  const a=el('a');a.download=family?'Winter-Portrait.png':'Christmas-wish.png';a.href=c.toDataURL();a.click();
+  const a=el('a');a.download=family?'Christmas-Studio.png':'Christmas-wish.png';a.href=c.toDataURL();a.click();
 }
 async function refresh(){
   if(reading||document.hidden||dialog.open)return;
