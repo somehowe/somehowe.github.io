@@ -248,3 +248,19 @@ body:not(.polar) .arcticSky>*{animation-play-state:paused}
   .postcardEditor .postcardSave{padding:10px 12px;font-size:.85rem}
   .postcardFooter{gap:10px}.postcardFooter small{font-size:.77rem}
 }
+
+/* Only the fitted swivel has two substantially different framings. */
+.winterStudio button.turnFrame {
+  position:absolute; z-index:1; bottom:11px; left:11px;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:39px; width:auto; padding:0 13px; border-radius:22px;
+  border:1px solid #fbfbf749; background:rgba(8,29,47,.79); color:#fffef7;
+  font:600 .82rem/1.2 DM,system-ui,sans-serif; backdrop-filter:blur(8px);
+  box-shadow:0 3px 12px #03192d28; cursor:pointer;
+}
+.winterStudio button.turnFrame:hover{background:#0c314f}
+.winterStudio button.turnFrame:focus-visible{outline-color:#ffdf88}
+@media(max-width:480px){
+  .winterStudio button.turnFrame{left:7px;bottom:7px;min-height:36px;font-size:.77rem;padding:0 10px}
+  .winterStudio button.turnFrame[aria-label="Close-up"]{top:7px;bottom:auto}
+}

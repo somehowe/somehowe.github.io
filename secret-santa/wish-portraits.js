@@ -142,7 +142,7 @@ $('portrait').onclick=()=>open({name:'Our family',style:'family'});
 board.addEventListener('lists-rendered',updateGallery);
 updateGallery();
 
-import('../family-christmas/studio.js?v=7').then(mod=>{
+import('../family-christmas/studio.js?v=8').then(mod=>{
   studio=mod;
   for(const dog of pets){
     const button=el('button','pet'),box=el('span','dogArt'),text=el('span','petText');

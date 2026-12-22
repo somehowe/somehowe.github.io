@@ -18,13 +18,26 @@ function studioFor(T,figures){
   lamp(0xffd29a,1.44,4,3,-3.5);
   lamp(0xcdeeff,.97,-3,2.2,-4);
   scene.add(new T.HemisphereLight(0xf7faff,0xffdfd4,1.38));
+  const lights=scene.children.filter(l=>l.isLight).map(light=>[light,light.intensity]);
   async function prepare(kind,signal){
     if(models.has(kind)){
       const model=models.get(kind);models.delete(kind);models.set(kind,model);
-      return;
+      return !!model.userData.fitted;
     }
     let model;
-    try{
+    if(kind==='braid'){
+      try{
+        const {sculpture}=await import('./swivel.js?v=8');
+        if(signal.aborted)return;
+        model=await sculpture(signal);
+        if(signal.aborted){model.userData.disposeMaps();return}
+      }catch{
+        if(signal.aborted)return;
+        await figures.loadPortrait(kind);
+        if(signal.aborted)return;
+      }
+    }
+    if(!model)try{
       const parts=await new Promise((resolve,reject)=>{
         const worker=new Worker(new URL('./forge.js?v=7',import.meta.url),{type:'module'});
         const timeout=setTimeout(()=>finish(reject,new Error('Retry scene on this device')),16000);
@@ -49,29 +62,36 @@ function studioFor(T,figures){
     if(models.size>4){
       const [first,stale]=models.entries().next().value;
       models.delete(first);
+      stale.userData.disposeMaps?.();
       stale.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
     }
+    return !!model.userData.fitted;
   }
   function paint(kind,angle=0,closeUp=false,aspect=1,forPrint=false,tilt=0){
     const family=kind==='family',animal=kind==='sunny'||kind==='honey';
-    const group=models.get(kind);
+    const group=models.get(kind),fitted=!!group.userData.fitted;
+    for(const [light,intensity] of lights)light.intensity=intensity*(fitted?.69:1);
     // Compute the extents in the stage's actual aspect ratio, including on rotation.
     // A taller phone can show more of the body below the face without cropping the hair.
     const limit=forPrint?2000:family?1640:1390;
     const h=Math.round(Math.min(forPrint?1500:1060,limit/aspect)),w=Math.round(h*aspect);
     if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false);
-    const halfWidth=family?3.45:animal?.893:.755;
+    const halfWidth=family?3.45:fitted?.39:animal?.893:.755;
     let zoom=Math.max(family?2.30:1.06,halfWidth/aspect);
     let center=family?.375:0;
     if(closeUp&&!family){
       zoom=Math.max(animal?.60:.733,(animal?.837:.730)/aspect);
       center=Math.max(0,(animal?1.01:1.012)-zoom);
     }
-    const pitch=Math.min(family?.43:.38,Math.max(.012,(family?.28:closeUp?.035:.087)+tilt));
+    if(fitted&&closeUp){
+      zoom=Math.max(.209,.168/aspect);
+      center=.957-zoom;
+    }
+    const pitch=Math.min(family?.43:.38,Math.max(fitted?-.085:.012,(family?.28:fitted?closeUp?.013:.056:closeUp?.035:.087)+tilt));
     if(!closeUp)zoom+=family?Math.max(0,pitch-.28)*2.94:Math.max(0,pitch-.087)*(animal?.58:.40);
     camera.left=-aspect*zoom;camera.right=aspect*zoom;camera.top=zoom;camera.bottom=-zoom;
     camera.updateProjectionMatrix();
-    camera.position.set(family?0:.47,center+7*Math.tan(pitch),7);
+    camera.position.set(family?0:fitted?.78:.47,center+7*Math.tan(pitch),7);
     camera.lookAt(0,center,0);
     group.rotation.y=angle;scene.add(group);
     renderer.render(scene,camera);scene.remove(group);
@@ -155,18 +175,32 @@ export function mountPortrait({kind,name,line,render,options,cast=[],immediate=f
   stage.tabIndex=-1;stage.setAttribute('role','img');stage.setAttribute('aria-label',name+' portrait');
   const build=new AbortController();
   let tilt=0,y=0,disposed=false,canvas,angle=0,ready=false,moving=false,frame,last=0,held=false,x=0,changed=false,closeUp=false;
+  let fitted=false,photoZoom=false,modelZoom=true;
+  function frameButton(active){
+    if(!fitted)return;
+    const text=closeUp?'Full figure':'Close-up';
+    iconButton(zoom,closeUp?'out':'zoom',text);
+    zoom.classList.toggle('turnFrame',active);
+    if(active){
+      zoom.append(el('span','',text));
+      if(zoom.parentNode!==render)render.append(zoom);
+    }else tools.prepend(zoom);
+    stage.classList.toggle('magnified',closeUp);
+  }
   const label=()=>{
     const word=moving?'Pause':canvas?'Spin':'Spin in 3D';
     if(spin.textContent!==word)spin.innerHTML=svg(icons[moving?'pause':'play'])+word;
   };
   function pause(){cancelAnimationFrame(frame);moving=false;label()}
   function toPhoto(){
+    if(fitted){modelZoom=closeUp;closeUp=photoZoom;frameButton(false)}
     canvas=null;pause();tilt=angle=0;changed=true;
     stage.replaceChildren(photo);home.hidden=toggle.hidden=true;hint.hidden=!ready;
     save.disabled=!photo.naturalWidth;
   }
   function draw(){
     if(disposed||!ready)return;
+    if(!canvas&&fitted){photoZoom=closeUp;closeUp=modelZoom;frameButton(true)}
     canvas=engine.paint(kind,angle,closeUp,stage.clientWidth/Math.max(stage.clientHeight,1)||1,false,tilt);
     if(canvas.parentNode!==stage)stage.replaceChildren(canvas);
     home.hidden=toggle.hidden=false;hint.hidden=true;save.disabled=false;label();
@@ -176,7 +210,7 @@ export function mountPortrait({kind,name,line,render,options,cast=[],immediate=f
   function run(time){
     if(!moving||disposed)return;
     if(time-last>32){
-      angle+=Math.min(time-last,105)*(family?.00042:.00068);
+      angle+=Math.min(time-last,105)*(family?.00042:fitted?.00052-.00020*Math.cos(angle):.00068);
       last=time;draw();
     }
     frame=requestAnimationFrame(run);
@@ -197,6 +231,7 @@ export function mountPortrait({kind,name,line,render,options,cast=[],immediate=f
     closeUp=!closeUp;
     iconButton(zoom,closeUp?'out':'zoom',closeUp?'Full figure':'Close-up');
     stage.classList.toggle('magnified',closeUp);
+    if(fitted)frameButton(!!canvas);
     if(canvas)draw();
   }
   function faceFront(){pause();tilt=angle=0;draw()}
@@ -211,10 +246,10 @@ export function mountPortrait({kind,name,line,render,options,cast=[],immediate=f
     postcard(picture,bg,name,line||'Merry Christmas!',family);
     if(canvas)draw();
   };
-  figures.loadPortrait(kind).then(async()=>{
+  (kind==='braid'?Promise.resolve():figures.loadPortrait(kind)).then(async()=>{
     if(disposed)return;
     engine??=studioFor(T,figures);
-    await engine.prepare(kind,build.signal);
+    fitted=await engine.prepare(kind,build.signal);
     if(disposed)return;
     ready=true;spin.disabled=false;label();hint.hidden=false;stage.tabIndex=0;
     stage.setAttribute('aria-label',name+' in 3D. Drag or use arrow keys to turn and tilt. Home returns to the front.');
