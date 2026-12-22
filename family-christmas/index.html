@@ -10,9 +10,9 @@
 <link rel="icon" href="star.svg">
 <link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fraunces-i.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="family.css">
-<script type="module" src="planner.js"></script>
-<script type="module" src="gallery.js?v=2"></script>
+<link rel="stylesheet" href="family.css?v=3">
+<script type="module" src="planner.js?v=3"></script>
+<script type="module" src="gallery.js?v=3"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -31,14 +31,15 @@
     <nav>
       <div class="brand"><svg class="ico"><use href="#star"/></svg>Family Christmas</div>
       <a href="#calendar"><svg class="ico"><use href="#cal"/></svg>Calendar</a>
-      <a href="#wishes"><svg class="ico"><use href="#gift"/></svg>Wish gallery</a>
+      <a href="#wishes"><svg class="ico"><use href="#gift"/></svg>Wishlists</a>
       <button id="share"><svg class="ico"><use href="#link"/></svg>Copy link</button>
     </nav>
     <div class="hero">
       <div class="intro">
         <h1>Christmas<br><i>Together</i></h1>
-        <p>Meet the family in miniature, share holiday plans and explore everyone’s wishes.</p>
-        <div class="quick"><a href="#calendar">Calendar</a><a href="#wishes">Wish gallery</a></div>
+        <p>Pick a face to open a wishlist, or choose a day to make plans together.</p>
+        <div class="quick"><a href="#wishes">Wishlists</a><a href="#calendar">Calendar</a></div>
+        <div id="shortcuts" aria-label="Open a wishlist" role="group"></div>
       </div>
       <div class="toy">
         <img src="sleigh.svg" alt="" id="sleigh">
@@ -51,9 +52,12 @@
 </header>
 <main class="wrap">
   <section id="wishes" aria-labelledby="wishTitle">
-    <div class="sectionTitle"><div><h2 id="wishTitle">Wish gallery</h2><p class="meta" id="summary">Opening the family wishlists…</p></div>
-    <button class="red" id="portrait" hidden><svg class="ico"><use href="#star"/></svg>Family portrait</button></div>
+    <div class="sectionTitle"><div><h2 id="wishTitle">Family wishlists</h2><p class="meta" id="summary">Opening the family wishlists…</p></div>
+    <div class="galleryActions"><button class="plan" id="viewAll" aria-expanded="false" aria-controls="allLists" hidden>View all lists</button>
+    <button class="red" id="portrait" hidden><svg class="ico"><use href="#star"/></svg>Family portrait</button></div></div>
+    <div id="allLists" hidden></div>
     <div id="cards"></div>
+    <div id="pets" hidden></div>
   </section>
   <section id="calendar" aria-labelledby="calendarTitle">
     <div class="sectionTitle">
@@ -64,6 +68,15 @@
     <div class="planner">
       <div class="month">
         <div class="line"><h3 id="month" aria-live="polite"></h3>
+          <svg class="monthSprig" aria-hidden="true" viewBox="0 0 64 38">
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 30Q29 25 57 9M13 28Q26 19 31 6M26 24Q42 27 53 24" stroke="#205a51" stroke-width="2.2"/>
+              <path d="m16 25 1-11m3 8 2-13m3 9 2-13m-9 19 12-3m-6-3 10-5m-7 3 9-8M29 22l5-13m1 10 6-13m1 10 8-12m-12 15 14-1m-6-3 13-2m-3-3 5-4M34 25l8 7m-2-7 10 6m-4-6 12 2" stroke="#3d846c" stroke-width="2.2"/>
+              <path d="m17 14 1 4m18-8-1 5m8 0 4-6m8 4-5 2" stroke="#a4cbbd" stroke-width="2.4"/>
+            </g>
+            <g fill="#b62f42"><circle cx="12" cy="30" r="4.5"/><circle cx="21" cy="30" r="4.7"/><circle cx="17" cy="23" r="4.1" fill="#e45245"/></g>
+            <path d="M10 29h.4m4.9-7h.4m3.4 7h.4" stroke="#ffe0bc" stroke-linecap="round" stroke-width="2"/>
+          </svg>
           <button id="today">Today</button>
           <button class="round" id="prev" aria-label="Previous month"><svg class="ico"><use href="#left"/></svg></button>
           <button class="round" id="next" aria-label="Next month"><svg class="ico"><use href="#right"/></svg></button>
@@ -75,10 +88,11 @@
         <div class="line"><h3 id="dateTitle"></h3><button class="round" id="plusDay" aria-label="Add event on selected day" disabled><svg class="ico"><use href="#plus"/></svg></button></div>
         <div id="agenda" aria-live="polite"></div>
         <div class="upcoming"><h4>Coming up</h4><div id="upcoming"></div></div>
+        <div class="snowVista" aria-hidden="true"><img src="calendar-scene.svg" alt="" width="640" height="214"></div>
       </aside>
     </div>
   </section>
-  <footer>Anyone with this link can view the wishes and edit the calendar. Share it with family only.</footer>
+  <footer>Anyone with this link can view the wishes and edit the calendar.</footer>
 </main>
 <dialog id="event" aria-labelledby="formTitle">
 <form id="eventForm">
@@ -98,7 +112,7 @@
 <dialog id="wish" aria-labelledby="person">
   <div class="line"><h3 id="person"></h3><button class="round close" aria-label="Close"><svg class="ico"><use href="#x"/></svg></button></div>
   <div id="render"></div>
-  <div id="pictureOptions"><span>Drag to turn</span><button id="figure" hidden>Show figure</button><button id="download">Save postcard</button></div>
+  <div id="pictureOptions"><span>Drag to turn</span><button id="download">Save postcard</button></div>
   <div id="ideas"></div>
 </dialog>
 <div id="toast" role="status"></div>
