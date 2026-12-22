@@ -99,7 +99,7 @@ function open(person,jump=false){
 }
 $('portrait').onclick=()=>open({name:'Our family',style:'family'});
 dialog.onclose=()=>{stop();render.replaceChildren()};
-import('./studio.js?v=8').then(mod=>{
+import('./studio.js?v=9').then(mod=>{
   studio=mod;styleFor=studio.styleFor;
   $('portrait').hidden=false;showPets();drawCards();
 }).catch(()=>{ /* Wishlists and calendar work without 3D. */ });

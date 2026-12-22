@@ -27,7 +27,7 @@ function studioFor(T,figures){
     let model;
     if(kind==='braid'){
       try{
-        const {sculpture}=await import('./swivel.js?v=8');
+        const {sculpture}=await import('./swivel.js?v=9');
         if(signal.aborted)return;
         model=await sculpture(signal);
         if(signal.aborted){model.userData.disposeMaps();return}
@@ -70,11 +70,12 @@ function studioFor(T,figures){
   function paint(kind,angle=0,closeUp=false,aspect=1,forPrint=false,tilt=0){
     const family=kind==='family',animal=kind==='sunny'||kind==='honey';
     const group=models.get(kind),fitted=!!group.userData.fitted;
-    for(const [light,intensity] of lights)light.intensity=intensity*(fitted?.69:1);
+    for(const [light,intensity] of lights)light.intensity=intensity*(fitted?.705:1);
     // Compute the extents in the stage's actual aspect ratio, including on rotation.
     // A taller phone can show more of the body below the face without cropping the hair.
-    const limit=forPrint?2000:family?1640:1390;
-    const h=Math.round(Math.min(forPrint?1500:1060,limit/aspect)),w=Math.round(h*aspect);
+    const compact=fitted&&!forPrint&&matchMedia('(max-width: 540px)').matches;
+    const limit=forPrint?2000:family?1640:compact?1060:1390;
+    const h=Math.round(Math.min(forPrint?1500:compact?888:1060,limit/aspect)),w=Math.round(h*aspect);
     if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false);
     const halfWidth=family?3.45:fitted?.39:animal?.893:.755;
     let zoom=Math.max(family?2.30:1.06,halfWidth/aspect);
@@ -176,6 +177,12 @@ export function mountPortrait({kind,name,line,render,options,cast=[],immediate=f
   const build=new AbortController();
   let tilt=0,y=0,disposed=false,canvas,angle=0,ready=false,moving=false,frame,last=0,held=false,x=0,changed=false,closeUp=false;
   let fitted=false,photoZoom=false,modelZoom=true;
+  // Re-centre only on explicit controls. Let people scroll through a long list while spinning.
+  let visible=true;
+  const visibility=kind==='braid'&&typeof IntersectionObserver!=='undefined'
+    ?new IntersectionObserver(entries=>{visible=entries[entries.length-1].isIntersecting}):null;
+  visibility?.observe(stage);
+  function refocus(){if(fitted&&host.scrollTop>0)host.scrollTop=0}
   function frameButton(active){
     if(!fitted)return;
     const text=closeUp?'Full figure':'Close-up';
@@ -193,6 +200,7 @@ export function mountPortrait({kind,name,line,render,options,cast=[],immediate=f
   };
   function pause(){cancelAnimationFrame(frame);moving=false;label()}
   function toPhoto(){
+    refocus();
     if(fitted){modelZoom=closeUp;closeUp=photoZoom;frameButton(false)}
     canvas=null;pause();tilt=angle=0;changed=true;
     stage.replaceChildren(photo);home.hidden=toggle.hidden=true;hint.hidden=!ready;
@@ -209,13 +217,14 @@ export function mountPortrait({kind,name,line,render,options,cast=[],immediate=f
   resize.observe(stage);
   function run(time){
     if(!moving||disposed)return;
-    if(time-last>32){
+    if(visible&&time-last>32){
       angle+=Math.min(time-last,105)*(family?.00042:fitted?.00052-.00020*Math.cos(angle):.00068);
       last=time;draw();
     }
     frame=requestAnimationFrame(run);
   }
   function animate(){
+    refocus();
     if(moving){pause();return}
     moving=true;last=performance.now();draw();frame=requestAnimationFrame(run);
   }
@@ -231,10 +240,10 @@ export function mountPortrait({kind,name,line,render,options,cast=[],immediate=f
     closeUp=!closeUp;
     iconButton(zoom,closeUp?'out':'zoom',closeUp?'Full figure':'Close-up');
     stage.classList.toggle('magnified',closeUp);
-    if(fitted)frameButton(!!canvas);
+    if(fitted){if(canvas)refocus();frameButton(!!canvas)}
     if(canvas)draw();
   }
-  function faceFront(){pause();tilt=angle=0;draw()}
+  function faceFront(){refocus();pause();tilt=angle=0;draw()}
   host.addEventListener('cancel',escape);expand.onclick=fullScreen;zoom.onclick=focusFace;home.onclick=faceFront;
   spin.onclick=animate;toggle.onclick=toPhoto;
   photo.onload=()=>{save.disabled=false};
@@ -282,7 +291,7 @@ export function mountPortrait({kind,name,line,render,options,cast=[],immediate=f
     draw();
   };
   return ()=>{
-    disposed=true;build.abort();strip?.remove();resize.disconnect();pause();photo.onload=photo.onerror=null;
+    disposed=true;build.abort();strip?.remove();visibility?.disconnect();resize.disconnect();pause();photo.onload=photo.onerror=null;
     host.removeEventListener('cancel',escape);host.classList.remove('cinema');render.classList.remove('winterStudio');
     render.replaceChildren();options.replaceChildren();
   };

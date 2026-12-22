@@ -2,7 +2,7 @@ import * as T from './three.module.min.js';
 
 // The four packets contain only the finished, textured turntable sculpture.
 // Store each surface as a grid, so UVs, indices and normals can be regenerated.
-const packetURL=i=>new URL('./braid-spin-'+i+'.bin?v=8',import.meta.url);
+const packetURL=i=>new URL('./braid-spin-'+i+'.bin?v=9',import.meta.url);
 const linear=Float32Array.from({length:256},(_,i)=>T.ColorManagement.toWorkingColorSpace(new T.Color(i/255,0,0),T.SRGBColorSpace).r);
 const shaded=new Set([0,1,6,10,11,12]);
 export async function decode(packet) {
@@ -117,10 +117,10 @@ function finish(style,map){
     name:'Cornea',color:0x000000,specular:0xffffff,shininess:104,transparent:true,
     opacity:.11,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide
   });
-  const spec=metal?.34:skin?.012:hair?.014:.003;
+  const spec=metal?.34:skin?.012:hair?.017:.003;
   return new T.MeshPhongMaterial({
     name:['Porcelain','Braids','Lashes','','Silk','Elastic','Cotton','Stitches','Brass','Hands','Indigo','Wool','Crown'][style],
-    color:0xffffff,specular:new T.Color(spec,spec,spec),shininess:metal?58:hair?52:skin?24:12,
+    color:0xffffff,specular:new T.Color(spec,spec,spec),shininess:metal?58:hair?48:skin?24:12,
     map:shaded.has(style)?map:null,side:T.DoubleSide,vertexColors:true
   });
 }
