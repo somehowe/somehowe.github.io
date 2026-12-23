@@ -10,7 +10,11 @@ const archive={
  uk:['English civil registers','https://www.gov.uk/order-copy-birth-death-marriage-certificate'],
  maps:['Natural Earth','https://www.naturalearthdata.com/about/terms-of-use/']
 };
-const link=key=>`<a class="lineLink" href="${archive[key][1].replaceAll('&','&amp;')}" target="_blank" rel="noopener noreferrer">${archive[key][0]} ${svg('external')}</a>`;
+const link=key=>{
+ const restricted=key==='calendar'&&Date.now()<Date.parse('2027-01-04T08:00:00Z');
+ const notice=restricted?'<small class="fine">UVic is limiting public archive access through January 3, 2027. <a href="https://www.uvic.ca/library/about-us/news-stories/news/announcements/platform-access-restrictions-during-winter-break.php" target="_blank" rel="noopener noreferrer">Library notice</a></small>':'';
+ return `<a class="lineLink" href="${archive[key][1].replaceAll('&','&amp;')}" target="_blank" rel="noopener noreferrer">${archive[key][0]} ${svg('external')}</a>`+notice;
+};
 const svg=id=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const button=(id,txt,method='person')=>`<button class="lineLink" data-action="${method}" data-id="${id}">${svg(method==='locate'?'place':method==='record'?'book':'tree')}${txt}</button>`;
 const pin={

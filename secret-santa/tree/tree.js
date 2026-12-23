@@ -1,5 +1,5 @@
 import { model, first, display, list, children, sibs, pathBetween, relation, levels, pack, unpack } from './family.js';
-import { records, places, selectPlace } from './story.js';
+import { records, places, selectPlace } from './story.js?v=2';
 import { gedcom } from './archive.js';
 const $=sel=>document.querySelector(sel);
 const escape=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -236,7 +236,17 @@ function share(){
  html+='<div id="copyResult" role="status"></div>';show(html);
 }
 async function copy(version){
- const link=href+(version?'#v='+pack(actions):'');
+ // Share the current details only, without old versions of a name or memory.
+ const sanitized=[],seen=new Set();
+ for(const a of actions){
+   if(seen.has(a.id))continue;
+   seen.add(a.id);
+   const p=all[a.id];
+   const v={id:p.id,name:p.name,kind:a.kind,birth:p.birth||'',sex:p.sex||'',note:p.note||''};
+   if(a.kind!=='edit'){v.to=a.to;v.both=!!a.both}
+   sanitized.push(v);
+ }
+ const link=href+(version?'#v='+pack(sanitized):'');
  let msg='';
  if(link.length<7900){
    try{await navigator.clipboard.writeText(link);closeSheet();note(version?'Link copied with your edits':'Family tree link copied');return}catch{}
