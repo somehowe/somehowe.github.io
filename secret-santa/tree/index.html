@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#05232c">
+<title>Howe &amp; Vickers · Our family tree</title>
+<link rel="icon" href="../star.svg">
+<link rel="preload" href="../../family-christmas/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../family-christmas/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="harbour.webp" as="image">
+<link rel="stylesheet" href="tree.css">
+<script type="module" src="tree.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<symbol id="shine" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0Q13 11 24 12 13 13 12 24 11 13 0 12 11 11 12 0"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="tree" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="2"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/></symbol>
+<symbol id="place" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9h-2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12Q12-4 22.5 12 12 28 1.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M6 17H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3M6 8V3h12v5M6 14h12v7H6zM17 11h1"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M4 16 17 3q1-1 3 1t1 3L8 20l-5 1ZM15 5l4 4"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-6 1-4 3a4.2 4.2 0 0 0 6 6l3-3m-4-8 3-3a4.2 4.2 0 0 1 6 6l-3 3"/></symbol>
+<symbol id="rings" viewBox="0 0 24 24"><circle cx="8.3" cy="13" r="6"/><circle cx="15.7" cy="11" r="6"/></symbol>
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M3 22Q6 13 15 9M6 16C2 4 14 7 21 2q-1 20-15 14Z"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12M6 9l6 6 6-6M3 16v5h18v-5"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7L9 15M9 5H4v15h15v-5"/></symbol>
+</svg>
+<div class="wintersky" aria-hidden="true"></div><div class="snow" aria-hidden="true"></div>
+<div class="page">
+<header>
+<a href="../" class="home"><svg><use href="#left"/></svg>Secret Santa</a>
+<div class="shortcuts">
+<button data-action="find" aria-label="Find someone"><svg><use href="#search"/></svg><span>Find someone</span></button>
+<button data-action="share" aria-label="Save and share"><svg><use href="#save"/></svg><span>Save &amp; share</span></button>
+</div>
+</header>
+<main>
+<div class="mast">
+<p class="eyebrow"><span></span><svg><use href="#shine"/></svg>Our family tree<svg><use href="#shine"/></svg><span></span></p>
+<h1>Howe <i>&amp;</i> Vickers</h1>
+<nav aria-label="Explore family history">
+<button data-page="tree" aria-current="page"><svg><use href="#tree"/></svg>Tree</button>
+<button data-page="places"><svg><use href="#place"/></svg>Places</button>
+<button data-page="records"><svg><use href="#book"/></svg>Records</button>
+</nav>
+</div>
+<noscript>Turn on JavaScript to explore the family tree. <a href="../">Return to Secret Santa</a></noscript>
+<section id="treeView" aria-label="Family tree">
+<div id="leadBanner" hidden><strong>Possible great-grandparents</strong>Dashed lines mark unconfirmed links. Select a name to read the evidence. <button data-action="leads">Hide leads</button></div>
+<div id="canopy"><div id="chart" role="group" aria-label="Choose a person to trace their connections"></div></div>
+<div class="tools">
+<button data-action="perspective" aria-label="Choose whose view to show"><svg><use href="#eye"/></svg><span id="perspective"></span><svg class="chevron"><use href="#down"/></svg></button>
+<button data-action="add"><svg><use href="#add"/></svg>Add relative</button>
+<button data-action="leads" id="showLeads"><svg><use href="#leaf"/></svg><span>Earlier leads</span></button>
+</div>
+<p id="summary"></p>
+</section>
+<section id="placesView" class="paper" aria-label="Family places" hidden></section>
+<section id="recordsView" class="paper" aria-label="Family records" hidden></section>
+</main>
+</div>
+<dialog aria-labelledby="sheetTitle" id="sheet"><div class="scroll"><div id="sheetBody"></div></div><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
