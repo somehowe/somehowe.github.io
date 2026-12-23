@@ -1,5 +1,5 @@
 import { model, first, display, list, children, sibs, pathBetween, relation, levels, pack, unpack } from './family.js';
-import { records, places, selectPlace } from './story.js?v=2';
+import { records, places, selectPlace } from './story.js?v=3';
 import { gedcom } from './archive.js';
 const $=sel=>document.querySelector(sel);
 const escape=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));

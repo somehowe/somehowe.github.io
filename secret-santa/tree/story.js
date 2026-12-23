@@ -52,6 +52,20 @@ function records(all,escape,icon){
  return `<p class="kicker">${icon('shine')} The family archive</p>
  <h2>Stories behind the names</h2>
  <p class="lede">The same family appears in a Leicester register, a university calendar and the drawings of a machine built to turn salt water into fresh water.</p>
+ <details style="margin-top:22px;padding:16px 20px;border-radius:16px;background:#f4ead5">
+ <summary style="cursor:pointer;font:550 1.17rem var(--serif);color:var(--wine)">Questions for a visit in Victoria</summary>
+ <p>Pick one question and see where it leads. Let everyone tell their version before looking at the older names below.</p>
+ <ol style="padding-left:22px;line-height:1.55">
+ <li style="margin:10px 0">Which Christmas would you love to visit again? Who was at the table?</li>
+ <li style="margin:10px 0">What do you each remember about the day you met? Which detail do you tell differently?</li>
+ <li style="margin:10px 0">What did people call your parents at home? How did they write their names on official papers?</li>
+ <li style="margin:10px 0">Geoffrey, who chose your middle name? Did anyone else in the family share it?</li>
+ <li style="margin:10px 0">Susan, what would we see on a walk from your childhood home to school? Who lived nearby?</li>
+ <li style="margin:10px 0">What brought you to Vancouver Island? What made it feel like home?</li>
+ <li style="margin:10px 0">What do you remember about meeting Anthony’s parents? Who had connections to Comox?</li>
+ <li style="margin:10px 0">Which family photograph should we turn over and read together? Who could name everyone in it?</li>
+ </ol>
+ <p class="fine">Ask which stories can go on the tree. You can save one on a person’s profile using “Edit details or add a memory”.</p></details>
  <article class="entry" id="marriage"><div class="date"><strong>1966</strong>Leicester</div><div><p class="smalltitle">Marriage index · Family confirmed</p><h3>Two surnames on one page</h3>
  <p>To find Josephine’s mother in an English register, start with Dewsnap. Susan’s entry points to Vickers, and Geoffrey’s points back to Dewsnap. Both lead to the very same page.</p>
  <div class="slip"><span>England &amp; Wales &nbsp;·&nbsp; Apr–Jun 1966</span><div><b>Dewsnap, Susan J.</b><em>Vickers</em></div><div><b>Vickers, Geoffrey W.</b><em>Dewsnap</em></div><span>Leicester &nbsp;·&nbsp; Vol. 3A &nbsp;·&nbsp; p. 1155</span></div>
