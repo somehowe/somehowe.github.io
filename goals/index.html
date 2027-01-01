@@ -9,7 +9,7 @@
   <!-- Make the motion preference available before external styles arrive. -->
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }</style>
   <title>2027 Goals · Ryan Howe</title>
-  <meta name="description" content="My 2027 goals for bench press, running, handstand push-ups, mental math, probability, programming contests, reading and shipping a project.">
+  <meta name="description" content="My 2027 goals for bench press, running, handstand push-ups, mental math, probability, programming contests, reading, project users and revenue.">
   <meta property="og:title" content="Ryan Howe · 2027 Goals">
   <meta property="og:description" content="A year of lifting, running, solving problems, reading and building things.">
   <meta property="og:image" content="https://ryanahowe.com/goals/sunrise.webp">
@@ -17,15 +17,15 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="sunrise.webp" as="image">
   <link rel="preload" href="/assets/font-2.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="goals.css?v=5">
+  <link rel="stylesheet" href="goals.css?v=9">
   <link rel="stylesheet" href="chart.css?v=5">
-  <link rel="stylesheet" href="experience.css?v=6">
+  <link rel="stylesheet" href="experience.css?v=9">
   <script src="chart.js" defer></script>
-  <script src="goals.js?v=5" defer></script>
-  <script src="timeline.js?v=5" defer></script>
+  <script src="goals.js?v=9" defer></script>
+  <script src="timeline.js?v=9" defer></script>
   <script src="race.js?v=5" defer></script>
-  <script src="experience.js?v=5" defer></script>
-  <script src="motion.js?v=5" type="module"></script>
+  <script src="experience.js?v=9" defer></script>
+  <script src="motion.js?v=9" type="module"></script>
 </head>
 <body>
   <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -128,17 +128,25 @@
         <h2>Reading</h2>
         <p>Books finished outside of class</p>
         <div class="art" aria-hidden="true"></div>
-        <div class="stat"><span><b>0</b> <span class="noun">books</span></span><span class="target">Goal <strong>12</strong></span></div>
+        <div class="stat"><span><b>0</b> <span class="noun">books</span></span><span class="target">Goal <strong>6</strong></span></div>
         <div class="track" aria-hidden="true"></div>
         <button hidden aria-label="View reading progress" aria-haspopup="dialog"></button>
       </article>
       <article id="projects" class="goal">
-        <h2>Ship a project</h2>
-        <p>Build something people use</p>
+        <h2>Project users</h2>
+        <p>Unique users of one project</p>
         <div class="art" aria-hidden="true"></div>
-        <div class="stat"><span><b>0</b> <span class="noun">projects</span></span><span class="target">Goal <strong>1</strong></span></div>
+        <div class="stat"><span><b>0</b> <span class="noun">users</span></span><span class="target">Goal <strong>1,000</strong></span></div>
         <div class="track" aria-hidden="true"></div>
-        <button hidden aria-label="View project progress" aria-haspopup="dialog"></button>
+        <button hidden aria-label="View project user growth" aria-haspopup="dialog"></button>
+      </article>
+      <article id="revenue" class="goal">
+        <h2>Revenue</h2>
+        <p>Earned from things I built</p>
+        <div class="art" aria-hidden="true"></div>
+        <div class="stat"><span><b>$0</b></span><span class="target">Goal <strong>$1,000</strong></span></div>
+        <div class="track" aria-hidden="true"></div>
+        <button hidden aria-label="View revenue progress" aria-haspopup="dialog"></button>
       </article>
     </section>
     <section id="archive" aria-label="Progress timeline" hidden>
@@ -194,7 +202,7 @@
       <button class="close" autofocus aria-label="Close poster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       <h2 id="export-title">Year poster</h2>
       <p id="preparing" role="status">Rendering your poster…</p>
-      <img alt="Ryan’s eight goals with current results and targets" id="preview" width="1200" height="1500" hidden>
+      <img alt="Ryan’s nine goals with current results and targets" id="preview" width="1200" height="1500" hidden>
       <div class="save-row">
         <a id="save" class="action primary" download="ryan-howe-2027.png" hidden>Save PNG</a>
         <button id="share" class="action" hidden>Share</button>

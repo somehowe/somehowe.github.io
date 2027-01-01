@@ -14,16 +14,19 @@ const validDay = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) &&
 // The publication timestamp breaks ties for corrections to a single day.
 const updatesURL='https://api.github.com/repos/somehowe/somehowe.github.io/contents/goals/updates?ref=main';
 const startDay = '2027-01-01';
-const firstValues = {bench:245, run:1500, handstand:2, contests:0, books:0, projects:0};
+const firstValues = {bench:245, run:1500, handstand:2, contests:0, books:0, projects:0, revenue:0};
 function historyByDay(files, through, baseline=firstValues) {
   if(!Array.isArray(files) || files.length>=1000) throw Error('Incomplete result list');
   const index=Object.fromEntries(Object.entries(baseline).map(([key,value])=>
     [key, new Map([[startDay,{day:startDay,value,stamp:0}]])]));
   for(const file of files) {
     if(file?.type!=='file' || typeof file.name!=='string') continue;
-    const match=/^(2027-\d\d-\d\d)--(bench|run|handstand|contests|books|projects)-(\d{1,5})--(\d{13})\.json$/.exec(file.name);
+    const match=/^(2027-\d\d-\d\d)--(bench|run|handstand|contests|books|users|revenue)-(\d{1,7}(?:\.\d{1,2})?)--(\d{13})\.json$/.exec(file.name);
     if(!match)continue;
-    const [,day,key,number,stamp]=match, value=Number(number);
+    const [,day,metric,number,stamp]=match, value=Number(number);
+    // Keep the original project link, but never count old project launches as users.
+    const key=metric==='users'?'projects':metric;
+    if(key!=='revenue' && number.includes('.'))continue;
     if(!validDay(day) || day>through || ((key==='run'||key==='bench') && !value)) continue;
     if((index[key].get(day)?.stamp ?? -1) < Number(stamp))index[key].set(day,{day,value,stamp:Number(stamp)});
   }
@@ -55,9 +58,20 @@ function practiceSeries(highs,solved) {
   return {zetamac,probability};
 }
 let records=historyByDay([],startDay);
-const targets={bench:315,run:1079,handstand:10,zetamac:80,probability:200,contests:25,books:12,projects:1};
+const targets={bench:315,run:1079,handstand:10,zetamac:80,probability:200,contests:25,books:6,projects:1000,revenue:1000};
 const ids=Object.keys(targets);
-function formatValue(id,n) { return id==='run'?duration(n):id==='bench'?n+' lb':String(n) }
+function formatValue(id,n) {
+  if(id==='run')return duration(n);
+  if(id==='bench')return n+' lb';
+  if(id==='revenue'){
+    const cents=Math.round(Math.abs(n)*100);
+    return (n<0?'−':'')+'$'+(cents/100).toLocaleString('en-US',{minimumFractionDigits:cents%100?2:0});
+  }
+  return n.toLocaleString('en-US');
+}
+function formatChange(id,n) {
+  return (n>0?'+':'')+(id==='revenue'?formatValue(id,n):n.toLocaleString('en-US'));
+}
 function ratio(id,n) { return Math.min(1,id==='run'?targets[id]/n:n/targets[id]) }
 function published() {
   const all={...records,...practice.series};
@@ -69,7 +83,7 @@ function published() {
     let delta=card.querySelector('.delta');
     if(!delta) {delta=element('span',undefined,'delta');card.querySelector('.stat>span').append(delta)}
     const diff=current-points[0].value;
-    delta.textContent=attained?'Reached':diff===0?'':id==='run'?('−'+duration(-diff)):(diff>0?'+':'')+diff;
+    delta.textContent=attained?'Reached':diff===0?'':id==='run'?('−'+duration(-diff)):formatChange(id,diff);
     delta.hidden=!delta.textContent;
     if(!delta.hidden)delta.title=attained?'Goal reached':'Change from the first 2027 result';
   }
@@ -79,14 +93,16 @@ function updateRecords(files,through,data) {
   const baseline={...firstValues};
   if(count(data?.bench?.oneRepMaxLb) && data.bench.oneRepMaxLb)baseline.bench=data.bench.oneRepMaxLb;
   if(count(data?.threeMileSeconds) && data.threeMileSeconds)baseline.run=data.threeMileSeconds;
-  for(const [field,key] of [['handstandReps','handstand'],['contestsEntered','contests'],['booksRead','books'],['projectsShipped','projects']]){
+  for(const [field,key] of [['handstandReps','handstand'],['contestsEntered','contests'],['booksRead','books'],['projectUsers','projects']]){
     if(count(data?.[field]))baseline[key]=data[field];
   }
+  if(Number.isFinite(data?.revenue) && data.revenue>=0 && data.revenue<1e7)
+    baseline.revenue=Math.round(data.revenue*100)/100;
   records=historyByDay(files,through,baseline);
   const latest=key=>records[key].at(-1).value;
   showTotals({
     bench:{oneRepMaxLb:latest('bench'),targetLb:315},threeMileSeconds:latest('run'),
-    handstandReps:latest('handstand'),contestsEntered:latest('contests'),booksRead:latest('books'),projectsShipped:latest('projects')
+    handstandReps:latest('handstand'),contestsEntered:latest('contests'),booksRead:latest('books'),projectUsers:latest('projects'),revenue:latest('revenue')
   });
   published();
   if(openGoal && Object.hasOwn(records,openGoal))drawDetails();
@@ -176,9 +192,9 @@ function updateDay() {
 
 function metric(id, value, target, noun) {
   const goal = $('#' + id);
-  goal.querySelector('b').textContent = String(value);
+  goal.querySelector('b').textContent = id==='bench'?String(value):formatValue(id,value);
   if (noun) goal.querySelector('.noun').textContent = noun + (value === 1 ? '' : 's');
-  goal.querySelector('strong').textContent = target + (id === 'bench' ? ' lb' : '');
+  goal.querySelector('strong').textContent = formatValue(id,target);
   const track = goal.querySelector('.track');
   track.style.setProperty('--fill', (100 * Math.min(1, value / target)) + '%');
   if (value && !track.firstElementChild) track.append(document.createElement('i'));
@@ -203,8 +219,9 @@ function showTotals(data) {
     $('#handstand .art').dataset.reps=data.handstandReps+(data.handstandReps===1?' rep':' reps');
   }
   if (count(data?.contestsEntered)) metric('contests', data.contestsEntered, 25, 'round');
-  if (count(data?.booksRead)) metric('books', data.booksRead, 12, 'book');
-  if (count(data?.projectsShipped)) metric('projects', data.projectsShipped, 1, 'project');
+  if (count(data?.booksRead)) metric('books', data.booksRead, targets.books, 'book');
+  if (count(data?.projectUsers)) metric('projects', data.projectUsers, targets.projects, 'user');
+  if (Number.isFinite(data?.revenue)) metric('revenue', data.revenue, targets.revenue);
 }
 
 function element(tag, text, className) {
@@ -365,7 +382,7 @@ function addHistory(id) {
   }
   const chart=yearChart(points, {
     format, target, through:dayFormat.format(new Date()), lower:id==='run',
-    color:['bench','handstand','probability','books'].includes(id)?'#ffc17b':'#9ad2ff'
+    color:['bench','handstand','probability','books','revenue'].includes(id)?'#ffc17b':'#9ad2ff'
   });
   const current=points.at(-1).value, first=points[0].value, change=current-first;
   const summary=element('div',undefined,'history-summary');
@@ -376,16 +393,28 @@ function addHistory(id) {
   details.prepend(chart);
 }
 function countDetails(){
-  const target={contests:25,books:12,projects:1}[openGoal];
-  const current=records[openGoal].at(-1).value;
-  $('#detail-title').textContent=current+' of '+target;
+  const target=targets[openGoal], current=records[openGoal].at(-1).value;
+  const format=value=>formatValue(openGoal,value);
+  $('#detail-title').textContent=format(current)+' of '+format(target);
   const copy={
     contests:'Enter 25 programming contests in 2027.',
-    books:'Finish 12 books outside of class this year.',
-    projects:'Ship a project that other people use.'
+    books:'Finish six books outside of class this year.',
+    projects:'Get 1,000 people to use the same project this year. Each person counts once, even if they come back every day.',
+    revenue:'Earn $1,000 from things I built. I count customer payments received in 2027, less refunds, before expenses.'
   };
   details.append(element('p',copy[openGoal]));
-  line('Remaining',current>=target?'Goal reached':target-current);
+  if(openGoal==='projects' || openGoal==='revenue'){
+    const milestones=element('ol',undefined,'milestones');
+    milestones.setAttribute('aria-label','Milestones');
+    for (const value of [1,10,100,target]){
+      const hit=value<=current;
+      const step=element('li',format(value),hit?'earned':'');
+      step.setAttribute('aria-label',format(value)+(hit?' reached':' remaining'));
+      milestones.append(step);
+    }
+    details.append(milestones);
+  }
+  line('Remaining',current>=target?'Goal reached':format(target-current));
 }
 
 let openGoal;
@@ -394,7 +423,7 @@ function drawDetails() {
   details.replaceChildren();
   $('#detail-type').textContent = $('#' + openGoal + ' h2').textContent;
   ({bench:benchDetails, run:runDetails, handstand:handstandDetails, zetamac:scoreDetails, probability:probabilityDetails,
-    contests:countDetails, books:countDetails, projects:countDetails})[openGoal]();
+    contests:countDetails, books:countDetails, projects:countDetails, revenue:countDetails})[openGoal]();
   addHistory(openGoal);
   dialog.dataset.goal=openGoal;
   $('#copy').textContent='Copy goal link';

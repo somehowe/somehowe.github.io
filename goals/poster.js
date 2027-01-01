@@ -1,6 +1,7 @@
 // A snapshot of the public results. Render each sculpture at a fixed pose
 // so an export is independent of scroll position, animation and device scale.
 import {cloud} from './cloud.js';
+import {revenue} from './revenue.js';
 import {bench} from './bench.js?v=4';
 import {run} from './runner.js';
 import {handstand} from './handstand.js?v=5';
@@ -16,7 +17,8 @@ const poses = {
   probability: [probability, .46,     0,   0, 2.19, 2.02, amber],
   contests:    [contests,    .15,  -.08, .02, 2.37, 2.16, blue],
   books:       [books,       .13,    .2,   0, 2.14, 2.20, amber],
-  projects:    [projects,    .15,   .06, .02, 2.13, 2.26, blue]
+  projects:    [projects,    .15,   .06, .02, 2.13, 2.26, blue],
+  revenue:     [revenue,        0,    0,   0, 2.15, 2.05, amber]
 };
 
 function canvas(width, height) {

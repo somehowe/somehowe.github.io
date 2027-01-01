@@ -184,7 +184,7 @@ h2 { font-size: clamp(1.23rem, 1.7vw, 1.48rem); letter-spacing: -.04em; line-hei
   box-shadow: 0 0 8px #61b0ff;
 }
 /* Lightweight fallback if the animation module or 2D canvas is unavailable. */
-.goal:not(#run):not(#handstand) .art:not(:has(.ready))::before {
+.goal:not(#run):not(#handstand):not(#revenue) .art:not(:has(.ready))::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -196,7 +196,7 @@ h2 { font-size: clamp(1.23rem, 1.7vw, 1.48rem); letter-spacing: -.04em; line-hei
   transform: scale(var(--scale, 1)) translate(var(--x, 0%),var(--y, 0%));
   transition: transform .5s cubic-bezier(.2,.75,.2,1);
 }
-#handstand .art:not(:has(.ready))::before, #run .art:not(:has(.ready))::before {
+#revenue .art:not(:has(.ready))::before, #handstand .art:not(:has(.ready))::before, #run .art:not(:has(.ready))::before {
   content: "8:20 / mi";
   position: absolute;
   inset: 0;
@@ -206,6 +206,16 @@ h2 { font-size: clamp(1.23rem, 1.7vw, 1.48rem); letter-spacing: -.04em; line-hei
   font: italic 3.6rem Instrument, serif;
 }
 #handstand .art:not(:has(.ready))::before { content: attr(data-reps); color: var(--gold) }
+#revenue .art:not(:has(.ready))::before {
+  content: "$";
+  width: 112px;
+  height: 112px;
+  margin: auto;
+  color: var(--gold);
+  border: 5px double currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 26px #ffba6929;
+}
 #bench { --cell: 0 0; --scale: 1.04; --x: -1%; --y: -5% }
 #zetamac { --cell: 100% 0; --tint: #8ab9ed; --scale: .91 }
 #probability { --cell: 0 50%; --tint: #fb8820; --scale: .96; --y: 1% }
@@ -257,7 +267,7 @@ h2 { font-size: clamp(1.23rem, 1.7vw, 1.48rem); letter-spacing: -.04em; line-hei
   mask: repeating-linear-gradient(90deg, #000 0 calc(var(--step) - 3px), transparent calc(var(--step) - 3px) var(--step));
 }
 #contests .track { --step: 4% }
-#books .track { --step: calc(100% / 12) }
+#books .track { --step: calc(100% / 6) }
 footer { gap: 12px; padding: 28px 0 44px; font-size: .79rem }
 .dot { margin: 0 4px }
 footer a { color: #dcd8d0 }

@@ -6,7 +6,7 @@ const timeline=(()=>{
   const scrub=$('#scrub'), log=$('#entries'), filter=$('#filter'), play=$('.replay');
   const more=$('#more'), rail=$('#event-bars'), metric=$('#plot-metric');
   let marker,guide;
-  for (const id of ['zetamac','bench','run','handstand','probability','contests','books','projects']) {
+  for (const id of ['zetamac',...ids.filter(id=>id!=='zetamac')]) {
     const title=$('#'+id+' h2').textContent;
     metric.add(new Option(id==='zetamac'?'Zetamac daily best':title,id));
   }
@@ -34,7 +34,7 @@ const timeline=(()=>{
         const gain=value-last;
         const info=start?'Starting mark':id==='run'?duration(-gain)+' faster':id==='bench'?'+'+gain+' lb':
           id==='handstand'?'+'+gain+(gain===1?' rep':' reps'):
-          (gain>0?'+':'')+gain+(id==='probability'?' solved':'');
+          formatChange(id,gain)+(id==='probability'?' solved':'');
         at(day).events.push({id,value,result:formatValue(id,value),info,start});
         last=value;
       }

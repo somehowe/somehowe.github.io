@@ -1,11 +1,12 @@
 import {cloud} from './cloud.js';
+import {revenue} from './revenue.js';
 import {bench} from './bench.js?v=4';
 import {run} from './runner.js';
 import {handstand} from './handstand.js?v=5';
 import {books, contests, probability, projects, zetamac} from './objects.js';
 
 const ice = [59,133,255], warm = [255,152,63];
-const models = {bench,run,handstand,books,contests,probability,projects,zetamac};
+const models = {bench,run,handstand,books,contests,probability,projects,zetamac,revenue};
 const cameras = {
   bench:       {yaw:-.86, pitch:.22,  height:1.94, width:2.72, offset:.09, power:.84, color:warm},
   run:         {yaw:.22,  pitch:.045, height:2.06, width:2.98, power:1.28, color:[58,156,255]},
@@ -14,7 +15,8 @@ const cameras = {
   probability: {yaw:0,    pitch:0,    height:2, width:2.82, power:1.96, color:warm},
   contests:    {yaw:-.08, pitch:.02,  height:2.34, width:2.69, power:1.85, color:[61,190,250]},
   books:       {yaw:.19,  pitch:0,    height:2.35, width:2.79, power:1.82, color:[250,161,85]},
-  projects:    {yaw:.06,  pitch:.025, height:2.17, width:2.85, power:2.14, color:ice}
+  projects:    {yaw:.06,  pitch:.025, height:2.17, width:2.85, power:2.14, color:ice},
+  revenue:     {yaw:0,     pitch:0,    height:2.04, width:2.74, power:1.87, color:warm}
 };
 
 const media = matchMedia('(prefers-reduced-motion: reduce)');
