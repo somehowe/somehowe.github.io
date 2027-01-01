@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ngg1M1Xb2/OXBkH8TNQmJbRF043PwYYDLbLki8XNJ20='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -53,6 +54,17 @@ header{height:81px;border-bottom:1px solid var(--line)}
 .brand span{border-left:1px solid #ffffff38;margin-left:6px;padding:1px 0 1px 18px;font:14px Inter,sans-serif;color:#b4b8c3;letter-spacing:-.015em}
 .status{gap:7px;font-size:13px;color:#babdc6}
 .status svg{width:16px;color:var(--green)}
+.status[data-tone="pending"],.status[data-tone="pending"] svg{color:var(--gold)}
+.status[data-tone="error"],.status[data-tone="error"] svg{color:#ffac9c}
+.syncInfo{border:1px solid var(--line);border-radius:12px;padding:14px;margin:15px 0;line-height:1.55}
+.syncInfo .actions{margin-top:12px}
+.syncInfo a,.syncLink{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.syncInfo .small{margin:5px 0 0}
+.syncInfo strong{font-weight:500}
+#syncFeedback{color:var(--gold);line-height:1.5}
+#syncFeedback:empty{display:none}
+#syncSecret{font-family:var(--mono);letter-spacing:1px}
+@media(max-width:360px){.brand svg,.status svg{display:none}.tools{gap:5px}}
 .tools{gap:21px}
 .tools .icon{border:1px solid #ffffff30}
 .hero{position:relative;display:flex;align-items:center;min-height:clamp(250px,25.8vw,341px)}
@@ -230,7 +242,7 @@ input::placeholder,textarea::placeholder{color:#888f9e}
       Ryan Howe <span>Goals &amp; habits</span>
     </div>
     <div class="tools">
-      <div class="status" id="status"></div>
+      <button type="button" class="status" id="status" title="GitHub sync" aria-live="polite"></button>
       <button class="icon" id="options" aria-label="Settings and backups" title="Settings and backups" data-symbol="sliders"></button>
     </div>
   </header>
@@ -243,7 +255,7 @@ input::placeholder,textarea::placeholder{color:#888f9e}
       </div>
       <canvas id="orbit" width="540" height="310" aria-hidden="true"></canvas>
     </section>
-    <noscript>Enable JavaScript to use the tracker. Your check-ins and notes stay in this browser.</noscript>
+    <noscript>Enable JavaScript to use the tracker. GitHub sync requires JavaScript.</noscript>
     <p id="warning" role="alert" hidden></p>
     <div class="panels">
       <section class="panel" id="habits">
@@ -300,7 +312,7 @@ input::placeholder,textarea::placeholder{color:#888f9e}
       <p class="small" style="margin-top:18px">Brighter days have more check-ins. Select a day to revisit it.</p>
     </section>
   </main>
-  <footer class="between"><span>Entries stay in this browser. Keep a backup if you switch devices.</span><button id="backup">Export backup</button></footer>
+  <footer class="between"><span>Highlights and drafts stay on this device. Export a backup to keep them.</span><button id="backup">Export backup</button></footer>
 </div>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="between"><h2 id="modalTitle"></h2><button aria-label="Close" class="icon" id="dismiss" data-symbol="close"></button></div>
@@ -549,17 +561,19 @@ function notify(msg){
   clearTimeout(noticeTimer);$('toast').textContent=msg;$('toast').hidden=false;
   noticeTimer=setTimeout(()=>$('toast').hidden=true,2900);
 }
+let githubSync;
 function storageStatus(){
-  $('status').innerHTML=volatile?'Session only':icon('saved')+'Saved locally';
+  if(githubSync)githubSync.paint();else $('status').innerHTML=volatile?'Session only':icon('saved')+'Saved locally';
   $('warning').hidden=!volatile;
   $('warning').textContent=blockWrites?'Couldn’t read saved data. Export this session before you leave. Restore a backup to resume saving.':
     'Browser storage is unavailable. Export a backup before leaving this page.';
 }
-function save(){
+function save(fromGithub=false){
   if(blockWrites)return;
   try{localStorage.setItem(key,JSON.stringify(state));volatile=false}
   catch{volatile=true}
   storageStatus();
+  if(!fromGithub && !volatile)githubSync?.changed();
 }
 try{
   const stored=localStorage.getItem(key);
@@ -718,7 +732,7 @@ function editGoal(i){
     '<p class="small">Enter the latest total here. Habit check-ins are tracked separately.</p>'+formEnd(has,'Save goal'));
   $('unit').value=g.unit;
   $('cancel').onclick=closeModal;
-  if(has)$('remove').onclick=()=>confirmAction('Remove goal?',g.name+' and its progress will be removed from this browser.','Remove',()=>{
+  if(has)$('remove').onclick=()=>confirmAction('Remove goal?',g.name+' and its progress will be removed and synced if connected.','Remove',()=>{
     state.goals.splice(i,1);save();renderGoals();closeModal();
   },()=>editGoal(i));
   $('goalForm').onsubmit=e=>{
@@ -793,9 +807,11 @@ function backup(){
 }
 $('backup').onclick=backup;
 function settings(){
-  modal('Your tracker','<p class="small">This page is unlisted. Your goals, check-ins, notes and drafts are saved only in this browser. Clearing site data removes them. Export a copy before changing devices.</p>'+
+  modal('Your tracker','<p class="small">Highlights and X drafts stay on this device. Export a backup before clearing site data. Backups include your private text and exclude the connection key.</p>'+
+    '<div class="syncInfo"><strong>GitHub sync</strong><p class="small" id="settingsStatus"></p><div class="actions"><button class="btn" id="syncSettings">Manage sync</button></div></div>'+
     '<div class="actions"><button class="btn" id="manage">Edit habits</button><button class="btn primary" id="export">Export backup</button></div>'+
-    '<label>Restore from a backup<input type="file" id="import" accept=".json,application/json"></label><p class="small" id="importInfo" role="alert">Restoring replaces the data in this browser.</p>');
+    '<label>Restore from a backup<input type="file" id="import" accept=".json,application/json"></label><p class="small" id="importInfo" role="alert">Restoring replaces your local data and syncs the restored progress if connected.</p>');
+  $('syncSettings').onclick=()=>githubSync.panel();githubSync.paint();
   $('manage').onclick=manageHabits;
   $('export').onclick=backup;
   $('import').onchange=async e=>{
@@ -806,7 +822,7 @@ function settings(){
       const s=JSON.parse(await file.text());
       if(!valid(s))throw Error();
       if(!info.isConnected||!$('modal').open)return;
-      confirmAction('Restore this backup?',s.goals.length+' goals, '+s.habits.length+' habits and '+Object.keys(s.entries).length+' day records will replace the current data in this browser.','Restore',()=>{
+      confirmAction('Restore this backup?',s.goals.length+' goals, '+s.habits.length+' habits and '+Object.keys(s.entries).length+' day records will replace the current data in this browser and sync if connected.','Restore',()=>{
         state=s;blockWrites=false;save();renderAll();closeModal();
         if(!volatile)notify('Backup restored');
       },settings);
@@ -825,9 +841,408 @@ window.addEventListener('focus',checkDate);
 setInterval(checkDate,60000);
 window.addEventListener('storage',e=>{
   if(e.key!==key||!e.newValue)return;
-  try{const s=JSON.parse(e.newValue);if(valid(s)){state=s;closeModal();renderAll();notify('Updated from another tab')}}catch{}
+  try{const s=JSON.parse(e.newValue);if(valid(s)){state=s;closeModal();renderAll();githubSync?.changed();notify('Updated from another tab')}}catch{}
 });
 renderAll();
+
+// Optional private GitHub sync. The local tracker works independently.
+githubSync = (()=>{
+// Deliberately construct a new wire format. Browser backups also contain private text.
+function project(s){
+  if(!valid(s)||s.habits.some(h=>typeof h.symbol!=='string'))throw Error('invalid');
+  const habits=s.habits.map(({id,name,week,symbol,tone})=>({id,name,week,symbol,tone}));
+  const goals=s.goals.map(({area,name,target,unit,value})=>({area,name,target,unit,value}));
+  const ids=new Set(habits.map(h=>h.id)),days={};
+  for(const [d,{checks,posted}] of Object.entries(s.entries)){
+    if(checks.some(id=>!ids.has(id)))throw Error('invalid');
+    if(checks.length||posted)days[iso(+d)]={checks:[...checks].sort(),posted};
+  }
+  return {version:1,year:2027,habits,goals,days};
+}
+function applyProgress(currentState,p){
+  const entries={};
+  for(const [d,{note,draft}] of Object.entries(currentState.entries)){
+    if(note||draft)entries[d]={checks:[],posted:false,note,draft};
+  }
+  for(const [day,{checks,posted}] of Object.entries(p.days)){
+    const d=ordinal(day),{note='',draft=''}=entries[d]||{};
+    entries[d]={checks:[...checks],posted,note,draft};
+  }
+  return {version:1,habits:p.habits.map(h=>({...h})),goals:p.goals.map(g=>({...g})),entries};
+}
+function parseProgress(p){
+  const record=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  const only=(x,keys)=>record(x)&&Object.keys(x).every(k=>keys.includes(k));
+  if(!only(p,['version','year','habits','goals','days','updatedAt'])||p.version!==1||p.year!==2027||
+    ('updatedAt' in p&&(typeof p.updatedAt!=='string'||!Number.isFinite(Date.parse(p.updatedAt))))||
+    !Array.isArray(p.habits)||p.habits.length>100||!p.habits.every(h=>only(h,['id','name','week','symbol','tone']))||
+    !Array.isArray(p.goals)||p.goals.length>100||!p.goals.every(g=>only(g,['area','name','target','unit','value']))||
+    !record(p.days)||Object.keys(p.days).length>365)throw Error('invalid');
+  for(const [day,e] of Object.entries(p.days)){
+    const d=ordinal(day);
+    if(!(d>=1&&d<=365)||iso(d)!==day||!only(e,['checks','posted'])||
+      !Array.isArray(e.checks)||e.checks.length>100||typeof e.posted!=='boolean')throw Error('invalid');
+  }
+  return project(applyProgress({entries:{}},p));
+}
+function mergeProgress(base,local,remote){
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const conflict=()=>{throw Error('conflict')};
+  function pick(b,l,r){
+    if(same(l,r)||same(b,r))return l;
+    if(same(b,l))return r;
+    return conflict();
+  }
+  function mergeRows(b,l,r,key){
+    if(same(l,r)||same(b,r)||same(b,l))return pick(b,l,r);
+    const [B,L,R]=[b,l,r].map(rows=>{
+      const m=new Map(rows.map(row=>[row[key],row]));
+      if(m.size!==rows.length)conflict();
+      return m;
+    });
+    // Goals have no stable ID. Two different renames of one goal are ambiguous.
+    if(key==='name'&&[...B.keys()].some(k=>!L.has(k)&&!R.has(k))&&
+      !same([...L.keys()],[...R.keys()]))conflict();
+    const order=same([...B.keys()],[...L.keys()])?R:L;
+    const result=[];
+    for(const k of new Set([...order.keys(),...L.keys(),...R.keys()])){
+      const a=B.get(k),x=L.get(k),y=R.get(k);
+      if(!a||!x||!y){
+        const row=pick(a,x,y);
+        if(row)result.push(row);
+      }else result.push(Object.fromEntries(Object.keys(a).map(f=>[f,pick(a[f],x[f],y[f])])));
+    }
+    return result;
+  }
+  const habits=mergeRows(base.habits,local.habits,remote.habits,'id');
+  const goals=mergeRows(base.goals,local.goals,remote.goals,'name');
+  const days={},ids=new Set(habits.map(h=>h.id));
+  if(habits.length>100||goals.length>100)conflict();
+  const all=[base,local,remote];
+  for(const day of [...new Set(all.flatMap(p=>Object.keys(p.days)))].sort()){
+    const entries=all.map(p=>p.days[day]||{checks:[],posted:false});
+    const posted=pick(...entries.map(e=>e.posted));
+    const checks=[...new Set(entries.flatMap(e=>e.checks))].filter(id=>
+      pick(...entries.map(e=>e.checks.includes(id)))).sort();
+    if(checks.some(id=>!ids.has(id)))conflict();
+    if(checks.length||posted)days[day]={checks,posted};
+  }
+  return {version:1,year:2027,habits,goals,days};
+}
+
+// Private tracker transport. Never take a URL or a branch from tracker data.
+const progressAPI='https://api.github.com/repos/somehowe/goals-2027';
+const progressSHA=sha=>typeof sha==='string' && /^[a-f0-9]{40}$/.test(sha);
+async function progressRequest(token,path='',payload=null){
+  if(!token)throw Error('auth');
+  const options={
+    cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+    headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},
+    signal:AbortSignal.timeout(18000)
+  };
+  if(payload){
+    options.method='PUT';
+    options.headers['Content-Type']='application/json';
+    options.body=JSON.stringify(payload);
+    if(options.body.length<60000)options.keepalive=true;
+  }
+  let response;
+  try{response=await fetch(progressAPI+path,options)}catch{throw Error('network')}
+  const {status,headers}=response;
+  if(status===404 && path && !payload)return null;
+  if(status===429 || (status===403 && (headers.get('x-ratelimit-remaining')==='0' || headers.has('retry-after'))))throw Error('rate');
+  if([401,403,404].includes(status))throw Error('auth');
+  if(status===409 || (payload && status===422))throw Error('conflict');
+  if(!response.ok)throw Error('network');
+  if(Number(headers.get('content-length'))>1600000)throw Error('data');
+  let text;
+  try{text=await response.text()}catch{throw Error('network')}
+  if(text.length>1600000)throw Error('data');
+  try{
+    const result=JSON.parse(text);
+    if(!result || typeof result!=='object' || Array.isArray(result))throw Error();
+    return result;
+  }catch{throw Error('data')}
+}
+async function verifyProgressRepo(token){
+  const repo=await progressRequest(token);
+  if(repo.id!==1520845206 || repo.private!==true || repo.visibility!=='private' || repo.full_name!=='somehowe/goals-2027')throw Error('private');
+}
+async function readRemote(token){
+  await verifyProgressRepo(token);
+  const file=await progressRequest(token,'/contents/progress.json?ref=main');
+  if(!file)return null;
+  try{
+    if(file.type!=='file' || file.path!=='progress.json' || !progressSHA(file.sha) ||
+       file.encoding!=='base64' || typeof file.content!=='string' || file.size>1000000)throw Error();
+    const raw=atob(file.content);
+    if(raw.length!==file.size || raw.length>1000000)throw Error();
+    const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+    const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    if(!data || typeof data!=='object' || Array.isArray(data))throw Error();
+    return {sha:file.sha,data};
+  }catch{throw Error('data')}
+}
+async function writeRemote(token,sha,data){
+  if(sha!==null && !progressSHA(sha))throw Error('conflict');
+  let content;
+  try{
+    const encode=spaces=>new TextEncoder().encode(JSON.stringify(data,null,spaces)+'\n');
+    let bytes=encode(2);
+    if(bytes.length>1000000)bytes=encode(0);
+    if(bytes.length>1000000)throw Error();
+    let raw='';
+    for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    content=btoa(raw);
+  }catch{throw Error('data')}
+  // Recheck visibility immediately before writing, including on conflict retries.
+  await verifyProgressRepo(token);
+  const payload={branch:'main',message:'Sync 2027 progress',content};
+  if(sha!==null)payload.sha=sha;
+  const result=await progressRequest(token,'/contents/progress.json',payload);
+  if(!progressSHA(result.content?.sha))throw Error('data');
+  return result.content.sha;
+}
+
+// The encrypted, browser-specific connection is kept out of tracker data and exports.
+// This protects against accidental disclosure, not other scripts on this origin.
+const storeName='rh-2027-github', pingKey=storeName+'-connection';
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const locked=fn=>navigator.locks.request(storeName,fn);
+const tokenURL='https://github.com/settings/personal-access-tokens/new?name=Goals+2027+tracker&description=Private+progress+sync+for+goals-2027+only&target_name=somehowe&expires_in=365&contents=write';
+let db;
+function vault(value){
+  if(!db)db=new Promise((resolve,reject)=>{
+    const req=indexedDB.open(storeName,1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('sync');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(Error('storage'));
+  });
+  return db.then(database=>new Promise((resolve,reject)=>{
+    const tx=database.transaction('sync',value===undefined?'readonly':'readwrite');
+    const table=tx.objectStore('sync');
+    const req=value===undefined?table.get('record'):value===null?table.delete('record'):table.put(value,'record');
+    tx.oncomplete=()=>resolve(req.result);
+    tx.onabort=()=>reject(Error('storage'));
+  }));
+}
+async function seal(secret){
+  const secretKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv},secretKey,new TextEncoder().encode(secret));
+  return {secretKey,iv,sealed};
+}
+async function unseal({secretKey,iv,sealed}){
+  try{
+    return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},secretKey,sealed));
+  }catch{throw Error('auth')}
+}
+let connected=false, running=false, pending=false, timer, failures=0, observed, checkedAt=0;
+let label='Saved locally', tone='', detail='Check-ins are saved in this browser.', clash=null;
+const errors={
+  network:'Offline or unable to reach GitHub. Your changes are saved here. Sync will retry automatically.',
+  rate:'GitHub asked us to slow down. Your changes are saved here and will retry automatically.',
+  auth:'Check the expiration date, repository selection and Contents permission on your GitHub token.',
+  private:'Sync stopped. The repository must still be the original private goals-2027 repository.',
+  data:'The GitHub file is invalid or too large. Your local data is safe. Check progress.json before retrying.',
+  invalid:'Unable to merge this version of your tracker. Export a backup before changing anything.',
+  conflict:'The file changed on GitHub. Your changes are saved here. Try again.',
+  missing:'The synced file was removed from GitHub. Restore it there or disconnect and reconnect to start over.',
+  storage:'Storage is unavailable. Export a backup and check your browser settings.'
+};
+function paint(){
+  const status=$('status');
+  status.dataset.tone=volatile?'error':tone;
+  status.innerHTML=icon(volatile||tone==='error'?'sliders':tone==='pending'?'calendar':'saved')+esc(volatile?'Session only':label);
+  status.title=detail;
+  for(const name of ['syncFeedback','settingsStatus'])if($(name))$(name).textContent=detail;
+}
+function display(title,message,color=''){
+  label=title;detail=message;tone=color;paint();
+}
+function problem(e){
+  const code=Object.hasOwn(errors,e.message)?e.message:'storage';
+  if(connected&&['network','rate'].includes(code)){
+    display('Sync pending',errors[code],'pending');
+    schedule(code==='rate'?90000:Math.min(300000,4000*2**Math.min(failures++,7)));
+  }else display(connected?'Check sync':'Local only',errors[code],'error');
+}
+function getLocal(){
+  if(volatile||blockWrites)throw Error('storage');
+  const local=JSON.parse(localStorage.getItem(key));
+  if(!valid(local))throw Error('storage');
+  return local;
+}
+function schedule(delay=600){
+  if(!connected)return;
+  clearTimeout(timer);
+  timer=setTimeout(run,delay);
+}
+function changed(){
+  if(!connected)return;
+  try{
+    const current=project(state);
+    if(same(observed,current))return;
+    observed=current;
+    display('Sync pending','Your changes are saved on this device.','pending');
+    schedule();
+  }catch(e){problem(e)}
+}
+function onSuccess(){
+  checkedAt=Date.now();failures=0;clash=null;
+  display('Synced','Synced with private GitHub · '+new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
+}
+async function exchange(record,token,choice){
+  for(let retry=0;retry<3;retry++){
+    const file=await readRemote(token);
+    if(!file&&record.base)throw Error('missing');
+    const remote=file?parseProgress(file.data):null;
+    const current=getLocal(),local=project(current);
+    let combined;
+    try{
+      if(!remote)combined=local;
+      else if(choice&&clash&&file.sha===clash.sha&&same(local,clash.local))combined=choice==='remote'?remote:local;
+      else combined=mergeProgress(record.base||project(fresh()),local,remote);
+    }catch(e){
+      if(e.message!=='conflict')throw e;
+      clash={sha:file.sha,local};
+      display('Review sync','This browser and GitHub have overlapping edits. Open sync settings to choose a copy.','error');
+      if($('modal').open&&$('syncControls'))panel();
+      return;
+    }
+    if(!same(local,combined)){
+      // Apply incoming changes before yielding again so later clicks cannot be overwritten.
+      state=applyProgress(current,combined);
+      save(true);if(volatile)throw Error('storage');
+      renderAll();
+    }
+    observed=combined;
+    if(!same(remote,combined)){
+      try{
+        await writeRemote(token,file?.sha??null,{...combined,updatedAt:new Date().toISOString()});
+      }catch(e){
+        if(e.message==='conflict'&&retry<2){choice=null;continue}
+        throw e;
+      }
+    }
+    if(!same(record.base,combined))await vault({...record,base:combined});
+    if(!same(project(getLocal()),combined)){
+      pending=true;return;
+    }
+    onSuccess();return;
+  }
+}
+async function run(choice){
+  if(!connected)return;
+  if(running){pending=true;return}
+  clearTimeout(timer);pending=false;running=true;
+  display('Syncing…','Checking the private repository…','pending');
+  try{
+    await locked(async()=>{
+      const record=await vault();
+      if(!record){reset();return}
+      await exchange(record,await unseal(record),typeof choice==='string'?choice:null);
+    });
+  }catch(e){problem(e)}
+  finally{
+    running=false;
+    if(pending&&connected)schedule(80);
+  }
+}
+function reset(){
+  clearTimeout(timer);
+  connected=false;observed=null;clash=null;pending=false;
+  display('Saved locally','GitHub sync is off. Your check-ins are saved in this browser.');
+}
+function announce(){
+  localStorage.setItem(pingKey,crypto.randomUUID());
+}
+async function connect(){
+  const input=$('syncSecret'),button=$('syncConnect');
+  let secret=input.value.trim();
+  input.value='';
+  if(!/^github_pat_[A-Za-z0-9_]{30,250}$/.test(secret)){
+    $('syncFeedback').textContent='Enter a fine-grained GitHub token for goals-2027 only.';return;
+  }
+  button.disabled=true;button.textContent='Connecting…';
+  try{
+    getLocal();
+    await locked(async()=>{
+      await verifyProgressRepo(secret);
+      const old=await vault();
+      await vault({...await seal(secret),base:old?.base||null});
+      connected=true;announce();
+    });
+    if($('modal').open&&button.isConnected)panel();
+    await run();
+  }catch(e){
+    if(e.message==='network')display('Check sync','GitHub could not be reached. Reconnect when online.','error');
+    else problem(e);
+  }finally{secret='';button.disabled=false;button.textContent='Connect GitHub'}
+}
+async function disconnect(){
+  try{
+    await locked(async()=>{await vault(null);reset();announce()});
+    closeModal();notify('Disconnected on this device');
+  }catch(e){problem(e)}
+}
+function panel(setup=false){
+  const blocked=!supported()||volatile;
+  const setupHtml='<p class="small">Create a fine-grained token. Choose <strong>Only select repositories</strong>, select <strong>goals-2027</strong> and allow Contents read and write. Leave other permissions at their defaults.</p>'+
+    '<p class="small"><a class="syncLink" target="_blank" rel="noopener noreferrer" href="'+esc(tokenURL)+'">Create token on GitHub ↗</a></p>'+
+    '<label>Fine-grained token<input id="syncSecret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="265" placeholder="github_pat_…"></label>'+
+    '<p class="small">Stored encrypted in this browser. Other code on this domain could use it. Only connect on a trusted device.</p>';
+  const prefs='<p class="small">Automatically sync habit names, check-ins, goal values and X posting status. Highlights and drafts stay on this device.</p>';
+  const actions=blocked?'':setup||!connected?
+    '<button class="btn" id="syncCancel">Cancel</button><button class="btn primary" id="syncConnect">Connect GitHub</button>':
+    '<button class="danger" id="syncDisconnect">Disconnect</button><button class="btn" id="syncReplace">New token</button><button class="btn primary" id="syncNow">Sync now</button>';
+  modal('GitHub sync',prefs+
+    '<div class="syncInfo" id="syncControls"><strong>Private repository</strong><p class="small"><a href="https://github.com/somehowe/goals-2027" target="_blank" rel="noopener noreferrer">somehowe/goals-2027 ↗</a></p><p id="syncFeedback" class="small" role="status"></p></div>'+
+    (blocked?'<p class="small">Use a secure browser window with site storage enabled.</p>':setup||!connected?setupHtml:
+      clash?'<div class="actions"><button class="btn" id="pickLocal">Keep local progress</button><button class="btn" id="pickRemote">Use GitHub progress</button></div>':'')+
+    '<div class="actions">'+actions+'</div>');
+  paint();
+  if(blocked)return;
+  if(setup||!connected){
+    $('syncCancel').onclick=closeModal;
+    $('syncConnect').onclick=connect;
+    $('syncSecret').onkeydown=e=>{if(e.key==='Enter'&&!$('syncConnect').disabled)connect()};
+  }else{
+    $('syncNow').onclick=()=>run();
+    $('syncReplace').onclick=()=>panel(true);
+    $('syncDisconnect').onclick=()=>confirmAction('Disconnect this device?','This removes the stored token from this browser. Your local data and GitHub history will remain. Revoke the token on GitHub to disable it everywhere.','Disconnect',disconnect,()=>panel());
+    if(clash){
+      const choose=which=>confirmAction('Resolve changes?','Replace '+(which==='local'?'GitHub progress with this browser’s copy':'progress in this browser with the GitHub copy')+'? Your local highlights and drafts will stay here.','Replace progress',()=>{closeModal();run(which)},()=>panel());
+      $('pickLocal').onclick=()=>choose('local');
+      $('pickRemote').onclick=()=>choose('remote');
+    }
+  }
+}
+function supported(){
+  return window.top===window.self&&window.isSecureContext&&navigator.locks&&window.indexedDB&&window.crypto?.subtle;
+}
+async function start(){
+  try{
+    if(!supported()||volatile)return;
+    const record=await vault();
+    if(!record){reset();return}
+    connected=true;observed=project(state);
+    await run();
+  }catch(e){problem(e)}
+}
+$('status').onclick=()=>panel();
+$('modal').addEventListener('close',()=>{if($('syncSecret'))$('syncSecret').value=''});
+window.addEventListener('online',()=>schedule(50));
+window.addEventListener('storage',e=>{if(e.key===pingKey)start()});
+window.addEventListener('focus',()=>{if(Date.now()-checkedAt>90000)schedule(120)});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&connected&&tone==='pending'&&!running)run();
+  else if(!document.hidden&&Date.now()-checkedAt>90000)schedule(120);
+});
+return {start,changed,paint,panel};
+
+})();
+githubSync.start();
 </script>
 </body>
 </html>
