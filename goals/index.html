@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/somehowe/q-prac/main/practice/index.json; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#07080a">
+  <meta name="referrer" content="no-referrer">
+  <title>2027 Goals · Ryan Howe</title>
+  <meta name="description" content="Six goals I'm tracking in 2027, from my bench press to mental math, probability, programming contests, reading and shipping a project.">
+  <meta property="og:title" content="Ryan Howe · 2027 Goals">
+  <meta property="og:description" content="A year of lifting, solving problems, reading and building things.">
+  <meta property="og:image" content="https://ryanahowe.com/goals/sunrise.webp">
+  <link rel="canonical" href="https://ryanahowe.com/goals/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="sunrise.webp" as="image">
+  <link rel="preload" href="/assets/font-2.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="goals.css">
+  <script src="goals.js" defer></script>
+</head>
+<body>
+  <header class="wrap">
+    <div class="top">
+      <a class="home" href="/">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        Ryan Howe
+      </a>
+      <div class="calendar" hidden>
+        <span id="day"></span>
+        <div aria-hidden="true" class="year-line"><i></i></div>
+      </div>
+    </div>
+    <h1>2027 <em>Goals</em></h1>
+  </header>
+
+  <main class="wrap">
+    <section class="collection" aria-label="Goals and progress">
+      <article id="bench" class="goal">
+        <h2>Bench press</h2>
+        <p>One-rep max</p>
+        <div class="art" aria-hidden="true"></div>
+        <div class="stat"><span><b>245</b> lb</span><span class="target">Goal <strong>315 lb</strong></span></div>
+        <div class="track" aria-hidden="true"><i></i></div>
+        <button hidden aria-label="View bench press details" aria-haspopup="dialog"></button>
+      </article>
+      <article id="zetamac" class="goal">
+        <h2>Zetamac</h2>
+        <p>Two-minute mental math best</p>
+        <div class="art" aria-hidden="true"></div>
+        <div class="stat"><span><b>59</b> correct</span><span class="target">Goal <strong>80</strong></span></div>
+        <div class="track" aria-hidden="true"><i></i></div>
+        <button hidden aria-label="View Zetamac scores" aria-haspopup="dialog"></button>
+      </article>
+      <article id="probability" class="goal">
+        <h2>Probability</h2>
+        <p>Unique problems solved</p>
+        <div class="art" aria-hidden="true"></div>
+        <div class="stat"><span><b>1</b> <span class="noun">problem</span></span><span class="target">Goal <strong>200</strong></span></div>
+        <div class="track" aria-hidden="true"><i></i></div>
+        <button hidden aria-label="View probability progress" aria-haspopup="dialog"></button>
+      </article>
+      <article id="contests" class="goal">
+        <h2>Programming contests</h2>
+        <p>Rounds entered in 2027</p>
+        <div class="art" aria-hidden="true"></div>
+        <div class="stat"><span><b>0</b> <span class="noun">rounds</span></span><span class="target">Goal <strong>25</strong></span></div>
+        <div class="track" aria-hidden="true"></div>
+      </article>
+      <article id="books" class="goal">
+        <h2>Reading</h2>
+        <p>Books finished outside of class</p>
+        <div class="art" aria-hidden="true"></div>
+        <div class="stat"><span><b>0</b> <span class="noun">books</span></span><span class="target">Goal <strong>12</strong></span></div>
+        <div class="track" aria-hidden="true"></div>
+      </article>
+      <article id="projects" class="goal">
+        <h2>Ship a project</h2>
+        <p>Build something people use</p>
+        <div class="art" aria-hidden="true"></div>
+        <div class="stat"><span><b>0</b> <span class="noun">projects</span></span><span class="target">Goal <strong>1</strong></span></div>
+        <div class="track" aria-hidden="true"></div>
+      </article>
+    </section>
+    <footer>
+      <span>Ryan Howe <span class="dot">·</span> 2027</span>
+      <span><span id="snapshot">Jan 1 practice snapshot · </span><a href="https://github.com/somehowe/q-prac" rel="noreferrer">Practice log ↗</a></span>
+    </footer>
+  </main>
+
+  <dialog aria-labelledby="detail-title">
+    <div class="sheet">
+      <button class="close" autofocus aria-label="Close details">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <p id="detail-type"></p>
+      <h2 id="detail-title"></h2>
+      <div id="details"></div>
+    </div>
+  </dialog>
+</body>
+</html>
