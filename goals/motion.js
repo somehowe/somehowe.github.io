@@ -1,15 +1,15 @@
 import {cloud} from './cloud.js';
-import {bench} from './bench.js';
+import {bench} from './bench.js?v=4';
 import {run} from './runner.js';
 import {books, contests, probability, projects, zetamac} from './objects.js';
 
 const ice = [59,133,255], warm = [255,152,63];
 const models = {bench,run,books,contests,probability,projects,zetamac};
 const cameras = {
-  bench:       {yaw:.79,  pitch:.19,  height:2.1,  width:3.13, offset:.06, power:1.03, color:ice},
-  run:         {yaw:.22,  pitch:.045, height:2.21, width:3.48, power:1.28, color:[58,156,255]},
-  zetamac:     {yaw:.04,  pitch:0,    height:2.12, width:2.54, power:1.84, color:ice},
-  probability: {yaw:0,    pitch:0,    height:2.12, width:2.82, power:1.96, color:warm},
+  bench:       {yaw:-.86, pitch:.22,  height:1.94, width:2.72, offset:.09, power:.84, color:warm},
+  run:         {yaw:.22,  pitch:.045, height:2.06, width:2.98, power:1.28, color:[58,156,255]},
+  zetamac:     {yaw:.04,  pitch:0,    height:1.98, width:2.54, power:1.84, color:ice},
+  probability: {yaw:0,    pitch:0,    height:2, width:2.82, power:1.96, color:warm},
   contests:    {yaw:-.08, pitch:.02,  height:2.34, width:2.69, power:1.85, color:[61,190,250]},
   books:       {yaw:.19,  pitch:0,    height:2.35, width:2.79, power:1.82, color:[250,161,85]},
   projects:    {yaw:.06,  pitch:.025, height:2.17, width:2.85, power:2.14, color:ice}
@@ -19,19 +19,26 @@ const media = matchMedia('(prefers-reduced-motion: reduce)');
 const pause = document.querySelector('#motion');
 const dialog = document.querySelector('dialog');
 const all = new Map(), visible = new Set();
-let paused = media.matches, raf=0, last=0;
+let paused = media.matches, raf=0, last=0, focused;
+const overlays = [...document.querySelectorAll('dialog')];
+function active(){
+  if(document.hidden || paused)return false;
+  if(dialog.open)return !!focused;
+  return visible.size && !overlays.some(d=>d.open);
+}
 function schedule() {
-  if (!raf && visible.size && !document.hidden && !paused && !dialog.open) {
+  if (!raf && active()) {
     raf=requestAnimationFrame(tick);
   }
 }
 function tick(now) {
   raf=0;
-  if (document.hidden || paused || dialog.open) return;
+  if(!active())return;
   if (now-last >= 32) {
     const dt=Math.min(.075,(now-last)*.001);
     last=now;
-    for(const scene of visible) scene.step(dt);
+    if(dialog.open)focused.step(dt);
+    else for(const scene of visible)scene.step(dt);
   }
   schedule();
 }
@@ -40,12 +47,24 @@ function createScene(canvas,id,ctx) {
   const render=cloud();
   const glow=document.createElement('canvas'), blur=glow.getContext('2d');
   const base=cameras[id], view={...base,ring:4};
-  let image, t=0, yaw=0, pitch=0, drag=null, wasDragged=false;
+  let image, t=id==='bench'?2.12:0, yaw=0, pitch=0, drag=null, wasDragged=false, spin=0;
+  // A sparse field rotates with each sculpture. Keep it separate from the
+  // model sampler so changing the particle density never changes a pose.
+  const scene=(g,t)=>{
+    models[id](g,t,view.weight);
+    for(let i=0;i<480;i++){
+      const a=(i*2.39996+t*.027), radius=.68+g.rand()*1.82;
+      const x=radius*Math.sin(a), y=(g.rand()-.5)*2.35, z=radius*Math.cos(a);
+      const amp=.3*(1-Math.min(1,Math.abs(y))**3)*(i%17===0?2.2:.6);
+      g.dot(x,y,z,amp);
+    }
+  };
   function draw(){
     if (!image) return;
     view.yaw=base.yaw+yaw+.12*Math.sin(t*.5);
     view.pitch=base.pitch+pitch;
-    render(models[id],t,image,view);
+    view.weight=Number(document.querySelector('#bench b').textContent);
+    render(scene,t,image,view);
     ctx.putImageData(image,0,0);
     // Downsample a copy of the light field to give bright points a soft halo.
     blur.clearRect(0,0,glow.width,glow.height);
@@ -57,7 +76,7 @@ function createScene(canvas,id,ctx) {
     ctx.restore();
     canvas.classList.add('ready');
   }
-  function reset() { yaw=0; pitch=0; view.ring=4; draw() }
+  function reset() { yaw=0; pitch=0; spin=0; view.ring=4; draw() }
   function ripple(x,y) {
     if(paused) return;
     view.hx=x; view.hy=y; view.ring=0;
@@ -65,7 +84,7 @@ function createScene(canvas,id,ctx) {
   }
   canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0 || !e.isPrimary) return;
-    drag={x:e.clientX,y:e.clientY,yaw,pitch};
+    spin=0; drag={x:e.clientX,y:e.clientY,yaw,pitch,time:e.timeStamp};
     wasDragged=false;
     canvas.setPointerCapture(e.pointerId);
   });
@@ -74,15 +93,20 @@ function createScene(canvas,id,ctx) {
     const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     if (!wasDragged && Math.hypot(dx,dy)<4) return;
     wasDragged=true;
+    const prev=yaw;
     yaw=drag.yaw+dx*4.6/canvas.clientWidth;
+    spin=Math.min(4,Math.max(-4,(yaw-prev)*1000/Math.max(12,e.timeStamp-drag.time)));
+    drag.time=e.timeStamp;
     pitch=Math.min(.77,Math.max(-.77,drag.pitch+dy*2.3/canvas.clientHeight));
     if(paused) draw();
   });
   canvas.addEventListener('pointerup',e=>{
     if(!drag || !e.isPrimary) return;
+    if(paused || e.timeStamp-drag.time>80)spin=0;
     if(!wasDragged) ripple(e.offsetX*canvas.width/canvas.clientWidth,e.offsetY*canvas.height/canvas.clientHeight);
     drag=null;
   });
+  canvas.addEventListener("pointercancel",()=>{drag=null;spin=0});
   canvas.addEventListener('lostpointercapture',()=>{drag=null});
   canvas.addEventListener('dblclick',reset);
   canvas.addEventListener('keydown',e=>{
@@ -98,7 +122,7 @@ function createScene(canvas,id,ctx) {
   });
   return {
     resize(rect){
-      const scale=Math.min(Math.max(1.4,devicePixelRatio || 1),2,690/rect.width);
+      const scale=Math.min(Math.max(1.6,devicePixelRatio || 1),2,820/rect.width);
       if(!rect.width || !rect.height) return;
       canvas.width=Math.round(rect.width*scale); canvas.height=Math.round(rect.height*scale);
       glow.width=Math.ceil(canvas.width/8); glow.height=Math.ceil(canvas.height/8);
@@ -108,6 +132,7 @@ function createScene(canvas,id,ctx) {
     },
     step(dt) {
       t+=dt;
+      if(!drag && Math.abs(spin)>.005) {yaw+=spin*dt; spin*=Math.exp(-dt*4)}
       if(view.ring<3) view.ring+=dt*3;
       draw();
     }
@@ -144,6 +169,7 @@ function setPaused(value) {
   pause.setAttribute('aria-label',paused?'Play animations':'Pause animations');
   pause.title=pause.getAttribute('aria-label');
   pause.classList.toggle('paused',paused);
+  document.body.classList.toggle('still',paused);
   schedule();
 }
 if(all.size) {
@@ -152,7 +178,25 @@ if(all.size) {
   setPaused(paused);
   pause.addEventListener('click',()=>setPaused(!paused));
   media.addEventListener('change',()=>setPaused(media.matches));
-  dialog.addEventListener('close',schedule);
+  for(const modal of overlays)modal.addEventListener('close',schedule);
   document.addEventListener('visibilitychange',schedule);
   window.addEventListener('pageshow',schedule);
 }
+
+// A single enlarged model replaces the whole background loop in detail view.
+const stage=dialog.querySelector('.sculpture');
+const fit=new ResizeObserver(entries=>focused?.resize(entries[0].contentRect));
+fit.observe(stage);
+function spotlight(id){
+  const source=document.querySelector('#'+id+' canvas');
+  if(!source)return;
+  const canvas=source.cloneNode(false);
+  const ctx=canvas.getContext('2d');
+  focused=createScene(canvas,id,ctx);
+  stage.replaceChildren(canvas);
+  focused.resize(stage.getBoundingClientRect());
+  schedule();
+}
+document.addEventListener('sculpture',e=>spotlight(e.detail));
+if(dialog.open && dialog.dataset.goal)spotlight(dialog.dataset.goal);
+dialog.addEventListener('close',()=>{focused=null;stage.replaceChildren()});

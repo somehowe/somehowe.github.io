@@ -59,12 +59,21 @@ function seat(g){
   }
 }
 
-function bar(g,x,y) {
+function bar(g,x,y,weight) {
+  let remaining=(weight-45)/2, offset=.674;
+  const load=[];
+  for (const lb of [45,35,25,10,5,2.5,1.25]) {
+    const width=.02+.032*Math.sqrt(lb/45);
+    while(remaining>=lb && offset+width<1.08){
+      load.push([offset+width/2,.065+.157*Math.sqrt(lb/45),width]);
+      remaining-=lb;
+      offset+=width+.013;
+    }
+  }
   g.tube([x,y,-1.09],[x,y,1.09],.014,.014,1600,1.12);
   for(const side of [-1,1]){
     g.tube([x,y,side*.645],[x,y,side*1.09],.025,.025,425,.96);
-    // A pair of full-size plates and the smaller ten on each sleeve.
-    for(const [z,r,w] of [[.70,.222,.052],[.766,.222,.052],[.828,.142,.033]]) {
+    for(const [z,r,w] of load) {
       const center=side*z;
       g.tube([x,y,center-w/2],[x,y,center+w/2],r,r,470,1.1);
       for(let i=0;i<460;i++){
@@ -74,7 +83,7 @@ function bar(g,x,y) {
     }
   }
 }
-export function bench(g,t) {
+export function bench(g,t,weight=245) {
   const phase=(t/3.65+.24)%1;
   const f=phase<.48 ? 1-phase/.48 : Math.max(0,Math.min(1,(phase-.53)/.35));
   const lift=.5-.5*cos(PI*f);
@@ -92,5 +101,5 @@ export function bench(g,t) {
     g.tube(joint,hand,.055,.031,790,1.01);
     g.ball(hand,[.046,.049,.04],210,1.1);
   }
-  bar(g,x,y);
+  bar(g,x,y,weight);
 }

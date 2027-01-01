@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RH8VIG/FdLU3l7QmCccBdzpWn4HTlkywOAY0ILtfNRc='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d2RDcBMzGTUs57fhF46B3UjR44xVR6MOgRt89G70kTw='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -230,6 +230,157 @@ input::placeholder,textarea::placeholder{color:#888f9e}
  .item{font-size:13px}#xActions button{font-size:13px}.item{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* The same date drives the list, review and year view. */
+#habits,#review,#challenge,#log{scroll-margin-top:14px}
+#review{display:flex;flex-direction:column;container-type:inline-size;
+ background:radial-gradient(ellipse 90% 65% at 95% -22%,#7f543950,transparent),linear-gradient(150deg,#191a21ed,#0f1219 85%)}
+#review h2{font-size:clamp(21px,6cqw,27px)}
+#review .nav{gap:6px}
+#review .nav button{height:34px}
+#weekRange{font:14px var(--display);letter-spacing:-.015em}
+#weekNav{margin:8px 0}
+#weekToday{padding:4px 6px}
+#weekToday:disabled{opacity:.52}
+#openChallenge,#openWeek{font-size:13px;padding:0 12px;min-height:36px;letter-spacing:-.01em}
+#openChallenge{color:var(--gold);gap:7px;border-color:#ffcd9938;background:#ffcd9909}
+#openChallenge svg{width:15px;height:15px;fill:currentColor;stroke:none}
+#reviewGrid{flex:1;display:grid;grid-auto-rows:minmax(30px,auto);align-content:start}
+.weekLine{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,minmax(0,7.3%)) 38px;text-align:left;align-items:stretch;min-width:0}
+.weekLine button{min-width:0}
+.weekLine>span,.weekLine>button{display:flex;align-items:center}
+.weekLine .reviewName{font-size:13px;gap:8px;overflow-wrap:anywhere;line-height:1.3;padding:5px 5px 5px 0;letter-spacing:-.015em}
+.weekLine .reviewName svg{width:15px;height:15px;color:var(--tint)}
+.weekLine .score{font:12px var(--mono);color:#b3bac8;justify-content:flex-end;letter-spacing:-.02em}
+.weekLine .met{color:var(--tint)}
+.weekHeading{font:11px var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.weekHeading .period{color:var(--gold);font-size:11px;gap:9px}
+.weekHeading .period small{font-size:11px;color:#b5bac6;letter-spacing:-.02em}
+.weekHeading+.weekLine{margin-top:1px}
+.weekLine+.weekHeading{margin-top:9px;border-top:1px solid var(--line);padding-top:5px}
+.weekHeading button{flex-direction:column;justify-content:center;gap:2px;padding:4px 0;min-height:34px}
+.weekHeading button:not(:disabled):hover,.weekHeading button:focus-visible{background:#ffffff0f;color:white}
+.weekHeading button span{font-size:12px;color:#e4e5eb}
+.weekHeading button[aria-pressed=true]{color:var(--gold);background:#ffcd9914;border-radius:6px 6px 0 0}
+.weekHeading button[aria-pressed=true] span{color:inherit}
+.weekHeading .letter{justify-content:center}
+.slot{justify-content:center;min-height:28px}
+.slot:before{content:"";width:11px;height:11px;border-radius:50%;background:#363b47}
+.slot.future:before{background:none;border:1px solid #ffffff18;width:9px;height:9px}
+.slot.na:before{background:#ffffff19;height:1px;width:7px;border-radius:0}
+.slot.selected{background:#ffcd990a}
+.slot.hit:before{background:var(--tint);box-shadow:0 0 12px color-mix(in srgb,var(--tint) 25%,transparent)}
+.weekLine:last-child .slot.selected,.weekLine:has(+.weekHeading) .slot.selected{border-radius:0 0 6px 6px}
+button.weekLine{width:100%;border-radius:7px}
+button.weekLine:focus-visible,button.weekLine:hover{background:#ffffff08;color:var(--tint)}
+#reviewFoot{margin-top:13px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:#b0b6c4}
+#reviewFoot button,.inlineLink{min-height:32px;gap:4px;font-size:13px;color:var(--gold)}
+#reviewFoot svg,.inlineLink svg{width:15px;height:15px}
+.inlineLink:hover,#reviewFoot button:hover{color:#fff}
+#reviewFoot button{white-space:nowrap}
+#challenge .kicker{margin-right:auto}
+#challenge h2{font-size:29px}
+#calendar button{min-height:36px}
+.pastDate{color:var(--gold)}
+.goalActions{flex-wrap:wrap;gap:12px}
+.goalActions .inlineLink{margin-right:4px}
+.item .streak{font:11px var(--mono);letter-spacing:-.01em;color:#bac2d0;white-space:nowrap}
+#logHead{flex-wrap:wrap;gap:12px}
+#logFilter{width:min(100%,260px);font-size:14px;padding:10px 28px 10px 12px;text-overflow:ellipsis}
+#summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0;border-block:1px solid var(--line);padding:18px 0}
+#summary>div{min-width:0;display:flex;flex-direction:column;gap:3px;border-left:1px solid var(--line);padding:0 18px}
+#summary>div:first-child{padding:0;border:0}
+#summary .num{font:26px/1.2 var(--display);letter-spacing:-.04em;color:#f4f3ef}
+#summary .num small{color:#a5aab4;font:13px var(--mono);letter-spacing:0}
+#summary>div:first-child .num{color:var(--tint)}
+#summary .caption{color:#b6bac6;font-size:13px}
+#log .level1{background:color-mix(in srgb,var(--tint) 35%,#1c1f28)}
+#log .level2{background:color-mix(in srgb,var(--tint) 70%,#1c1f28)}
+#log .level3{background:var(--tint)}
+#log .active{outline-color:var(--tint)}
+#log .miniHeading{grid-column:1/-1;margin:0 0 2px;display:flex;align-items:center;justify-content:space-between;background:none;min-height:26px}
+#log .miniHeading:before{display:none}
+#log .miniHeading span:last-child{font:11px var(--mono);color:var(--tint)}
+#log .miniHeading .kicker{margin:0}
+#log .miniHeading:enabled:hover span:first-child{color:var(--tint)}
+#log .mini button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#log .miniHeading:disabled{opacity:.72}
+#logFoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:18px;align-items:center}
+#logHint{max-width:72ch}
+#logFoot button{color:var(--gold);min-height:36px}
+.focusMonth{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:18px 0}
+.focusMonth>*{display:grid;place-items:center;font:13px var(--mono);color:var(--muted)}
+.focusMonth button{aspect-ratio:1;border-radius:10px;background:#202530;color:#ebecf2;position:relative}
+.focusMonth button.hasEntry{background:color-mix(in srgb,var(--tint) 18%,#191c26);color:var(--tint)}
+.focusMonth button.hasEntry:after{content:"";background:var(--tint);width:4px;height:4px;position:absolute;bottom:8%;border-radius:50%}
+.focusMonth button.highlighted{outline:1px solid var(--tint);outline-offset:1px}
+.focusMonth button:enabled:hover{background:#ffffff23}
+.focusMonth button:disabled{opacity:.42}
+#journalList{margin-top:16px}
+#journalList .journalEntry{width:100%;display:block;text-align:left;border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere;line-height:1.5}
+#journalList .journalEntry:hover{color:var(--gold)}
+#journalList .entryDate{margin-bottom:4px;display:block;color:var(--gold);font:12px var(--mono)}
+#journalSearch{font-size:16px;margin-top:14px}
+#journalToggle{margin-top:14px}
+#journalToggle button{flex:1}
+#dateInput,#logFilter{cursor:pointer}
+@media(max-width:1040px){
+ .panels{grid-template-columns:1.12fr 1fr}
+}
+@media(max-width:810px){
+ .panels{grid-template-columns:1fr}
+ #logFilter{font-size:16px}
+ #summary .num{font-size:23px}
+ #summary>div{padding:0 12px}
+}
+@media(max-width:620px){
+ #logFilter{width:100%}
+ #summary{grid-template-columns:1fr 1fr;row-gap:16px;padding:14px 0;margin:15px 0}
+ #summary>div:nth-child(3){padding:0;border:0}
+ #summary .caption{font-size:12px}
+ #summary .num{font-size:22px}
+ #summary .num small{font-size:11px}
+ #logFoot{gap:3px}
+ .goalActions{width:100%;justify-content:space-between;gap:6px}
+ .goalActions .inlineLink{font-size:12px;margin-right:auto}
+ #addGoal,#publicUpdate{padding-inline:9px;font-size:12px}
+ #addGoal{gap:5px}
+ .goal{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:15px 17px;gap:8px 14px}
+ .goal .between,.goal .bar{grid-column:1/-1}
+ .goal .metric{margin-top:0;max-width:120px;text-align:right;overflow-wrap:anywhere}
+ .goal .value{font-size:21px}
+ .goal .small{font-size:11px}
+ .goal .goalName{font-size:15px}
+ #challenge h2{font-size:25px}
+ .item .streak{font-size:10px}
+ .item{gap:9px}
+}
+.goalName{font:18px/1.37 var(--display);letter-spacing:-.025em}
+@container(max-width:390px){
+ .weekLine{grid-template-columns:minmax(0,1fr) repeat(7,minmax(0,7.35%)) 33px}
+ .weekLine .reviewName{gap:5px;font-size:12px}
+ .weekLine .reviewName svg{width:13px;height:13px}
+ .weekHeading .period{gap:6px;font-size:10px}
+ .weekHeading .period small{font-size:10px}
+ .weekLine .score{font-size:11px}
+ .slot:before{width:10px;height:10px}
+ .slot.future:before{width:8px;height:8px}
+ #openChallenge{font-size:12px;padding:0 9px}
+ #reviewFoot{font-size:11px}
+ #reviewFoot button{font-size:12px}
+}
+@container(max-width:320px){
+ .weekLine .reviewName svg{display:none}
+ .weekLine .reviewName{font-size:11px;letter-spacing:-.01em}
+ .weekLine .score{font-size:10px}
+ .weekLine{grid-template-columns:minmax(0,1fr) repeat(7,minmax(0,7.25%)) 28px}
+ .weekHeading .period{gap:5px}
+ .weekHeading button{font-size:10px}
+ #reviewFoot button,#openChallenge{font-size:11px}
+ #review h2{font-size:20px}
+}
+@media(max-width:375px){
+ #orbit{right:-10px}
+}
 </style>
 </head>
 <body>
@@ -285,10 +436,28 @@ input::placeholder,textarea::placeholder{color:#888f9e}
           <input id="highlight" aria-label="Highlight of the selected day" placeholder="One thing worth remembering today…" maxlength="500" autocomplete="off">
         </label>
       </section>
-      <section class="panel" id="challenge">
+      <section class="panel" id="review" aria-labelledby="reviewTitle">
         <div class="between">
-          <div class="kicker">January challenge</div>
+          <h2 id="reviewTitle">Week in review</h2>
+          <button class="btn" id="openChallenge" aria-controls="challenge" aria-label="Open January challenge on X">January on <svg  viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.3 8.35L23.29 22h-6.73l-5.27-6.9L5.25 22H2.14l7.7-8.8L1.6 2h6.9l4.77 6.3L18.9 2Zm-1.1 17.96h1.86L7.49 3.93H5.5z"/></svg></button>
+        </div>
+        <div class="between" id="weekNav">
+          <span id="weekRange" aria-live="polite"></span>
+          <div class="row nav">
+            <button class="icon" id="weekBack" aria-label="Previous week" data-symbol="back"></button>
+            <button id="weekToday">This week</button>
+            <button class="icon" id="weekNext" aria-label="Next week" data-symbol="next"></button>
+          </div>
+        </div>
+        <div id="reviewGrid"></div>
+        <div class="between" id="reviewFoot"><span id="reviewPrompt"></span>
+          <button id="weekHighlights" class="row">Highlights <span data-symbol="arrow"></span></button>
+        </div>
+      </section>
+      <section class="panel" id="challenge" hidden>
+        <div class="between">
           <svg id="xMark" viewBox="0 0 24 24" aria-label="X" role="img"><path d="M18.9 2H22l-7.3 8.35L23.29 22h-6.73l-5.27-6.9L5.25 22H2.14l7.7-8.8L1.6 2h6.9l4.77 6.3L18.9 2Zm-1.1 17.96h1.86L7.49 3.93H5.5z"/></svg>
+          <div class="kicker">January</div><button class="btn" id="openWeek" aria-controls="review"><span data-symbol="back"></span>Week in review</button>
         </div>
         <h2>31 days on X</h2>
         <p class="small"><span id="postedCount" aria-live="polite"></span> · Share what I built or learned.</p>
@@ -303,15 +472,19 @@ input::placeholder,textarea::placeholder{color:#888f9e}
     <section aria-labelledby="goalsTitle">
       <div class="between sectionHead">
         <div class="row" style="flex-wrap:wrap;gap:6px 15px"><h2 id="goalsTitle">Yearly goals</h2><span class="small" id="goalCount"></span></div>
-        <div class="actions"><button id="publicUpdate" class="btn">Public update</button>
+        <div class="actions goalActions"><a class="row inlineLink" href="/goals/" target="_blank" rel="noopener noreferrer">Public page <span data-symbol="arrow"></span></a>
+          <button id="publicUpdate" class="btn">Public update</button>
           <button id="addGoal" class="btn"><span data-symbol="plus"></span>Add goal</button></div>
       </div>
       <div class="goals" id="goals"></div>
     </section>
     <section class="panel" id="log">
-      <div class="between"><h2>Year at a glance</h2><span class="small" id="logCount"></span></div>
+      <div class="between" id="logHead"><h2>Year at a glance</h2>
+        <select id="logFilter" aria-label="Filter history by habit"></select>
+      </div>
+      <div id="summary" aria-live="polite"></div>
       <div id="months" aria-label="Daily activity"></div>
-      <p class="small" style="margin-top:18px">Brighter days have more check-ins. Select a day to revisit it.</p>
+      <div id="logFoot"><p class="small" id="logHint"></p><button id="allHighlights" class="row inlineLink">All highlights <span data-symbol="arrow"></span></button></div>
     </section>
   </main>
   <footer class="between"><span>Highlights and drafts stay on this device. Export a backup to keep them.</span><button id="backup">Export backup</button></footer>
@@ -329,6 +502,7 @@ function drawOrbit(canvas, fraction) {
   canvas.width = Math.round(540 * dpi);
   canvas.height = Math.round(310 * dpi);
   const ctx = canvas.getContext('2d'), tau = Math.PI * 2;
+  if(!ctx)return;
   ctx.setTransform(dpi, 0, 0, dpi, canvas.width / 2, canvas.height / 2);
 
   function moon() {
@@ -650,6 +824,8 @@ function renderHabits(){
   $('daily').setAttribute('aria-pressed',!weekly);
   $('weekly').setAttribute('aria-pressed',weekly);
   $('dateText').textContent=format(day);
+  $('dateText').classList.toggle('pastDate',day!==today);
+  renderReview();
   $('dateInput').max=iso(today);$('dateInput').value=iso(day);
   $('today').textContent=actual<1?'Jan 1':actual>365?'Dec 31':'Today';
   $('back').disabled=day===1;$('next').disabled=day===today;
@@ -658,14 +834,12 @@ function renderHabits(){
   let total=0,done=0;
   $('habitRows').innerHTML=list.map(h=>{
     const checked=checks.includes(h.id);
-    const target=Math.min(h.week||1,weekEnd(day)-weekStart(day)+1);
-    let n=0;
-    if(weekly){
-      for(let d=weekStart(day);d<=weekEnd(day);d++)if(entry(d).checks.includes(h.id))n++;
-    }else n=Number(checked);
+    const target=targetFor(h,day);
+    const n=weekly?weekChecks(h,day):Number(checked);
     total+=target;done+=Math.min(target,n);
     const pips=h.week?'<span class="pips" aria-hidden="true">'+series(target,i=>'<b class="'+(i<n?'hit':'')+'"></b>')+'</span>':'';
-    const freq=h.week?' <span class="count">'+n+'/'+target+'</span>':'';
+    const streak=!h.week&&day===today?consistency(h).current:0;
+    const freq=h.week?' <span class="count">'+n+'/'+target+'</span>':streak>1?'<span class="streak">'+streak+'-day streak</span>':'';
     return '<button data-check="'+h.id+'" aria-pressed="'+checked+'" class="item '+(checked?'done':'')+'"><span class="badge" style="--tint:'+tones[h.tone]+'">'+icon(h.symbol)+'</span><span class="name">'+esc(h.name)+importNote(h)+'</span>'+pips+freq+'<span class="check">'+icon('check')+'</span></button>';
   }).join('')||'<button class="btn" id="emptyHabits">Add a habit</button>';
   if($('emptyHabits'))$('emptyHabits').onclick=()=>editHabit(-1);
@@ -701,6 +875,7 @@ function renderCalendar(){
   });
   $('calendar').innerHTML=['M','T','W','T','F','S','S'].map(x=>'<span class="label">'+x+'</span>').join('')+cells;
   $('postedCount').textContent=posts+' / 31 posted';
+  $('openChallenge').title=posts+' of 31 days posted on X';
   const e=entry(jan);
   $('draft').innerHTML=icon('pencil')+(e.draft.trim()?'Edit draft':'Draft post');
   $('mark').innerHTML=icon('check')+(e.posted?'Posted':'Mark posted');
@@ -755,7 +930,7 @@ function renderGoals(){
     const tint=tones[tintByArea.get(g.area)??(i%tones.length)];
     return '<button class="goal panel" data-goal="'+i+'" style="--tint:'+tint+'">'+
       '<span class="between"><span class="kicker">'+esc(g.area)+'</span><span class="edit">'+icon(pct===100?'check':'pencil')+'</span></span>'+
-      '<span style="font:18px/1.37 var(--display);letter-spacing:-.025em">'+esc(g.name)+'</span>'+
+      '<span class="goalName">'+esc(g.name)+'</span>'+
       '<span class="metric"><span class="value">'+pretty(g.value,g.unit)+'</span> <span class="small"> / '+pretty(g.target,g.unit)+'</span></span>'+
       '<span class="bar"><i style="width:'+pct+'%"></i></span></button>';
   }).join('');
@@ -883,26 +1058,216 @@ const months=Array.from({length:12},(_,m)=>{
   const start=(Date.UTC(2027,m,1)-epoch)/ms+1;
   return {start,n:new Date(Date.UTC(2027,m+1,0)).getUTCDate(),col:(date(start).getUTCDay()+6)%7+1};
 });
-const tags=Array.from({length:365},(_,i)=>format(i+1));
-function renderLog(){
-  let logged=0;
-  const daily=Math.max(1,state.habits.filter(h=>!h.week).length);
-  $('months').innerHTML=months.map(({start,n,col})=>'<div class="mini"><span class="kicker">'+monthFormat.format(date(start))+'</span>'+
-    series(n,i=>{
-      const d=start+i, e=entry(d), score=e.checks.length+Number(e.posted)+Number(!!e.note.trim());
-      if(score)logged++;
-      const label=tags[d-1]+', '+score+(score===1?' check-in':' check-ins');
-      const level=Math.min(3,Math.ceil(3*score/daily));
-      return '<button class="level'+level+(d===day?' active':'')+'" aria-label="'+label+'" title="'+label+'" data-day="'+d+'" '+
-        (d>today?'disabled ':'')+(i===0?'style="grid-column-start:'+col+'"':'')+'></button>';
-    })+'</div>').join('');
-  $('logCount').textContent=logged+' / 365 days logged';
+// Summaries only read the same day records as the checklist. Never project note text into sync.
+const weekdayLetters=['M','T','W','T','F','S','S'];
+const shortNames=['Sleep','Quant practice','Coding','Reading','Plan tomorrow','Exercise','Friends','Call family','Sunday review'];
+const reviewingWeek=d=>[weekStart(d),Math.min(weekEnd(d),today)];
+function targetFor(h,d){return Math.min(h.week||1,weekEnd(d)-weekStart(d)+1)}
+function checkedOn(h,d){return !!state.entries[d]?.checks.includes(h.id)}
+function weekChecks(h,d){
+  const [first,last]=reviewingWeek(d);
+  let n=0;
+  for(let i=first;i<=last;i++)if(checkedOn(h,i))n++;
+  return n;
 }
-$('months').onclick=e=>{
-  const b=e.target.closest('[data-day]');if(!b)return;
-  selectDay(+b.dataset.day);
+function weekLabel(d){
+  const a=date(weekStart(d)), b=date(weekEnd(d));
+  return monthFormat.format(a)+' '+a.getUTCDate()+'–'+(a.getUTCMonth()===b.getUTCMonth()?'':monthFormat.format(b)+' ')+b.getUTCDate();
+}
+function seeDay(d,h){
+  if(h)h=state.habits.find(item=>item.id===h.id);
+  weekly=!!h?.week;
+  selectDay(d);
+  const target=h?document.querySelector('[data-check="'+h.id+'"]'):$('daily');
   $('habits').scrollIntoView({block:'start'});
-  $('daily').focus({preventScroll:true});
+  target.focus({preventScroll:true});
+  if(h)target.scrollIntoView({block:'nearest'});
+}
+function showReview(show=true){
+  $('challenge').hidden=show;
+  $('review').hidden=!show;
+  (show?$('openChallenge'):$('openWeek')).focus({preventScroll:true});
+}
+$('openChallenge').onclick=()=>showReview(false);
+$('openWeek').onclick=()=>showReview();
+$('weekBack').onclick=()=>selectDay(day-7);
+$('weekNext').onclick=()=>selectDay(day+7);
+$('weekToday').onclick=()=>selectDay(today);
+$('reviewGrid').onclick=ev=>{
+  const d=ev.target.closest('[data-weekday]'), row=ev.target.closest('[data-history]');
+  if(d)seeDay(+d.dataset.weekday);
+  if(row){
+    $('logFilter').value=row.dataset.history;
+    renderLog();
+    $('log').scrollIntoView({block:'start'});
+    $('logFilter').focus({preventScroll:true});
+  }
+};
+function renderReview(){
+  const [start,end]=reviewingWeek(day);
+  const offset=day-(date(day).getUTCDay()+6)%7;
+  const active=weekStart(today)===start;
+  $('weekRange').textContent=weekLabel(day);
+  $('weekBack').disabled=start===1;
+  $('weekNext').disabled=$('weekToday').disabled=active;
+  const days=weekdayLetters.map((_,i)=>offset+i);
+  const header=days.map((d,i)=>{
+    const outside=d<1||d>365;
+    return '<button data-weekday="'+d+'" aria-pressed="'+(d===day)+'" aria-label="'+(outside?'Outside 2027':format(d))+'" '+(outside||d>today?'disabled':'')+'>'+
+      weekdayLetters[i]+'<span>'+(outside?'·':date(d).getUTCDate())+'</span></button>';
+  }).join('');
+  const rows=[false,true].map(isWeek=>{
+    const group=state.habits.filter(h=>!!h.week===isWeek);
+    if(!group.length)return '';
+    let count=0;
+    const data=group.map(h=>{
+      const n=weekChecks(h,day), goal=h.week?targetFor(h,day):end-start+1;
+      count+=h.week?Number(n>=goal):n;
+      const index=initialHabits.findIndex(([,label],i)=>h.id==='h'+i&&h.name===label);
+      const name=index<0?h.name:shortNames[index];
+      const desc=h.name+', '+n+' of '+goal+' this week. View history';
+      const cells=days.map(d=>{
+        const cls=d<1||d>365?'na':d>today?'future':checkedOn(h,d)?'hit':'';
+        return '<span class="slot '+cls+(d===day?' selected':'')+'" aria-hidden="true"></span>';
+      }).join('');
+      return '<button class="weekLine" data-history="'+h.id+'" style="--tint:'+tones[h.tone]+'" aria-label="'+esc(desc)+'" title="'+esc(desc)+'">'+
+        '<span class="reviewName">'+icon(h.symbol)+esc(name)+'</span>'+cells+'<span class="score '+(n>=goal?'met':'')+'">'+n+'/'+goal+'</span></button>';
+    }).join('');
+    const n=group.length*(isWeek?1:end-start+1);
+    const title=isWeek?'Weekly':'Daily';
+    const detail=isWeek?count+' of '+n+' weekly targets met':count+' of '+n+' daily check-ins through '+format(end);
+    return '<div class="weekHeading weekLine"><span class="period" title="'+detail+'" aria-label="'+detail+'">'+title+' <small>'+count+'/'+n+(isWeek?' met':'')+'</small></span>'+
+      (!isWeek||!state.habits.some(h=>!h.week)?header:weekdayLetters.map(letter=>'<span class="letter" aria-hidden="true">'+letter+'</span>').join(''))+'</div>'+data;
+  }).join('');
+  $('reviewGrid').innerHTML=rows||'<p class="small">Add a habit to see your week here.</p>';
+  $('reviewPrompt').textContent=rows?'Select a habit for its history.':'';
+}
+function openHighlights(weekOnly=true){
+  modal('Highlights','<p class="small">Only on this device. Select an entry to edit it.</p>'+
+    '<div id="journalToggle" class="switch" role="group" aria-label="Show highlights for"><button id="notesWeek">'+weekLabel(day)+'</button><button id="notesYear">All year</button></div>'+
+    '<input id="journalSearch" type="search" placeholder="Search highlights" aria-label="Search highlights" autocomplete="off">'+
+    '<div id="journalList"></div><div class="actions"><button id="addNote" class="btn primary">Write for '+format(day)+'</button></div>');
+  const notes=Object.entries(state.entries).filter(([d,e])=>+d<=today&&e.note.trim()).reverse();
+  function draw(){
+    const q=$('journalSearch').value.trim().toLowerCase();
+    $('notesWeek').setAttribute('aria-pressed',weekOnly);
+    $('notesYear').setAttribute('aria-pressed',!weekOnly);
+    const visible=notes.filter(([d,e])=>(!weekOnly||(+d>=weekStart(day)&&+d<=weekEnd(day)))&&
+      (!q||(format(+d)+' '+e.note).toLowerCase().includes(q)));
+    $('journalList').innerHTML=visible.map(([d,e])=>'<button class="journalEntry" data-note="'+d+'"><span class="entryDate">'+format(+d)+'</span>'+esc(e.note)+'</button>').join('')||
+      '<p class="small">'+(q?'No matching highlights.':weekOnly?'No highlights for this week yet.':'No highlights saved on this device yet.')+'</p>';
+    $('addNote').textContent=(entry(day).note.trim()?'Edit ':'Write for ')+format(day);
+  }
+  function edit(d){
+    closeModal();selectDay(d);
+    $('highlight').focus();
+    $('highlight').scrollIntoView({block:'center'});
+  }
+  $('notesWeek').onclick=()=>{weekOnly=true;draw()};
+  $('notesYear').onclick=()=>{weekOnly=false;draw()};
+  $('journalSearch').oninput=draw;
+  $('journalList').onclick=ev=>{const button=ev.target.closest('[data-note]');if(button)edit(+button.dataset.note)};
+  $('addNote').onclick=()=>edit(day);
+  draw();
+}
+$('weekHighlights').onclick=()=>openHighlights();
+$('allHighlights').onclick=()=>openHighlights(false);
+
+// A still-open day or week can extend a streak, but cannot break one.
+function consistency(h,activity){
+  let total=0, best=0, current=0, met=0;
+  const through=Math.min(365,Math.max(0,actual));
+  for(let d=1;d<=through;){
+    const last=h?.week?weekEnd(d):d;
+    const hit=h?.week?weekChecks(h,d)>=targetFor(h,d):h?checkedOn(h,d):!!activity[d];
+    if(hit){current++;met++}else if(last<actual)current=0;
+    best=Math.max(best,current);
+    total++;
+    d=last+1;
+  }
+  return {total,met,best,current};
+}
+function selectedHabit(){return state.habits.find(h=>h.id===$('logFilter').value)}
+function activityOn(d,h){
+  if(d>today)return 0;
+  if(h)return Number(checkedOn(h,d));
+  const e=state.entries[d];
+  return e?e.checks.length+Number(e.posted)+Number(!!e.note.trim()):0;
+}
+const labels=Array.from({length:365},(_,i)=>format(i+1));
+let filterOptions;
+function dayLabel(d,h,n){
+  return labels[d-1]+(d>today?'':h?', '+h.name+(n?' completed':' unchecked'):', '+n+(n===1?' check-in':' check-ins'));
+}
+function renderLog(){
+  const h=selectedHabit(), chosen=h?.id||'';
+  const options='<option value="">All activity</option>'+state.habits.map(h=>'<option value="'+h.id+'">'+esc(h.name)+'</option>').join('');
+  if(filterOptions!==options){
+    $('logFilter').innerHTML=options;
+    filterOptions=options;
+    $('logFilter').value=chosen;
+  }
+  $('log').style.setProperty('--tint',h?tones[h.tone]:tones[0]);
+  const daily=Math.max(1,state.habits.filter(h=>!h.week).length);
+  const activity=Array.from({length:366},(_,d)=>activityOn(d,h));
+  const {total,met,best,current}=consistency(h,activity);
+  const units=h?.week?'week':'day';
+  const length=n=>n+' <small>'+units+(n===1?'':'s')+'</small>';
+  const stat=(label,value)=>'<div><span class="num">'+value+'</span><span class="caption">'+label+'</span></div>';
+  $('summary').innerHTML=stat(h?.week?'Weeks on target':h?'Days completed':'Days logged',met+' <small>/ '+total+'</small>')+
+    (h&&!h.week?stat('Completion rate',total?Math.round(met/total*100)+'%':'—'):
+      stat(h?'Check-ins':'Total check-ins',activity.reduce((a,b)=>a+b,0).toLocaleString('en-US')))+
+    stat('Current streak',length(current))+stat('Best streak',length(best));
+  $('months').innerHTML=months.map(({start,n,col},m)=>{
+    const month=monthFormat.format(date(start)), count=activity.slice(start,start+n).filter(Boolean).length;
+    const heading='<button class="miniHeading" data-month="'+m+'" aria-label="Open '+month+', '+count+' days logged" '+(start>today?'disabled':'')+'><span class="kicker">'+month+'</span><span>'+(start<=today?count:'')+'</span></button>';
+    return '<div class="mini">'+heading+series(n,i=>{
+      const d=start+i, score=activity[d], label=esc(dayLabel(d,h,score));
+      const level=h?(score?3:0):Math.min(3,Math.ceil(3*score/daily));
+      return '<button class="level'+level+(d===day?' active':'')+'" aria-label="'+label+'" title="'+label+'" data-day="'+d+'" tabindex="'+(d===day?0:-1)+'" '+
+        (d>today?'disabled ':'')+(i===0?'style="grid-column-start:'+col+'"':'')+'></button>';
+    })+'</div>';
+  }).join('');
+  $('logHint').textContent=(h?(h.week?'Weeks count when you reach your target. ':'Each lit day is one check-in. '):'Brighter days have more check-ins. ')+
+    'An unfinished '+units+' won’t break your streak until it ends. Select a month to zoom in.';
+}
+function openMonth(m){
+  const h=selectedHabit(), {start,n,col}=months[m];
+  const title=date(start).toLocaleString('en-US',{month:'long',timeZone:'UTC'});
+  const grid='<div class="focusMonth" style="--tint:'+(h?tones[h.tone]:tones[0])+'">'+weekdayLetters.map(w=>'<span>'+w+'</span>').join('')+
+    series(n,i=>{
+      const d=start+i,score=activityOn(d,h);
+      return '<button data-zoom="'+d+'" aria-label="'+esc(dayLabel(d,h,score))+'" class="'+(score?'hasEntry ':'')+(d===day?'highlighted':'')+'" '+
+        (d>today?'disabled ':'')+(i===0?'style="grid-column-start:'+col+'"':'')+'>'+(i+1)+'</button>';
+    })+'</div>';
+  modal(title,'<div class="small">'+esc(h?.name||'All activity')+'</div>'+grid+
+    '<div class="between"><button class="icon" id="prevMonth" aria-label="Previous month">'+icon('back')+'</button><span class="small">Select a day to revisit it.</span>'+
+    '<button class="icon" id="nextMonth" aria-label="Next month">'+icon('next')+'</button></div>');
+  $('prevMonth').disabled=m===0;
+  $('nextMonth').disabled=m===11||months[m+1].start>today;
+  $('prevMonth').onclick=()=>{openMonth(m-1);$('prevMonth').focus()};
+  $('nextMonth').onclick=()=>{openMonth(m+1);$('nextMonth').focus()};
+  document.querySelector('.focusMonth').onclick=e=>{
+    const b=e.target.closest('[data-zoom]');if(!b)return;
+    closeModal();seeDay(+b.dataset.zoom,h);
+  };
+}
+$('logFilter').onchange=renderLog;
+$('months').onclick=e=>{
+  const b=e.target.closest('[data-day]'), m=e.target.closest('[data-month]');
+  if(m)openMonth(+m.dataset.month);
+  if(b)seeDay(+b.dataset.day,selectedHabit());
+};
+$('months').onkeydown=e=>{
+  const b=e.target.closest('[data-day]');
+  if(!b)return;
+  const by={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7};
+  if(!Object.hasOwn(by,e.key))return;
+  e.preventDefault();
+  const d=Math.min(today,bound(+b.dataset.day+by[e.key]));
+  b.tabIndex=-1;
+  const next=document.querySelector('[data-day="'+d+'"]');
+  next.tabIndex=0;next.focus();
 };
 function backup(){
   const href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
