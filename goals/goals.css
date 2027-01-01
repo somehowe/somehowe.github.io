@@ -138,17 +138,18 @@ h2 { font-size: clamp(1.23rem, 1.7vw, 1.48rem); letter-spacing: -.04em; line-hei
 .goal p { margin-top: 4px }
 .goal button {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
+  top: 9px;
+  right: 9px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
   color: #b9b8b6;
 }
 .goal button::before, .goal button::after {
   content: "";
   position: absolute;
-  top: 34px;
-  right: 28px;
+  top: 22px;
+  right: 16px;
   width: 13px;
   height: 1.5px;
   background: currentColor;
@@ -157,7 +158,7 @@ h2 { font-size: clamp(1.23rem, 1.7vw, 1.48rem); letter-spacing: -.04em; line-hei
 .goal button::after { transform: rotate(90deg) }
 .goal:has(button:not([hidden])) h2 { padding-right: 28px }
 .goal:has(button:is(:hover, :focus-visible)) { border-color: #ffcb8e88 }
-.goal button:is(:hover, :focus-visible) { color: var(--gold) }
+.goal button:is(:hover, :focus-visible) { color: var(--gold); background: #ffffff0c }
 .art {
   width: 100%;
   height: 166px;
@@ -316,7 +317,6 @@ figure svg { width: 100%; display: block }
   .wrap { width: 92% }
   .collection { gap: 14px }
   .goal { padding: 18px }
-  .goal button::before, .goal button::after { top: 29px; right: 20px }
 }
 @media (max-width: 940px) {
   .collection { grid-template-columns: repeat(2, minmax(0, 1fr)) }
@@ -346,7 +346,6 @@ figure svg { width: 100%; display: block }
   .collection { grid-template-columns: 1fr; gap: 13px }
   .goal { padding: 20px 22px; border-radius: 18px }
   .goal p { font-size: .8rem }
-  .goal button::before, .goal button::after { top: 30px; right: 23px }
   .goal .art { margin: 8px auto; height: 150px }
   #bench .art, #run .art { height: clamp(174px, 50vw, 225px) }
   .stat { font-size: .88rem; margin: 4px 0 14px }
@@ -356,32 +355,8 @@ figure svg { width: 100%; display: block }
 @media (max-width: 365px) {
   .goal { padding: 17px }
   .year-line { display: none }
-  .goal button::before, .goal button::after { top: 28px; right: 19px }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .goal:has(button:is(:hover,:focus-visible)) .art canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: pan-y pinch-zoom;
-  cursor: grab;
-  border-radius: 12px;
-}
-.art canvas:active { cursor: grabbing }
-#bench .art, #run .art { height: clamp(208px, 18.5vw, 246px) }
-#run { --tint: #65c7ff }
-#run .track { --fill: 71.933% }
-#bench .track i, #run .track i, #zetamac .track i, #contests .track i, #projects .track i {
-  background: linear-gradient(90deg, #3d65b6, #96d1ff);
-}
-#bench .track i::after, #run .track i::after, #zetamac .track i::after, #contests .track i::after, #projects .track i::after {
-  background: #e2f6ff;
-  box-shadow: 0 0 8px #61b0ff;
-}
-/* Lightweight fallback if the animation module or 2D canvas is unavailable. */
-.goal:not(#run) .art:not(:has(.ready))::before {
-    transform: translateY(-4%) scale(calc(var(--scale, 1) * 1.06)) rotate(-4deg);
-  }
   dialog[open] { animation: open .2s ease-out }
   @keyframes open { from { opacity: 0; transform: translateY(7px) } }
 }
@@ -391,3 +366,6 @@ figure svg { width: 100%; display: block }
 .load figure { flex: 1; margin: 0; text-align: center; min-width: 0 }
 .load figcaption { display: block; color: #e1dedd }
 .load small { display: block; font: .73rem/1.7 Mono, monospace; color: var(--dim) }
+
+#history-fallback { color: var(--dim) }
+@media(max-width:450px){ .goal button { top: 6px; right: 6px } }

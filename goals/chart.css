@@ -1,0 +1,42 @@
+.year-chart { margin: 18px 0 22px; font-size: .78rem; color: #bfc2cd }
+.year-chart .year-key { align-items: baseline; margin: 0 0 6px }
+.year-key .year-label { letter-spacing: .01em; color: #ececf0 }
+.year-reading { display: flex; gap: 10px; align-items: baseline }
+.year-score { color: var(--ink); font: .87rem Mono, monospace }
+.year-plot { position: relative; margin: 0 60px 0 6px; height: 129px }
+.year-plot[role=slider] { touch-action: pan-y pinch-zoom; cursor: ew-resize }
+.year-plot:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; border-radius: 4px }
+.year-plot svg { display: block; width: 100%; height: 106px; overflow: visible; fill: none }
+.year-plot > * { pointer-events: none; user-select: none }
+.year-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--ink);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffffaa, 0 0 0 4px color-mix(in srgb, var(--ink) 18%, transparent);
+  transform: translate(-50%,-50%);
+}
+.year-goal {
+  position: absolute;
+  left: calc(100% + 5px);
+  width: 55px;
+  transform: translateY(-50%);
+  display: grid;
+  text-align: right;
+  font-size: .7rem;
+  line-height: 1.35;
+}
+.year-goal strong { color: #f2f3f8; font: .74rem Mono, monospace }
+.year-ticks { display: flex; justify-content: space-between; margin-top: 3px; font-size: .71rem }
+.year-ticks > span { flex: 1; white-space: nowrap }
+.year-ticks > span:nth-child(2) { text-align: center }
+.year-ticks > span:last-child { text-align: right }
+
+.history-summary { display:flex; justify-content:space-between; gap:6px; color:#a9adba; font-size:.76rem; margin-top:8px }
+.history-summary strong { color:var(--ink); font-weight:400 }
+.year-chart .year-score, .year-chart .year-goal strong { white-space: nowrap }
+@media (max-width: 380px) {
+  .sheet { padding: 21px 18px }
+  .year-ticks > span:nth-child(2) { display:none }
+}

@@ -10,6 +10,80 @@ const count = x => Number.isSafeInteger(x) && x >= 0 && x < 1e7;
 const validDay = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) &&
   Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 
+// The public directory listing is the index. No request per individual result.
+// The publication timestamp breaks ties for corrections to a single day.
+const updatesURL='https://api.github.com/repos/somehowe/somehowe.github.io/contents/goals/updates?ref=main';
+const startDay = '2027-01-01';
+const firstValues = {bench:245, run:1500, contests:0, books:0, projects:0};
+function historyByDay(files, through, baseline=firstValues) {
+  if(!Array.isArray(files) || files.length>=1000) throw Error('Incomplete result list');
+  const index=Object.fromEntries(Object.entries(baseline).map(([key,value])=>
+    [key, new Map([[startDay,{day:startDay,value,stamp:0}]])]));
+  for(const file of files) {
+    if(file?.type!=='file' || typeof file.name!=='string') continue;
+    const match=/^(2027-\d\d-\d\d)--(bench|run|contests|books|projects)-(\d{1,5})--(\d{13})\.json$/.exec(file.name);
+    if(!match)continue;
+    const [,day,key,number,stamp]=match, value=Number(number);
+    if(!validDay(day) || day>through || ((key==='run'||key==='bench') && !value)) continue;
+    if((index[key].get(day)?.stamp ?? -1) < Number(stamp))index[key].set(day,{day,value,stamp:Number(stamp)});
+  }
+  const series={};
+  for(const [key,values] of Object.entries(index)){
+    const rows=[...values.values()].sort((a,b)=>a.day.localeCompare(b.day));
+    // Fitness cards track personal records. The other cards are running totals.
+    const points=[];
+    for(const {day,value} of rows) {
+      const prev=points.at(-1)?.value;
+      if(prev!==undefined && (key==='bench'?value<=prev:key==='run'?value>=prev:value===prev)) continue;
+      points.push({day,value});
+    }
+    series[key]=points;
+  }
+  return series;
+}
+function practiceSeries(highs,solved) {
+  const zetamac=[],probability=[];
+  for(const [day,value] of [...highs].sort()) {
+    if(day>=startDay && (!zetamac.length || value>zetamac.at(-1).value))zetamac.push({day,value});
+  }
+  let total=0;
+  for(const day of [...solved.values()].sort()) {
+    total++;
+    if(probability.at(-1)?.day===day)probability.at(-1).value=total;
+    else probability.push({day,value:total});
+  }
+  return {zetamac,probability};
+}
+let records=historyByDay([],startDay);
+function updateRecords(files,through,data) {
+  const baseline={...firstValues};
+  if(count(data?.bench?.oneRepMaxLb) && data.bench.oneRepMaxLb)baseline.bench=data.bench.oneRepMaxLb;
+  if(count(data?.threeMileSeconds) && data.threeMileSeconds)baseline.run=data.threeMileSeconds;
+  for(const [field,key] of [['contestsEntered','contests'],['booksRead','books'],['projectsShipped','projects']]){
+    if(count(data?.[field]))baseline[key]=data[field];
+  }
+  records=historyByDay(files,through,baseline);
+  const latest=key=>records[key].at(-1).value;
+  showTotals({
+    bench:{oneRepMaxLb:latest('bench'),targetLb:315},threeMileSeconds:latest('run'),
+    contestsEntered:latest('contests'),booksRead:latest('books'),projectsShipped:latest('projects')
+  });
+  if(openGoal && Object.hasOwn(records,openGoal))drawDetails();
+}
+let loadedIndex=false;
+async function refreshRecords(through) {
+  const [seed,index]=await Promise.allSettled([readJSON('progress.json'), readJSON(updatesURL)]);
+  const status=$('#history-fallback');
+  if(index.status==='fulfilled' && Array.isArray(index.value) && index.value.length<1000){
+    updateRecords(index.value,through,seed.value);
+    loadedIndex=true;
+    status.hidden=true;
+  }else{
+    status.hidden=false;
+    status.textContent=loadedIndex?'Showing the last available results':'Showing Jan 1 results for manual goals';
+  }
+}
+
 function summarize(log, through) {
   if (log?.version !== 1 || !Array.isArray(log.entries) || !validDay(through)) throw Error('Invalid log');
   const solved = new Map(), games = new Set(), highs = new Map();
@@ -34,6 +108,7 @@ function summarize(log, through) {
   }
   return {
     best, games: games.size, sum, solved: solved.size, days: new Set(solved.values()).size,
+    series: practiceSeries(highs,solved),
     highs: [...highs].sort(([a], [b]) => a.localeCompare(b)).slice(-14)
   };
 }
@@ -56,6 +131,7 @@ let runTime = 1500;
 let lift = { oneRepMaxLb: 245, targetLb: 315 };
 let practice = {
   best: 59, games: 3, sum: 158, solved: 1, days: 1,
+  series:{zetamac:[{day:startDay,value:59}],probability:[{day:startDay,value:1}]},
   highs: [['2026-12-24',38], ['2026-12-25',47], ['2026-12-26',51], ['2026-12-27',47],
           ['2026-12-28',53], ['2026-12-29',55], ['2026-12-30',56], ['2026-12-31',54], ['2027-01-01',59]]
 };
@@ -208,12 +284,48 @@ function probabilityDetails() {
   line('Remaining', solved >= 200 ? 'Goal reached' : 200 - solved);
 }
 
+function addHistory(id) {
+  const points = (practice.series[id] || records[id]);
+  const target = {bench:315, run:1079, zetamac:80, probability:200, contests:25, books:12, projects:1}[id];
+  const format = id==='run' ? duration : id==='bench' ? value => value+' lb' : String;
+  if (!points?.length || typeof yearChart !== 'function') return;
+  const chart=yearChart(points, {
+    format, target, through:dayFormat.format(new Date()), lower:id==='run',
+    color:['probability','books'].includes(id)?'#ffc17b':'#9ad2ff'
+  });
+  const current=points.at(-1).value, first=points[0].value, change=current-first;
+  const summary=element('div',undefined,'history-summary');
+  if(points.length>1){
+    summary.append(element('span',shortDate.format(Date.parse(points[0].day))+' start · '+format(first)));
+    const delta=id==='run'?duration(-change)+' faster':(change>0?'+':'')+format(change);
+    summary.append(element('strong',delta));
+  }else{
+    summary.append(element('span','First result · '+shortDate.format(Date.parse(points[0].day))));
+  }
+  chart.append(summary);
+  details.prepend(chart);
+}
+function countDetails(){
+  const target={contests:25,books:12,projects:1}[openGoal];
+  const current=records[openGoal].at(-1).value;
+  $('#detail-title').textContent=current+' of '+target;
+  const copy={
+    contests:'Enter 25 programming contests in 2027.',
+    books:'Finish 12 books outside of class this year.',
+    projects:'Ship a project that other people use.'
+  };
+  details.append(element('p',copy[openGoal]));
+  line('Remaining',current>=target?'Goal reached':target-current);
+}
+
 let openGoal;
 function drawDetails() {
   if (!openGoal) return;
   details.replaceChildren();
   $('#detail-type').textContent = $('#' + openGoal + ' h2').textContent;
-  ({bench:benchDetails, run:runDetails, zetamac:scoreDetails, probability:probabilityDetails})[openGoal]();
+  ({bench:benchDetails, run:runDetails, zetamac:scoreDetails, probability:probabilityDetails,
+    contests:countDetails, books:countDetails, projects:countDetails})[openGoal]();
+  addHistory(openGoal);
 }
 for (const button of document.querySelectorAll('.goal button')) {
   button.hidden = false;
@@ -221,6 +333,7 @@ for (const button of document.querySelectorAll('.goal button')) {
     openGoal = button.closest('article').id;
     drawDetails();
     dialog.showModal();
+    dialog.scrollTop=0;
   });
 }
 $('.close').addEventListener('click', () => dialog.close());
@@ -238,10 +351,7 @@ function refresh() {
   const through = updateDay();
   if (document.hidden || Date.now() - lastRefresh < 300000) return;
   lastRefresh = Date.now();
-  readJSON('progress.json').then(data => {
-    showTotals(data);
-    if (openGoal === 'bench' || openGoal === 'run') drawDetails();
-  }).catch(() => { /* Keep the inline totals if the file is unavailable. */ });
+  refreshRecords(through);
   readJSON(practiceURL).then(log => {
     const data = summarize(log, through);
     // Avoid replacing known progress with an empty or incomplete download.

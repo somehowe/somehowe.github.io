@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com/somehowe/q-prac/main/practice/index.json; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com/repos/somehowe/somehowe.github.io/contents/goals/updates https://raw.githubusercontent.com/somehowe/q-prac/main/practice/index.json; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#07080a">
   <meta name="referrer" content="no-referrer">
   <title>2027 Goals · Ryan Howe</title>
@@ -15,8 +15,10 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="sunrise.webp" as="image">
   <link rel="preload" href="/assets/font-2.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="goals.css?v=2">
-  <script src="goals.js?v=2" defer></script>
+  <link rel="stylesheet" href="goals.css?v=3">
+  <link rel="stylesheet" href="chart.css">
+  <script src="chart.js" defer></script>
+  <script src="goals.js?v=3" defer></script>
   <script src="motion.js" type="module"></script>
 </head>
 <body>
@@ -88,6 +90,7 @@
         <div class="art" aria-hidden="true"></div>
         <div class="stat"><span><b>0</b> <span class="noun">rounds</span></span><span class="target">Goal <strong>25</strong></span></div>
         <div class="track" aria-hidden="true"></div>
+        <button hidden aria-label="View programming contests progress" aria-haspopup="dialog"></button>
       </article>
       <article id="books" class="goal">
         <h2>Reading</h2>
@@ -95,6 +98,7 @@
         <div class="art" aria-hidden="true"></div>
         <div class="stat"><span><b>0</b> <span class="noun">books</span></span><span class="target">Goal <strong>12</strong></span></div>
         <div class="track" aria-hidden="true"></div>
+        <button hidden aria-label="View reading progress" aria-haspopup="dialog"></button>
       </article>
       <article id="projects" class="goal">
         <h2>Ship a project</h2>
@@ -102,10 +106,12 @@
         <div class="art" aria-hidden="true"></div>
         <div class="stat"><span><b>0</b> <span class="noun">projects</span></span><span class="target">Goal <strong>1</strong></span></div>
         <div class="track" aria-hidden="true"></div>
+        <button hidden aria-label="View project progress" aria-haspopup="dialog"></button>
       </article>
     </section>
     <footer>
       <span>Ryan Howe <span class="dot">·</span> 2027</span>
+      <span id="history-fallback" hidden></span>
       <span><span id="snapshot">Jan 1 practice snapshot · </span><a href="https://github.com/somehowe/q-prac" rel="noreferrer">Practice log ↗</a></span>
     </footer>
   </main>
