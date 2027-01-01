@@ -140,9 +140,11 @@ h3{font-size:20px}
 .goal h3{font-size:18px;letter-spacing:-.028em}
 #log{margin-top:24px}
 #months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 25px;margin-top:23px}
-.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mini{display:grid;align-self:start;align-content:start;align-items:start;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;min-width:0}
 .mini .kicker{font-size:11px;color:#bdc2ca;grid-column:1/-1;margin:0 0 6px}
-.mini button{border-radius:4px;aspect-ratio:1;background:#262a34;position:relative}
+.mini button{display:block;border-radius:4px;width:100%;height:auto;min-width:0;min-height:0;background:#262a34;position:relative}
+.mini button:before{content:"";display:block;padding-top:100%}
+.mini button:disabled{opacity:.64}
 .mini .level1{background:#735340}
 .mini .level2{background:#c38d61}
 .mini .level3{background:#ffce99}
