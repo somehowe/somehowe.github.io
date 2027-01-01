@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ngg1M1Xb2/OXBkH8TNQmJbRF043PwYYDLbLki8XNJ20='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FQBuhH0J3LZrO8JyFf5HeL0rBwSUC70f9DaIhTIOMlE='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -543,6 +543,42 @@ function update(d,patch){
   state.entries[d]={...entry(d),...patch};
   save();
 }
+
+// Optional provenance for linked habits. Existing untagged checks are manual.
+const linkedIds = ['h0','h1','h5'];
+function validFlags(e){
+  return ['auto','skipped'].every(k => !Object.hasOwn(e,k) ||
+    (Array.isArray(e[k]) && e[k].length <= linkedIds.length &&
+     new Set(e[k]).size === e[k].length &&
+     e[k].every(id => linkedIds.includes(id) && e.checks.includes(id)===(k==='auto'))));
+}
+function checkPatch(e,id,met,automatic){
+  const checks = new Set(e.checks), auto = new Set(e.auto), skipped = new Set(e.skipped);
+  if(met)checks.add(id);else checks.delete(id);
+  auto.delete(id);skipped.delete(id);
+  if(automatic && met)auto.add(id);
+  if(!automatic && !met && linkedIds.includes(id))skipped.add(id);
+  return {checks:[...checks],auto:[...auto],skipped:[...skipped]};
+}
+function linkedHabit(habits,id){
+  if(!linkedIds.includes(id))return false;
+  const [,name,week]=initialHabits[+id.slice(1)];
+  return habits.some(h=>h.id===id && h.name===name && !!h.week===!!week);
+}
+function practiceGoal(g,i){
+  const [area,name,,unit]=initialGoals[i];
+  return g && g.name===name && g.area===area && g.unit===unit;
+}
+function autoCheck(id,dayISO,met=true){
+  if(blockWrites || !linkedIds.includes(id) || typeof met!=='boolean' || typeof dayISO!=='string')return false;
+  const d=ordinal(dayISO);
+  if(!(d>=1 && d<=365 && d<=nowDay()) || iso(d)!==dayISO)return false;
+  if(!linkedHabit(state.habits,id))return false;
+  const e=entry(d);
+  if(e.skipped?.includes(id) || met===e.checks.includes(id) || (!met && !e.auto?.includes(id)))return false;
+  state.entries[d]={...e,...checkPatch(e,id,met,true)};
+  return true;
+}
 function valid(s){
   const str=(x,n)=>typeof x==='string'&&x.length<=n;
   const num=x=>Number.isFinite(x)&&x>=0&&x<=1e9;
@@ -555,7 +591,7 @@ function valid(s){
       num(g.target)&&g.target>0&&['count','score','%','$'].includes(g.unit)&&(g.value===null||num(g.value)))&&
     obj(s.entries)&&Object.entries(s.entries).every(([d,e])=>String(+d)===d&&Number.isInteger(+d)&&d>=1&&d<=365&&obj(e)&&
       str(e.note,500)&&str(e.draft,5000)&&typeof e.posted==='boolean'&&Array.isArray(e.checks)&&
-      e.checks.every(id=>str(id,60))&&new Set(e.checks).size===e.checks.length);
+      e.checks.every(id=>str(id,60))&&new Set(e.checks).size===e.checks.length&&validFlags(e));
 }
 function notify(msg){
   clearTimeout(noticeTimer);$('toast').textContent=msg;$('toast').hidden=false;
@@ -627,9 +663,8 @@ function renderHabits(){
 }
 $('habitRows').onclick=e=>{
   const b=e.target.closest('[data-check]');if(!b)return;
-  const id=b.dataset.check, checks=new Set(entry(day).checks);
-  if(checks.has(id))checks.delete(id);else checks.add(id);
-  update(day,{checks:[...checks]});renderHabits();renderLog();
+  const id=b.dataset.check, eDay=entry(day);
+  update(day,checkPatch(eDay,id,!eDay.checks.includes(id),false));renderHabits();renderLog();
   document.querySelector('[data-check="'+id+'"]').focus({preventScroll:true});
 };
 $('dateInput').onchange=e=>{const n=ordinal(e.target.value);selectDay(Number.isFinite(n)?n:day)};
@@ -762,7 +797,9 @@ function editHabit(i){
     '<p class="small">Changes apply to the full year. You can log a habit once per day.</p>'+formEnd(has,'Save habit'));
   $('freq').value=String(h.week);$('cancel').onclick=manageHabits;
   if(has)$('remove').onclick=()=>confirmAction('Remove habit?',h.name+' and its check-ins will be removed for the entire year.','Remove',()=>{
-    for(const e of Object.values(state.entries))e.checks=e.checks.filter(id=>id!==h.id);
+    for(const e of Object.values(state.entries)){
+      for(const k of ['checks','auto','skipped'])if(e[k])e[k]=e[k].filter(id=>id!==h.id);
+    }
     state.habits.splice(i,1);save();renderHabits();renderLog();manageHabits();
   },()=>editHabit(i));
   $('habitForm').onsubmit=e=>{
@@ -809,9 +846,12 @@ $('backup').onclick=backup;
 function settings(){
   modal('Your tracker','<p class="small">Highlights and X drafts stay on this device. Export a backup before clearing site data. Backups include your private text and exclude the connection key.</p>'+
     '<div class="syncInfo"><strong>GitHub sync</strong><p class="small" id="settingsStatus"></p><div class="actions"><button class="btn" id="syncSettings">Manage sync</button></div></div>'+
+    '<div class="syncInfo"><strong>Quant practice</strong><p class="small">Uses the public q-prac log for daily practice, probability solves and your two-minute Zetamac best. Uncheck a day to skip it.</p><p class="small" role="status" id="practiceStatus"></p><div class="actions"><button class="btn" id="refreshPractice">Refresh practice</button></div></div>'+
     '<div class="actions"><button class="btn" id="manage">Edit habits</button><button class="btn primary" id="export">Export backup</button></div>'+
     '<label>Restore from a backup<input type="file" id="import" accept=".json,application/json"></label><p class="small" id="importInfo" role="alert">Restoring replaces your local data and syncs the restored progress if connected.</p>');
   $('syncSettings').onclick=()=>githubSync.panel();githubSync.paint();
+  $('refreshPractice').onclick=()=>refreshPractice(true);
+  paintPractice();
   $('manage').onclick=manageHabits;
   $('export').onclick=backup;
   $('import').onchange=async e=>{
@@ -848,14 +888,20 @@ renderAll();
 // Optional private GitHub sync. The local tracker works independently.
 githubSync = (()=>{
 // Deliberately construct a new wire format. Browser backups also contain private text.
+function dayData(checks,posted,auto=[],skipped=[]){
+  const out={checks:[...checks].sort(),posted};
+  if(auto.length)out.auto=[...auto].sort();
+  if(skipped.length)out.skipped=[...skipped].sort();
+  return out;
+}
 function project(s){
   if(!valid(s)||s.habits.some(h=>typeof h.symbol!=='string'))throw Error('invalid');
   const habits=s.habits.map(({id,name,week,symbol,tone})=>({id,name,week,symbol,tone}));
   const goals=s.goals.map(({area,name,target,unit,value})=>({area,name,target,unit,value}));
   const ids=new Set(habits.map(h=>h.id)),days={};
-  for(const [d,{checks,posted}] of Object.entries(s.entries)){
-    if(checks.some(id=>!ids.has(id)))throw Error('invalid');
-    if(checks.length||posted)days[iso(+d)]={checks:[...checks].sort(),posted};
+  for(const [d,{checks,posted,auto,skipped}] of Object.entries(s.entries)){
+    if([...checks,...(skipped||[])].some(id=>!ids.has(id)))throw Error('invalid');
+    if(checks.length||posted||skipped?.length)days[iso(+d)]=dayData(checks,posted,auto,skipped);
   }
   return {version:1,year:2027,habits,goals,days};
 }
@@ -864,9 +910,9 @@ function applyProgress(currentState,p){
   for(const [d,{note,draft}] of Object.entries(currentState.entries)){
     if(note||draft)entries[d]={checks:[],posted:false,note,draft};
   }
-  for(const [day,{checks,posted}] of Object.entries(p.days)){
+  for(const [day,{checks,posted,auto,skipped}] of Object.entries(p.days)){
     const d=ordinal(day),{note='',draft=''}=entries[d]||{};
-    entries[d]={checks:[...checks],posted,note,draft};
+    entries[d]={...dayData(checks,posted,auto,skipped),note,draft};
   }
   return {version:1,habits:p.habits.map(h=>({...h})),goals:p.goals.map(g=>({...g})),entries};
 }
@@ -880,8 +926,8 @@ function parseProgress(p){
     !record(p.days)||Object.keys(p.days).length>365)throw Error('invalid');
   for(const [day,e] of Object.entries(p.days)){
     const d=ordinal(day);
-    if(!(d>=1&&d<=365)||iso(d)!==day||!only(e,['checks','posted'])||
-      !Array.isArray(e.checks)||e.checks.length>100||typeof e.posted!=='boolean')throw Error('invalid');
+    if(!(d>=1&&d<=365)||iso(d)!==day||!only(e,['checks','posted','auto','skipped'])||
+      !Array.isArray(e.checks)||e.checks.length>100||!validFlags(e)||typeof e.posted!=='boolean')throw Error('invalid');
   }
   return project(applyProgress({entries:{}},p));
 }
@@ -906,7 +952,20 @@ function mergeProgress(base,local,remote){
     const order=same([...B.keys()],[...L.keys()])?R:L;
     const result=[];
     for(const k of new Set([...order.keys(),...L.keys(),...R.keys()])){
-      const a=B.get(k),x=L.get(k),y=R.get(k);
+      const a=B.get(k);
+      let x=L.get(k),y=R.get(k);
+      // Ignore a new browser's imported value if the other device removed or repurposed the goal.
+      const index=key==='name' ? [0,5].find(i=>practiceGoal(a,i)) : undefined;
+      if(index!==undefined){
+        const onlyValue=g=>g && same({...g,value:a.value},a);
+        if(!practiceGoal(y,index) && onlyValue(x) && x.value===lastPractice?.[index===0?'probability':'best'])x=a;
+        if(!practiceGoal(x,index) && onlyValue(y) && y.value===lastPractice?.[index===0?'probability':'best'])y=a;
+        // Two independent increases represent totals, so use the higher one. Other edits retain conflict handling.
+        if(practiceGoal(x,index) && practiceGoal(y,index) && x.value>(a.value??-1) && y.value>(a.value??-1)){
+          const value=Math.max(x.value,y.value);
+          x={...x,value};y={...y,value};
+        }
+      }
       if(!a||!x||!y){
         const row=pick(a,x,y);
         if(row)result.push(row);
@@ -922,10 +981,23 @@ function mergeProgress(base,local,remote){
   for(const day of [...new Set(all.flatMap(p=>Object.keys(p.days)))].sort()){
     const entries=all.map(p=>p.days[day]||{checks:[],posted:false});
     const posted=pick(...entries.map(e=>e.posted));
-    const checks=[...new Set(entries.flatMap(e=>e.checks))].filter(id=>
-      pick(...entries.map(e=>e.checks.includes(id)))).sort();
-    if(checks.some(id=>!ids.has(id)))conflict();
-    if(checks.length||posted)days[day]={checks,posted};
+    const checks=[], auto=[], skipped=[];
+    for(const id of new Set(entries.flatMap(e=>[...e.checks,...(e.skipped||[])]))){
+      const [b,l,r]=entries.map(e=>e.skipped?.includes(id)?'skip':e.auto?.includes(id)?'auto':e.checks.includes(id)?'manual':'');
+      // A concurrent manual edit outranks a fresh import or correction.
+      const manual=v=>v==='skip'||v==='manual';
+      const v=l!==b && r!==b && manual(l)!==manual(r) ? (manual(l)?l:r) : pick(b,l,r);
+      if(!v)continue;
+      // A new device may have imported checks before seeing a renamed or deleted habit.
+      if(v==='auto' && !linkedHabit(habits,id)){
+        const previous=[local,remote].some((p,i)=>[l,r][i]==='auto' && !linkedHabit(p.habits,id));
+        if(!previous || !ids.has(id))continue;
+      }
+      if(!ids.has(id))conflict();
+      if(v==='skip')skipped.push(id);
+      else {checks.push(id);if(v==='auto')auto.push(id)}
+    }
+    if(checks.length||posted||skipped.length)days[day]=dayData(checks,posted,auto,skipped);
   }
   return {version:1,year:2027,habits,goals,days};
 }
@@ -1242,7 +1314,77 @@ document.addEventListener('visibilitychange',()=>{
 return {start,changed,paint,panel};
 
 })();
-githubSync.start();
+const syncReady=githubSync.start();
+function summarizePractice(log, throughDay) {
+  const validDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)
+    && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+  if (log?.version !== 1 || !Array.isArray(log.entries) || !validDay(throughDay)) {
+    throw new TypeError('Invalid practice log or cutoff date');
+  }
+  const days = new Set(), solved = new Set();
+  const operations = ['Addition', 'Subtraction', 'Multiplication', 'Division'];
+  const standard = '(2–100) + (2–100) · (2–12) × (2–100)';
+  let best = null;
+  for (const e of log.entries) {
+    // The recorded local day can differ from the UTC timestamp.
+    if (!validDay(e?.day) || !e.day.startsWith('2027-') || e.day > throughDay ||
+        typeof e.id !== 'string' || !e.id.trim() || e.completed === false) continue;
+    if (e.kind === 'quant' && e.solved !== false) {
+      days.add(e.day);
+      if (e.topic === 'Probability') solved.add(e.id.trim());
+    } else if (e.kind === 'zetamac' && e.duration === 120 && e.settings === standard &&
+               Array.isArray(e.operations) && e.operations.length === 4 &&
+               operations.every(op => e.operations.includes(op)) &&
+               Number.isSafeInteger(e.score) && e.score >= 0) {
+      best = Math.max(best ?? 0, e.score);
+    }
+  }
+  return {quantDays: [...days].sort(), probability: solved.size, best};
+}
+
+let lastPractice=null;
+function applyPractice({quantDays,probability,best}){
+  lastPractice={probability,best};
+  if(blockWrites)return false;
+  let changed=false;
+  for(const dayISO of quantDays)if(autoCheck('h1',dayISO))changed=true;
+  for(const [i,value] of [[0,probability],[5,best]]){
+    if(value===null || value>1e9)continue;
+    const matches=state.goals.filter(g=>practiceGoal(g,i));
+    if(matches.length!==1)continue;
+    const g=matches[0];
+    if(g.value===null || g.value<value){g.value=value;changed=true}
+  }
+  if(changed){save();renderHabits();renderLog();renderGoals()}
+  return changed;
+}
+let practiceBusy=false, practiceAttempt=0, practiceStatus='Waiting for the first refresh.';
+function paintPractice(){
+  if($('practiceStatus'))$('practiceStatus').textContent=practiceStatus;
+  if($('refreshPractice'))$('refreshPractice').disabled=practiceBusy;
+}
+async function refreshPractice(force=false){
+  if(practiceBusy || document.hidden || (!force && Date.now()-practiceAttempt<60000))return;
+  practiceBusy=true;practiceAttempt=Date.now();
+  practiceStatus='Checking q-prac…';paintPractice();
+  try{
+    await syncReady;
+    if(blockWrites){practiceStatus='Restore a valid backup to resume imports.';return}
+    const res=await fetch('https://raw.githubusercontent.com/somehowe/q-prac/main/practice/index.json',{
+      credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)
+    });
+    if(!res.ok)throw Error();
+    const summary=summarizePractice(await res.json(),iso(nowDay()));
+    applyPractice(summary);
+    const time=new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    practiceStatus='Checked '+time+' · '+summary.quantDays.length+' practice days · '+summary.probability+' probability solves · Best '+(summary.best??'—');
+  }catch{practiceStatus='Could not refresh q-prac. Your saved progress is unchanged.'}
+  finally{practiceBusy=false;paintPractice()}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPractice()});
+window.addEventListener('focus',()=>refreshPractice());
+setInterval(()=>refreshPractice(),300000);
+refreshPractice();
 </script>
 </body>
 </html>
