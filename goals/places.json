@@ -1,3 +1,8 @@
 [
-  {"city":"Victoria","region":"British Columbia","country":"Canada","lat":48.43,"lon":-123.36}
+  {"name":"Victoria","region":"British Columbia","country":"Canada","lat":48.43,"lon":-123.36},
+  {"name":"Mount Tolmie","region":"British Columbia","country":"Canada","lat":48.4564,"lon":-123.3253,"climb":true},
+  {"name":"PKOLS (Mount Douglas)","region":"British Columbia","country":"Canada","lat":48.4928,"lon":-123.3467,"climb":true},
+  {"name":"MacMillan Park","region":"British Columbia","country":"Canada","lat":49.2844,"lon":-124.6697},
+  {"name":"Little Qualicum Falls Park","region":"British Columbia","country":"Canada","lat":49.2969,"lon":-124.5792},
+  {"name":"Comox Valley","region":"British Columbia","country":"Canada","lat":49.68,"lon":-124.97,"upcoming":true}
 ]

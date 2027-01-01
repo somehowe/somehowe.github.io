@@ -15,19 +15,27 @@ body:has(#travel:not([hidden])) #hint { display:none }
 #places-title{font-size:clamp(1.85rem,3.05vw,2.67rem);letter-spacing:-.057em;line-height:1.12}
 #places-title em{margin-left:.095em;font:italic 1.16em/1 Instrument,Georgia,serif;color:#ffdab0;letter-spacing:-.025em}
 #place-count{margin-top:13px;color:#b9c0ce;font:.82rem Mono,monospace}
-#city-list{list-style:none;margin:32px 0 0;padding:0;max-height:260px;overflow:auto;scrollbar-width:thin;scrollbar-color:#fff3 transparent}
+#city-list{list-style:none;margin:22px 0 0;padding:0;max-height:475px;overflow:auto;scrollbar-width:thin;scrollbar-color:#fff3 transparent}
 #city-list button{
-  border-top:1px solid #fff2;width:100%;text-align:left;padding:18px 5px 18px 2px;
-  display:grid;grid-template-columns:2.3em minmax(0,1fr) 36px;align-items:center;
+  border-top:1px solid #fff2;width:100%;text-align:left;padding:12px 3px 12px 2px;
+  display:grid;grid-template-columns:2em minmax(0,1fr) 25px;align-items:center;
 }
 #city-list li:last-child {border-bottom:1px solid #fff2}
 #city-list button:focus-visible,#earth:focus-visible{outline-offset:-3px}
 #city-list button:hover,#city-list button:focus-visible{background:#ffffff06}
 #city-list .city-number{color:#969fb1;font:.79rem Mono,monospace}
-#city-list .city-name{font-size:1.28rem;letter-spacing:-.025em;overflow-wrap:anywhere}
+#city-list .city-name{font-size:1.1rem;letter-spacing:-.025em;overflow-wrap:anywhere}
 #city-list .city-region{display:block;font-size:.82rem;color:#afb6c5;letter-spacing:0;margin-top:1px}
 #city-list svg{width:19px;height:19px;justify-self:center;color:#95a4b8}
+#city-list .peak{width:17px;height:15px;display:inline-block;vertical-align:-.05em;margin-left:.4em;color:#ffda9d}
 #city-list [aria-current] :is(.city-number,svg){color:#ffd399}
+#city-list [aria-current] .city-name{color:#ffdcab}
+#city-list .upcoming :is(.city-number,svg),#city-list .upcoming[aria-current] .city-name{color:#a5d6ff}
+#city-list .upcoming .city-region{color:#afd9ff}
+#city-list .upcoming{border-top-style:dashed}
+#map-scale{position:absolute;top:15px;right:15px;display:flex;align-items:center;gap:7px;padding:8px 13px;min-height:38px;font-size:.82rem;line-height:1.2;background:#080c14de;border-radius:24px;border:1px solid #ffffff36}
+#map-scale svg{width:16px;height:16px}
+#map-scale:hover{color:var(--gold);border-color:#ffcf8dab}
 .world{position:relative;min-width:0;min-height:clamp(410px,min(40vw,56svh),540px);overflow:hidden}
 #earth{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;display:block}
 #earth:active{cursor:grabbing}
@@ -46,21 +54,31 @@ body:has(#travel:not([hidden])) #hint { display:none }
 @media(max-width:970px){
   .map-tools{bottom:14px;right:14px;flex-direction:row}
   .places{padding-left:22px}
+  #city-list .city-name{font-size:1rem}
   #city-list button{grid-template-columns:2em minmax(0,1fr) 26px}
+}
+@media(min-width:761px) and (max-width:1100px){
+  #city-list .city-name{font-size:.95rem}
+  #city-list button{grid-template-columns:1.65em minmax(0,1fr) 20px}
+  #city-list .city-region{font-size:.75rem}
+  #city-list .peak{width:14px;margin-left:.25em}
 }
 @media(max-width:760px){
   .atlas{display:flex;flex-direction:column}
   .places{align-self:stretch;padding:21px 20px 0;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:15px 6px}
   #places-title{font-size:clamp(1.52rem,5.6vw,2rem)}
   #place-count{margin:0;font-size:clamp(.65rem,2.75vw,.78rem)}
-  #city-list{grid-column:1/-1;margin:0;max-height:146px}
-  #city-list button{padding:11px 0}
-  #city-list .city-name{font-size:1.11rem}
+  #city-list{grid-column:1/-1;margin:0;max-height:340px}
+  #city-list.one-region button:not(.upcoming) .city-region{display:none}
+  #city-list.one-region button{min-height:45px}
+  #city-list button{padding:8px 0}
+  #city-list .city-name{font-size:1rem}
   #city-list .city-region{font-size:.78rem}
   #city-list svg{width:18px;height:18px}
-  .world{min-height:clamp(315px,96vw,455px)}
+  .world{min-height:clamp(340px,96vw,455px)}
+  #map-scale{top:10px;right:10px}
   .map-tools{right:12px;bottom:12px}
-  .map-caption{font-size:.72rem;padding:11px 0 12px;gap:12px}
+  .map-caption{font-size:.72rem;padding:8px 0 12px;gap:12px}
   .switcher nav{gap:16px}
   .switcher nav a{gap:6px;font-size:.87rem}
   .replay{font-size:.79rem;padding:0 10px;gap:4px}
@@ -78,4 +96,5 @@ body:has(#travel:not([hidden])) #hint { display:none }
   .switcher nav a svg{display:none}
   .places{display:flex;flex-direction:column;gap:10px}
   #city-list{width:100%}
+  #city-list .city-name{font-size:.93rem}
 }
