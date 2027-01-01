@@ -251,7 +251,6 @@ nav a:is(:hover,:focus-visible) { color: var(--gold); text-decoration: underline
   #contact { top: 59% }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto }
   .goals-link:is(:hover,:focus-visible) .dipper > path { animation: draw .85s ease-out }
   @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1 } to { stroke-dasharray: 1; stroke-dashoffset: 0 } }
 }
