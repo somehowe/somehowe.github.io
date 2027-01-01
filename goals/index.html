@@ -11,7 +11,7 @@
   <title>2027 Goals · Ryan Howe</title>
   <meta name="description" content="My 2027 goals for bench press, running, handstand push-ups, mental math, probability, programming contests, reading, project users and revenue.">
   <meta property="og:title" content="Ryan Howe · 2027 Goals">
-  <meta property="og:description" content="A year of lifting, running, solving problems, reading and building things.">
+  <meta property="og:description" content="A year of lifting, running, solving problems, reading, building things and exploring new places.">
   <meta property="og:image" content="https://ryanahowe.com/goals/sunrise.webp">
   <link rel="canonical" href="https://ryanahowe.com/goals/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -20,11 +20,12 @@
   <link rel="stylesheet" href="goals.css?v=9">
   <link rel="stylesheet" href="chart.css?v=5">
   <link rel="stylesheet" href="experience.css?v=9">
+  <link rel="stylesheet" href="map.css?v=1">
   <script src="chart.js" defer></script>
   <script src="goals.js?v=9" defer></script>
   <script src="timeline.js?v=9" defer></script>
   <script src="race.js?v=5" defer></script>
-  <script src="experience.js?v=9" defer></script>
+  <script src="experience.js?v=10" defer></script>
   <script src="motion.js?v=9" type="module"></script>
 </head>
 <body>
@@ -63,6 +64,7 @@
       <nav aria-label="Progress views">
         <a href="#goals" aria-current="page" data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Goals</a>
         <a href="#timeline" data-view="timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M6 14l4-5 4 3 7-8"/></svg>Timeline</a>
+        <a href="#map" data-view="map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></svg>Map</a>
       </nav>
       <p id="hint" hidden>
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
@@ -172,6 +174,28 @@
       <div class="log-top"><h2>Activity log</h2><select aria-label="Filter activity by goal" id="filter"><option value="">All goals</option></select></div>
       <div id="entries"></div>
       <button class="action" id="more" hidden>Show earlier entries</button>
+    </section>
+    <section id="travel" aria-labelledby="places-title" hidden>
+      <div class="atlas">
+        <div class="places">
+          <h2 id="places-title">Where I’ve <em>been</em></h2>
+          <p id="place-count" aria-live="polite"></p>
+          <ol id="city-list" aria-label="Cities visited in 2027"></ol>
+        </div>
+        <div class="world">
+          <canvas id="earth" tabindex="0" role="group" aria-label="Interactive map of places visited in 2027" aria-describedby="map-help"></canvas>
+          <p id="map-status" role="status">Loading map…</p>
+          <div class="map-tools" hidden>
+            <button type="button" id="reset-map" aria-label="Reset globe" title="Reset globe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.4 8"/></svg></button>
+            <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="map-caption">
+        <span id="map-help">Drag to rotate. Select a city to zoom in.<span class="key-guide"> Use arrow keys to rotate, + and − to zoom and Home to reset.</span></span>
+        <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth <svg width="13" height="13" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
     </section>
     <footer>
       <span>Ryan Howe <span class="dot">·</span> 2027</span>

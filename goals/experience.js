@@ -67,6 +67,19 @@
     try{await navigator.share({files:[file],title:'Ryan Howe · 2027 Goals'})}
     catch(e){if(e.name!=='AbortError'){preparing.hidden=false;preparing.textContent='Use Save PNG to share this poster.'}}
   };
+  let mapRequest;
+  function loadMap(){
+    if(mapRequest)return;
+    mapRequest=import('./map.js?v=1').then(module=>module.initMap()).catch(()=>{
+      const status=$('#map-status');
+      status.hidden=false;
+      status.textContent='Map unavailable. ';
+      const retry=element('button','Try again');
+      retry.onclick=()=>{status.textContent='Loading map…';loadMap()};
+      status.append(retry);
+      mapRequest=null;
+    });
+  }
   function switchView(next){
     const historyView=next==='timeline';
     for(const link of document.querySelectorAll('[data-view]')){
@@ -74,7 +87,9 @@
       else link.removeAttribute('aria-current');
     }
     timeline.stop();
-    $('.collection').hidden=historyView;
+    $('.collection').hidden=next!=='goals';
+    $('#travel').hidden=next!=='map';
+    if(next==='map')loadMap();
     archive.hidden=$('.replay').hidden=!historyView;
     if(historyView)timeline.refresh();
   }
@@ -83,7 +98,7 @@
       if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return;
       e.preventDefault();
       if(link.getAttribute('aria-current'))return;
-      history.pushState(null,'',link.dataset.view==='goals'?location.pathname:'#timeline');
+      history.pushState(null,'',link.dataset.view==='goals'?location.pathname:link.hash);
       switchView(link.dataset.view);
     };
   }
@@ -93,7 +108,7 @@
     if(dialog.open && !hash.startsWith('#goal-'))dialog.close();
     const racing=/^#race(?:-30|-59)?$/.test(hash);
     if(sprint.open && !racing)sprint.close();
-    switchView(hash==='#timeline'?'timeline':'goals');
+    switchView(hash==='#timeline'?'timeline':hash==='#map'?'map':'goals');
     if(hash.startsWith('#goal-'))showGoal(hash.slice(6));
     if(racing&&!sprint.open)window.startSprint();
     if(hash==='#poster'&&!poster.open)$('#poster').click();
