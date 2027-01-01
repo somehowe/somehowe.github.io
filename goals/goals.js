@@ -118,7 +118,9 @@ async function refreshRecords(through) {
     updateRecords(index.value,through,seed.value);
     loadedIndex=true;
     status.hidden=true;
+    if(typeof firstWall!=='undefined')firstWall.update(index.value,through);
   }else{
+    if(typeof firstWall!=='undefined')firstWall.unavailable();
     status.hidden=false;
     status.textContent=loadedIndex?'Showing the last available results':'Showing Jan 1 results for manual goals';
   }

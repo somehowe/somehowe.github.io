@@ -70,7 +70,7 @@ async function background(ctx) {
   ctx.fillRect(0, 0, 1200, 1500);
 }
 
-export async function makePoster({date, goals}) {
+export async function makePoster({date, goals, firsts}) {
   const ctx = canvas(1200, 1500);
   await Promise.all([
     background(ctx),
@@ -109,6 +109,13 @@ export async function makePoster({date, goals}) {
   });
   rule(1378);
   label('ryanahowe.com/goals', 70, 1454, '31px Mono, monospace', gold, 920);
+  if(Number.isInteger(firsts)){
+    label('Firsts  '+firsts+' / 12', 1130, 1454, '30px Mono, monospace', gold, 330, 0, 'right');
+    for(let n=0;n<12;n++){
+      ctx.fillStyle=n<firsts?gold:'#d8dbe247';
+      ctx.fillRect(580+n*21,1436,14,14);
+    }
+  }
   return new Promise((resolve, reject) => ctx.canvas.toBlob(blob =>
     blob ? resolve(blob) : reject(new Error('Cannot create PNG')), 'image/png'));
 }

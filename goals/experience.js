@@ -42,8 +42,8 @@
     const goals=ids.map(id=>({id,title:titles[id]||$('#'+id+' h2').textContent,
       current:formatValue(id,data[id].at(-1).value),target:id==='run'?'Sub-18:00':formatValue(id,targets[id])}));
     try{
-      const {makePoster}=await import('./poster.js?v=9');
-      const png=await makePoster({goals,date});
+      const {makePoster}=await import('./poster.js?v=10');
+      const png=await makePoster({goals,date,firsts:typeof firstWall==='undefined'?null:firstWall.count()});
       if(!poster.open || generation!==current)return;
       if(url)URL.revokeObjectURL(url);
       url=URL.createObjectURL(png);
@@ -86,6 +86,7 @@
     }
     $('.collection').hidden=next!=='goals';
     $('#travel').hidden=next!=='map';
+    $('#firsts').hidden=next!=='goals';
     if(next==='map')loadMap();
   }
   for (const link of document.querySelectorAll('[data-view]')){
@@ -99,12 +100,14 @@
   }
   function route(){
     const hash=location.hash;
+    if($('#photo-view').open)$('#photo-view').close();
     if(poster.open && hash!=='#poster')poster.close();
     if(dialog.open && !hash.startsWith('#goal-'))dialog.close();
     const racing=/^#race(?:-30|-59)?$/.test(hash);
     if(sprint.open && !racing)sprint.close();
     if(hash==='#timeline')history.replaceState(null,'',location.pathname+location.search);
     switchView(hash==='#map'?'map':'goals');
+    if(hash==='#firsts')$('#firsts').scrollIntoView({block:'start'});
     if(hash.startsWith('#goal-'))showGoal(hash.slice(6));
     if(racing&&!sprint.open)window.startSprint();
     if(hash==='#poster'&&!poster.open)$('#poster').click();

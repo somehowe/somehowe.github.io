@@ -9,7 +9,7 @@
   <!-- Make the motion preference available before external styles arrive. -->
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }</style>
   <title>2027 Goals · Ryan Howe</title>
-  <meta name="description" content="My 2027 goals for bench press, running, handstand push-ups, mental math, probability, programming contests, reading, project users and revenue.">
+  <meta name="description" content="My 2027 goals for bench press, running, handstand push-ups, mental math, probability, programming contests, reading, project users, revenue and 12 new experiences.">
   <meta property="og:title" content="Ryan Howe · 2027 Goals">
   <meta property="og:description" content="A year of lifting, running, solving problems, reading, building things and exploring new places.">
   <meta property="og:image" content="https://ryanahowe.com/goals/sunrise.webp">
@@ -21,11 +21,13 @@
   <link rel="stylesheet" href="chart.css?v=5">
   <link rel="stylesheet" href="experience.css?v=10">
   <link rel="stylesheet" href="map.css?v=3">
+  <link rel="stylesheet" href="firsts.css?v=1">
+  <script src="firsts.js?v=1" defer></script>
   <script src="chart.js" defer></script>
   <script src="timeline.js?v=10" defer></script>
-  <script src="goals.js?v=10" defer></script>
+  <script src="goals.js?v=11" defer></script>
   <script src="race.js?v=6" defer></script>
-  <script src="experience.js?v=12" defer></script>
+  <script src="experience.js?v=13" defer></script>
   <script src="motion.js?v=9" type="module"></script>
 </head>
 <body>
@@ -59,6 +61,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="m4 17 5-6 4 4 2-2 5 5"/><circle cx="14.8" cy="7.5" r="1.7"/></svg>
         Year poster
       </button>
+      <a class="action" id="first-link" href="#firsts" aria-label="Wall of firsts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.3"/></svg>Firsts</a>
     </div>
     <div class="switcher" hidden>
       <nav aria-label="Progress views">
@@ -149,6 +152,34 @@
         <button hidden aria-label="View revenue progress" aria-haspopup="dialog"></button>
       </article>
     </section>
+    <section id="firsts" aria-labelledby="first-title" tabindex="-1">
+      <div class="first-intro">
+        <div class="first-copy">
+          <h2 id="first-title">Wall of <em>firsts</em></h2>
+          <p>Try 12 new things in 2027. One photo and a story for each.</p>
+          <div class="first-stats">
+            <span id="first-count" aria-live="polite">0 / 12</span>
+            <div id="first-progress" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div id="first-empty" aria-hidden="true">
+          <div class="print back-print"></div>
+          <div class="print middle-print"></div>
+          <div class="print main-print">
+            <div class="exposure">
+              <svg viewBox="0 0 180 144">
+                <path d="M14 29V14h15m122 0h15v15m0 86v15h-15m-122 0H14v-15"/>
+                <circle cx="90" cy="72" r="18" opacity=".55"/>
+                <path d="M90 48v11m0 26v11M66 72h11m26 0h11"/>
+              </svg>
+            </div>
+            <span>2027</span>
+          </div>
+        </div>
+      </div>
+      <div id="first-notice" hidden role="status"></div>
+      <div id="first-grid"></div>
+    </section>
     <section id="travel" aria-labelledby="places-title" hidden>
       <div class="atlas">
         <div class="places">
@@ -196,12 +227,24 @@
       <button id="copy" class="action">Copy goal link</button>
     </div>
   </dialog>
+  <dialog id="photo-view" aria-labelledby="photo-number" aria-describedby="photo-story">
+    <div class="photo-top">
+      <span id="photo-number"></span>
+      <button type="button" class="round" id="photo-back" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button type="button" class="round" id="photo-next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button type="button" class="round" id="photo-close" aria-label="Close photo" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <figure aria-live="polite">
+      <img alt="">
+      <figcaption id="photo-story"></figcaption>
+    </figure>
+  </dialog>
   <dialog id="export" aria-labelledby="export-title">
     <div class="sheet">
       <button class="close" autofocus aria-label="Close poster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       <h2 id="export-title">Year poster</h2>
       <p id="preparing" role="status">Rendering your poster…</p>
-      <img alt="Ryan’s nine goals with current results and targets" id="preview" width="1200" height="1500" hidden>
+      <img alt="Ryan’s 2027 goals and firsts with current results and targets" id="preview" width="1200" height="1500" hidden>
       <div class="save-row">
         <a id="save" class="action primary" download="ryan-howe-2027.png" hidden>Save PNG</a>
         <button id="share" class="action" hidden>Share</button>
