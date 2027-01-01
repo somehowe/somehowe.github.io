@@ -35,7 +35,7 @@ button, a { pointer-events: auto; touch-action: manipulation; -webkit-tap-highli
   height: 100svh;
   overflow: hidden;
 }
-#sky, #still, #still img, #space-stage, #constellation-trail {
+#sky, #still, #still img, #space-stage, #impact-light, #constellation-trail {
   position: absolute; inset: 0; display: block; width: 100%; height: 100%;
 }
 #sky {
@@ -47,7 +47,7 @@ button, a { pointer-events: auto; touch-action: manipulation; -webkit-tap-highli
 @media (max-aspect-ratio: 4/5) {
   #sky { background-image: url(/assets/galaxy/deep-portrait.webp) }
 }
-#constellation-trail { pointer-events: none; z-index: 1 }
+#impact-light, #constellation-trail { pointer-events: none; z-index: 1 }
 #orb-target {
   position: absolute;
   z-index: 2;
@@ -85,13 +85,20 @@ button, a { pointer-events: auto; touch-action: manipulation; -webkit-tap-highli
 }
 #contact-name {
   position: relative;
-  margin: 0;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
   font-weight: 400;
   font-size: min(clamp(5.25rem, 7.4vw, 8.8rem), 16.8vw, 13svh);
   line-height: 1.1;
   letter-spacing: -.058em;
   word-spacing: .085em;
   text-shadow: 0 2px 18px #020306;
+}
+#replay { position: absolute; inset: 0; width: 100%; height: 100% }
+#replay[aria-disabled=true] { cursor: default; pointer-events: none }
+#contact-name:has(#replay:is(:hover,:focus-visible)[aria-disabled=false]) {
+  text-shadow: 0 0 .19em #a2d4ff80, 0 2px 18px #020306;
 }
 .name-impact-layer { position: absolute; inset: 0; pointer-events: none; user-select: none }
 .name-impact-letter { position: absolute; top: 0; left: 0; white-space: pre; line-height: inherit }
@@ -141,10 +148,21 @@ nav a:is(:hover,:focus-visible) { color: var(--gold); text-decoration: underline
   transition: transform .28s ease, border-color .28s, background .28s, box-shadow .28s;
 }
 .goals-link {
+  position: relative;
   color: #ffdfb5;
   background: linear-gradient(110deg,#5a371ecd,#261c18c4);
   border-color: #ffc18580;
   box-shadow: inset 0 1px #ffdfb622, 0 0 32px #ff922e0e;
+}
+.goals-link::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--arrival, 0);
+  background: radial-gradient(ellipse 60px 50px at 17% 34%, #ffd18994, transparent);
+  box-shadow: inset 0 0 1px 1px #ffd696cf, 0 0 24px #ffad4947;
 }
 .dipper { color: #ffd193; filter: drop-shadow(0 0 4px #fcb2668a) }
 .dipper > path { stroke-width: 1.15; stroke-opacity: .69 }
@@ -166,7 +184,8 @@ nav a:is(:hover,:focus-visible) { color: var(--gold); text-decoration: underline
   position: absolute;
   z-index: 1;
   inset: auto max(3.2vw, env(safe-area-inset-right)) max(2.6svh, env(safe-area-inset-bottom)) max(3.2vw, env(safe-area-inset-left));
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 14px;
   pointer-events: none;
   font-size: .82rem;
   color: #bfc2ce;
@@ -175,13 +194,18 @@ nav a:is(:hover,:focus-visible) { color: var(--gold); text-decoration: underline
 .sky-hint { white-space: nowrap; padding-left: 6px }
 .sky-hint svg { margin-right: 9px }
 .sky-hint span { margin-left: 6px }
-.sky-actions { gap: 12px }
+.sky-actions { gap: 12px; transition: opacity .22s ease }
+#sky-menu[aria-expanded=false] + .sky-actions { opacity: 0 }
+#sky-menu[aria-expanded=false] + .sky-actions button { pointer-events: none }
+#sky-menu[aria-expanded=true] .more { color: var(--gold) }
+#sky-menu[aria-expanded=true] .sky-hint span { display: none }
+#sky-menu { text-shadow: inherit }
 #sky-tools button { gap: 8px; min-height: 44px; min-width: 44px; transition: color .24s, opacity .24s }
 #sky-tools button:hover { color: var(--gold) }
 #sky-tools button[aria-disabled=true] { opacity: .5; cursor: default }
 #motion { border-radius: 50%; border: 1px solid #ffffff3d; background: #0c101c66 }
 #motion.paused .pause, #motion:not(.paused) .play { display: none }
-#reform { padding: 0 5px }
+#reform { white-space: nowrap; padding: 0 5px }
 @media (max-width: 780px) {
   #contact { top: 64% }
   #contact-name { font-size: min(16.8vw, 5.25rem, 12svh) }
@@ -192,11 +216,13 @@ nav a:is(:hover,:focus-visible) { color: var(--gold); text-decoration: underline
   .dipper { width: 23px }
   .compass { width: 17px }
   #goal-day { font-size: .6rem; padding-left: 8px; margin-left: 1px }
-  #sky-tools { font-size: .76rem; padding-inline: 4px }
+  #sky-tools { font-size: .76rem; padding-inline: 3px; gap: 6px }
   .sky-hint span { display: none }
   .sky-actions { gap: 7px }
 }
 @media (max-width: 367px) {
+  .sky-hint { font-size: 0 }
+  .sky-hint svg { margin-right: 0 }
   #goal-day { display: none }
   .scene-link { padding: 0 10px }
   .home-scenes { gap: 6px }

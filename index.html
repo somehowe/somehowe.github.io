@@ -12,12 +12,14 @@
   <link rel="license" href="/assets/THIRD-PARTY-LICENSES.txt">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/font-2.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/assets/space.css?v=orbit27">
+  <link rel="stylesheet" href="/assets/space.css?v=prism27">
 </head>
 <body>
   <main id="space-home" aria-labelledby="contact-name">
     <section id="contact" aria-labelledby="contact-name">
-      <h1 id="contact-name"><span class="name-typeset">Ryan Howe</span></h1>
+      <h1 id="contact-name" aria-label="Ryan Howe">
+        <span class="name-typeset">Ryan Howe</span><button id="replay" type="button" aria-keyshortcuts="r" title="Replay the glass drop (R)" aria-label="Replay the glass drop on Ryan Howe" hidden></button>
+      </h1>
       <nav aria-label="Contact Ryan">
         <a href="https://github.com/somehowe" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://www.linkedin.com/in/ryan-howe-b8230034b/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
@@ -54,20 +56,25 @@
       <button id="orb-target" type="button" hidden aria-label="Shatter the glass orb"></button>
     </div>
     <div id="sky-tools" hidden>
-      <span class="sky-hint" aria-hidden="true">
-        <svg width="23" height="23" viewBox="0 0 24 24">
-          <path d="M6 16C3 15 1.5 13.6 1.5 12 1.5 9.2 6 7 12 7s10.5 2.2 10.5 5-4.6 5-10.5 5H9m3 3-3-3 3-3"/>
+      <button id="sky-menu" type="button" aria-label="Sky controls" aria-controls="sky-actions" aria-expanded="false" title="Sky controls">
+        <span class="sky-hint" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 24 24">
+            <path d="M6 16C3 15 1.5 13.6 1.5 12 1.5 9.2 6 7 12 7s10.5 2.2 10.5 5-4.6 5-10.5 5H9m3 3-3-3 3-3"/>
+          </svg>
+          Drag to orbit<span> · Trace the stars</span>
+        </span>
+        <svg class="more" width="15" height="14" viewBox="0 0 20 16" aria-hidden="true">
+          <path d="M3 8h.1 M10 8h.1 M17 8h.1" stroke-width="3"/>
         </svg>
-        Drag to orbit<span> · Trace the stars</span>
-      </span>
-      <div class="sky-actions">
+      </button>
+      <div class="sky-actions" id="sky-actions">
         <button id="reform" type="button" disabled>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 10a8.2 8.2 0 1 1 .6 6M4 4v6h6"/>
           </svg>
           <span>Re-form orb</span>
         </button>
-        <button id="motion" type="button" aria-label="Pause sky">
+        <button id="motion" type="button" aria-keyshortcuts="p" aria-label="Pause sky">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path class="pause" d="M8 5v14 M16 5v14" stroke-width="2.7"/>
             <path class="play" d="M7 5l11 7-11 7z" fill="currentColor"/>
@@ -75,9 +82,9 @@
         </button>
       </div>
     </div>
-    <p id="instructions" hidden>Move across the sky to trace stars. Drag or use the arrow keys to orbit. Press Home to reset the view.</p>
+    <p id="instructions" hidden>Move across the sky to trace stars. Drag or use the arrow keys to orbit. Press Home to reset the view, P to pause or play, and R to replay the drop. Select the black hole to re-form the orb, then select the glass to shatter it.</p>
     <p class="sr-only" role="status" id="orb-status"></p>
   </main>
-  <script type="module" onerror="document.getElementById('space-home').setAttribute('data-static','')" src="/assets/space.js?v=orbit27"></script>
+  <script type="module" onerror="document.getElementById('space-home').setAttribute('data-static','')" src="/assets/space.js?v=prism27"></script>
 </body>
 </html>

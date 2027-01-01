@@ -29,7 +29,7 @@ export function createNameImpact(heading) {
 
   let contour = [];
   let size = 0;
-  let lastX, lastRadius, lastHeight;
+  let lastX, lastRadius, lastHeight, hitOffset = 0;
   let active = false;
   function reset() {
     if (!active) return;
@@ -99,14 +99,19 @@ export function createNameImpact(heading) {
     }
   }
 
-  function contactY(centerClientX, radius) {
+  function contact(centerClientX, radius) {
     const x = centerClientX + world.scrollX;
     if (x !== lastX || radius !== lastRadius) {
       let surface = Infinity;
+      hitOffset = 0;
       for (const [inkX, inkY] of contour) {
         const dx = x - inkX;
         if (Math.abs(dx) <= radius) {
-          surface = Math.min(surface, inkY - Math.sqrt(radius * radius - dx * dx));
+          const height = inkY - Math.sqrt(radius * radius - dx * dx);
+          if (height < surface) {
+            surface = height;
+            hitOffset = -dx;
+          }
         }
       }
       // Use line top if fonts or layout are still loading and ink is unavailable.
@@ -114,7 +119,7 @@ export function createNameImpact(heading) {
       lastX = x;
       lastRadius = radius;
     }
-    return lastHeight - world.scrollY;
+    return { cy: lastHeight - world.scrollY, dx: hitOffset };
   }
 
   function update(ageSeconds, impactClientX) {
@@ -123,21 +128,33 @@ export function createNameImpact(heading) {
       return;
     }
     const impactX = impactClientX + world.scrollX;
-    const travel = Math.min(34, size * .30);
+    // A transverse wave travels along the baseline. The struck stem and
+    // the glass decelerate together before neighbouring letters spring back.
+    const travel = Math.min(56, size * .51);
+    const spring = t => Math.sin(18.5 * t) * Math.exp(-5.2 * t);
     for (const letter of letters) {
       const dx = (letter.x - impactX) / size;
-      const time = Math.max(0, ageSeconds - Math.min(.095, .042 * Math.abs(dx)));
-      const strength = Math.exp(-.65 * dx * dx);
-      const wave = Math.sin(16 * time) * Math.exp(-5.0 * time);
-      const y = travel * strength * wave;
-      const x = y * .46 * Math.tanh(dx * 1.7);
-      letter.element.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)';
+      const distance = Math.abs(dx);
+      const time = Math.max(0, ageSeconds - .066 * Math.max(0, distance - .24));
+      const strength = Math.exp(-.46 * dx * dx);
+      const wave = travel * strength * spring(time);
+      const fan = Math.tanh(dx * 1.9);
+      const y = wave + .055 * size * spring(time * 1.27);
+      // The two halves slide apart as units, keeping narrow pairs from
+      // colliding while the downward wave moves between them.
+      const x = size * .122 * spring(ageSeconds) * fan + wave * .048 * fan;
+      const roll = -fan * 10 * spring(time) * (.32 + .68 * strength);
+      const light = Math.min(1, 1.5 * Math.exp(-6 * time - .54 * distance) * Math.min(1, time * 48));
+      const style = letter.element.style;
+      style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + roll.toFixed(2) + 'deg)';
+      style.textShadow = '0 2px 18px #020306, 0 -3px .18em rgba(157,214,255,' + light.toFixed(2) + ')';
     }
     if (!active) {
       heading.setAttribute("data-impact", "");
       layer.hidden = false;
       active = true;
     }
+    return (travel + .055 * size) * spring(ageSeconds);
   }
 
   resize();
@@ -156,5 +173,5 @@ export function createNameImpact(heading) {
     layer.remove();
   }
 
-  return { update, contactY, resize, dispose };
+  return { update, contact, resize, dispose };
 }
