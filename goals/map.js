@@ -75,7 +75,10 @@ function previewGeometry(land,lakes,borders,spacing){
 
 // A single public list of places. Never ask a visitor for their position.
 export async function initMap(){
-  const [data,topology]=await Promise.allSettled([load('places.json'),load('world.json')]);
+  const photos = import('./place-photos.js?v=1').catch(()=>null);
+  const [data,topology,album]=await Promise.allSettled([
+    load('places.json'),load('world.json'),photos.then(m=>m?.loadAlbum())
+  ]);
   const seen=new Set();
   if(!Array.isArray(data.value))throw Error('Missing place data');
   const places=data.value.map(p=>({...p,name:p?.name??p?.city})).filter(validPlace).filter(p=>{
@@ -84,8 +87,11 @@ export async function initMap(){
     seen.add(key);
     return true;
   });
+  const viewer=await photos;
+  if(album.value) viewer?.mergeAlbum(places,album.value);
   if(!places.length)throw Error('Missing places');
   const buttons=placeList(places);
+  const openPhoto=viewer?.attachPlacePhotos(places,buttons);
   if(!topology.value){
     buttons.forEach(b=>b.disabled=true);
     throw Error('Map unavailable');
@@ -355,6 +361,7 @@ export async function initMap(){
     const place=places[i];
     const near=places.some((p,j)=>i!==j && geoDistance(locationOf(p),locationOf(place))<.003);
     move({lon:place.lon,lat:place.lat,zoom:near?210:Math.max(18,Math.min(94,start.zoom*1.5))},560);
+    openPhoto?.(i);
   }
   function step(factor){
     const base=animation?.to??camera;

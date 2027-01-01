@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-768Y1ufSZjPFMGnn5EK7WOS/wRppwQ7M2sZRIW2ExqM='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ArnUviyiwHeG9Pi4UVKrpNixEVPJIfHj9H3Vmq3VBeU='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev https://rh-consistency-2027.pages.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -266,6 +266,8 @@ input::placeholder,textarea::placeholder{color:#888f9e}
 .slot{justify-content:center;min-height:28px}
 .slot:before{content:"";width:11px;height:11px;border-radius:50%;background:#363b47}
 .slot.future:before{background:none;border:1px solid #ffffff18;width:9px;height:9px}
+.slot.untracked:before{height:2px;width:8px;border-radius:1px;background:#72869e}
+#log button.untracked{background:transparent;box-shadow:inset 0 0 0 1px #70819b55}
 .slot.na:before{background:#ffffff19;height:1px;width:7px;border-radius:0}
 .slot.selected{background:#ffcd990a}
 .slot.hit:before{background:var(--tint);box-shadow:0 0 12px color-mix(in srgb,var(--tint) 25%,transparent)}
@@ -824,6 +826,39 @@ function selectDay(d){
 }
 // Only retain durations in memory while this tab is open.
 const sleepMinutes=new Map();
+let coverage=null;
+const validActivityDay=s=>typeof s==='string'&&/^2027-\d\d-\d\d$/.test(s)&&ordinal(s)>=1&&ordinal(s)<=365&&iso(ordinal(s))===s;
+function observeDays(from,end,dates,workouts,remote=false){
+  if(!Number.isInteger(from)||!Number.isInteger(end)||from<1||from>end||end>365||
+     ![dates,workouts].every(list=>Array.isArray(list)&&list.length<=365&&list.every(d=>validActivityDay(d)&&ordinal(d)>=from&&ordinal(d)<=end)))throw Error('activity');
+  if(remote&&coverage&&(coverage.end>end||coverage.local&&coverage.end===end&&Date.now()-coverage.at<300000))return;
+  const tracked=new Set(dates),active=new Set(workouts);
+  if(!coverage)coverage={end:0,sleep:new Set(),work:new Set()};
+  for(let d=from;d<=end;d++){
+    const date=iso(d);
+    if(tracked.has(date))coverage.sleep.add(d);else coverage.sleep.delete(d);
+    if(active.has(date))coverage.work.add(d);else coverage.work.delete(d);
+  }
+  coverage.local=!remote;coverage.at=Date.now();
+  coverage.end=Math.max(end,coverage.end);
+}
+function missingActivity(h,d){
+  if(!coverage||!h||!['h0','h5'].includes(h.id)||d<1||d>today||!linkedHabit(state.habits,h.id))return false;
+  const row=state.entries[d];
+  if(row?.checks.includes(h.id)||row?.skipped?.includes(h.id))return false;
+  return !coverage.sleep.has(d)&&(h.id==='h0'||!coverage.work.has(d));
+}
+function unknownDays(h,d){
+  const [first,last]=reviewingWeek(d);
+  let count=0;
+  for(let i=first;i<=last;i++)if(missingActivity(h,i))count++;
+  return count;
+}
+function uncertainWeek(h,d,count){
+  if(!h?.week||count>=targetFor(h,d))return false;
+  const missing=unknownDays(h,d);
+  return missing>0&&(weekEnd(d)>=actual||count+missing>=targetFor(h,d));
+}
 function importNote(h){
   if(!linkedHabit(state.habits,h.id))return '';
   const e=entry(day),auto=e.auto?.includes(h.id),skip=e.skipped?.includes(h.id);
@@ -831,6 +866,7 @@ function importNote(h){
   let label='';
   if(minutes)label='WHOOP · '+Math.floor(minutes/60)+'h '+String(minutes%60).padStart(2,'0')+'m';
   else if(auto)label=h.id==='h1'?'QuantQuestions':'WHOOP';
+  else if(missingActivity(h,day))label='No WHOOP data · Excluded from missed days';
   if(skip)label=label?label+' · Unchecked manually':'Unchecked manually';
   return label?'<small class="sourceNote">'+esc(label)+'</small>':'';
 }
@@ -850,7 +886,9 @@ function renderHabits(){
     const checked=checks.includes(h.id);
     const target=targetFor(h,day);
     const n=weekly?weekChecks(h,day):Number(checked);
-    total+=target;done+=Math.min(target,n);
+    if(weekly?uncertainWeek(h,day,n):missingActivity(h,day))total+=Math.min(target,n);
+    else total+=target;
+    done+=Math.min(target,n);
     const pips=h.week?'<span class="pips" aria-hidden="true">'+series(target,i=>'<b class="'+(i<n?'hit':'')+'"></b>')+'</span>':'';
     const streak=!h.week&&day===today?consistency(h).current:0;
     const freq=h.week?' <span class="count">'+n+'/'+target+'</span>':streak>1?'<span class="streak">'+streak+'-day streak</span>':'';
@@ -1143,21 +1181,23 @@ function renderReview(){
   const rows=[false,true].map(isWeek=>{
     const group=state.habits.filter(h=>!!h.week===isWeek);
     if(!group.length)return '';
-    let count=0;
+    let count=0,available=0;
     const data=group.map(h=>{
-      const n=weekChecks(h,day), goal=h.week?targetFor(h,day):end-start+1;
+      const n=weekChecks(h,day), goal=h.week?targetFor(h,day):end-start+1-unknownDays(h,day);
+      const pending=h.week?uncertainWeek(h,day,n):goal===0;
+      available+=h.week?Number(!pending):goal;
       count+=h.week?Number(n>=goal):n;
       const index=initialHabits.findIndex(([,label],i)=>h.id==='h'+i&&h.name===label);
       const name=index<0?h.name:shortNames[index];
-      const desc=h.name+', '+n+' of '+goal+' this week. View history';
+      const desc=h.name+', '+(pending?'waiting for WHOOP data':n+' of '+goal)+' this week. View history';
       const cells=days.map(d=>{
-        const cls=d<1||d>365?'na':d>today?'future':checkedOn(h,d)?'hit':'';
+        const cls=d<1||d>365?'na':d>today?'future':checkedOn(h,d)?'hit':missingActivity(h,d)?'untracked':'';
         return '<span class="slot '+cls+(d===day?' selected':'')+'" aria-hidden="true"></span>';
       }).join('');
       return '<button class="weekLine" data-history="'+h.id+'" style="--tint:'+tones[h.tone]+'" aria-label="'+esc(desc)+'" title="'+esc(desc)+'">'+
-        '<span class="reviewName">'+icon(h.symbol)+esc(name)+'</span>'+cells+'<span class="score '+(n>=goal?'met':'')+'">'+n+'/'+goal+'</span></button>';
+        '<span class="reviewName">'+icon(h.symbol)+esc(name)+'</span>'+cells+'<span class="score '+(!pending&&n>=goal?'met':'')+'">'+(pending?'—':n+'/'+goal)+'</span></button>';
     }).join('');
-    const n=group.length*(isWeek?1:end-start+1);
+    const n=available;
     const title=isWeek?'Weekly':'Daily';
     const detail=isWeek?count+' of '+n+' weekly targets met':count+' of '+n+' daily check-ins through '+format(end);
     return '<div class="weekHeading weekLine"><span class="period" title="'+detail+'" aria-label="'+detail+'">'+title+' <small>'+count+'/'+n+(isWeek?' met':'')+'</small></span>'+
@@ -1204,6 +1244,7 @@ function consistency(h,activity){
   for(let d=1;d<=through;){
     const last=h?.week?weekEnd(d):d;
     const hit=h?.week?weekChecks(h,d)>=targetFor(h,d):h?checkedOn(h,d):!!activity[d];
+    if(!hit&&(h?.week?uncertainWeek(h,d,weekChecks(h,d)):missingActivity(h,d))){d=last+1;continue}
     if(hit){current++;met++}else if(last<actual)current=0;
     best=Math.max(best,current);
     total++;
@@ -1221,7 +1262,7 @@ function activityOn(d,h){
 const labels=Array.from({length:365},(_,i)=>format(i+1));
 let filterOptions;
 function dayLabel(d,h,n){
-  return labels[d-1]+(d>today?'':h?', '+h.name+(n?' completed':' unchecked'):', '+n+(n===1?' check-in':' check-ins'));
+  return labels[d-1]+(d>today?'':h?', '+h.name+(n?' completed':missingActivity(h,d)?', no WHOOP data':' unchecked'):', '+n+(n===1?' check-in':' check-ins'));
 }
 function renderLog(){
   const h=selectedHabit(), chosen=h?.id||'';
@@ -1248,7 +1289,7 @@ function renderLog(){
     return '<div class="mini">'+heading+series(n,i=>{
       const d=start+i, score=activity[d], label=esc(dayLabel(d,h,score));
       const level=h?(score?3:0):Math.min(3,Math.ceil(3*score/daily));
-      return '<button class="level'+level+(d===day?' active':'')+'" aria-label="'+label+'" title="'+label+'" data-day="'+d+'" tabindex="'+(d===day?0:-1)+'" '+
+      return '<button class="level'+level+(missingActivity(h,d)?' untracked':'')+(d===day?' active':'')+'" aria-label="'+label+'" title="'+label+'" data-day="'+d+'" tabindex="'+(d===day?0:-1)+'" '+
         (d>today?'disabled ':'')+(i===0?'style="grid-column-start:'+col+'"':'')+'></button>';
     })+'</div>';
   }).join('');
@@ -1303,8 +1344,8 @@ $('backup').onclick=backup;
 function settings(){
   modal('Your tracker','<p class="small">Highlights and X drafts stay on this device. Export a backup before clearing site data. Backups include your private text and exclude the connection key.</p>'+
     '<div class="syncInfo"><strong>GitHub sync</strong><p class="small" id="settingsStatus"></p><div class="actions"><button class="btn" id="syncSettings">Manage sync</button></div></div>'+
-    '<div class="syncInfo"><strong>WHOOP</strong><p class="small">Checks eight hours of sleep on the morning you wake up, excluding naps. Counts one exercise check per workout day. Only check-ins sync to private GitHub. <a href="https://rh-goals-2027.ryanahowe07.workers.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>'+
-    '<p class="small" id="whoopStatus" role="status"></p><div class="actions"><button class="btn primary" id="whoopConnect">Connect WHOOP</button><button class="danger" id="whoopDisconnect" hidden>Disconnect</button><button class="btn" id="whoopRefresh" hidden>Refresh WHOOP</button></div></div>'+
+    '<div class="syncInfo"><strong>WHOOP</strong><p class="small">Checks 8+ hours of sleep on your wake date, excluding naps, and one check per workout day. Missing data is left out of your sleep streak. Background sync saves check-ins and tracked dates in private GitHub. Only totals through yesterday appear on the public site. <a href="/goals/privacy/#whoop" target="_blank" rel="noopener noreferrer">Privacy</a></p>'+
+    '<p class="small" id="whoopStatus" role="status"></p><div class="actions"><button class="btn primary" id="whoopConnect">Connect WHOOP</button><button class="danger" id="whoopDisconnect" hidden>Disconnect</button><button class="btn" id="whoopRefresh" hidden>Refresh WHOOP</button><button class="btn primary" id="whoopMove" hidden>Enable background sync</button></div></div>'+
     '<div class="syncInfo"><strong>Quant practice</strong><p class="small">Uses the public q-prac log for daily practice, probability solves and your two-minute Zetamac best. Uncheck a day to skip it.</p><p class="small" role="status" id="practiceStatus"></p><div class="actions"><button class="btn" id="refreshPractice">Refresh practice</button></div></div>'+
     '<div class="actions"><button class="btn" id="manage">Edit habits</button><button class="btn primary" id="export">Export backup</button></div>'+
     '<label>Restore from a backup<input type="file" id="import" accept=".json,application/json"></label><p class="small" id="importInfo" role="alert">Restoring replaces your local data and syncs the restored progress if connected.</p>');
@@ -1500,8 +1541,25 @@ async function verifyProgressRepo(token){
   const repo=await progressRequest(token);
   if(repo.id!==1520845206 || repo.private!==true || repo.visibility!=='private' || repo.full_name!=='somehowe/goals-2027')throw Error('private');
 }
+let coverageChecked=0;
+async function loadCoverage(token){
+  if(Date.now()-coverageChecked<120000)return;
+  coverageChecked=Date.now();
+  try{
+    const f=await progressRequest(token,'/contents/whoop/coverage.json?ref=main');
+    if(f?.type!=='file'||f.path!=='whoop/coverage.json'||f.encoding!=='base64'||!progressSHA(f.sha)||
+        !Number.isInteger(f.size)||f.size<=0||f.size>40000||typeof f.content!=='string'||f.content.length>62000)return;
+    const raw=atob(f.content);
+    if(raw.length!==f.size)return;
+    const data=JSON.parse(raw);
+    if(data?.year!==2027||!validActivityDay(data.through))return;
+    observeDays(1,ordinal(data.through),data.tracked,data.workouts,true);
+    renderHabits();renderLog();
+  }catch{ /* Optional availability information never blocks the progress sync. */ }
+}
 async function readRemote(token){
   await verifyProgressRepo(token);
+  void loadCoverage(token);
   const file=await progressRequest(token,'/contents/progress.json?ref=main');
   if(!file)return null;
   try{
@@ -1848,6 +1906,8 @@ refreshPractice();
 // Session metadata lives outside the tracker, GitHub projection and backups.
 const whoopLink=(()=>{
   const worker='https://rh-goals-2027.ryanahowe07.workers.dev';
+  const service='https://rh-consistency-2027.pages.dev';
+  let cloud=false;
   const name='rh-2027-whoop', proofKey=name+'-proof';
   const supported=window.top===window.self && window.isSecureContext && navigator.locks && window.indexedDB && window.crypto?.subtle;
   let busy=false, connected=false, last=0, db;
@@ -1862,8 +1922,18 @@ const whoopLink=(()=>{
     return db.then(database=>new Promise((resolve,reject)=>{
       const tx=database.transaction('connection',value===undefined?'readonly':'readwrite');
       const table=tx.objectStore('connection');
-      const req=value===undefined?table.get('grant'):value===null?table.delete('grant'):table.put(value,'grant');
-      tx.oncomplete=()=>resolve(req.result);
+      let local,remote;
+      if(value===undefined){
+        remote=table.get('background');
+        local=table.get('grant');
+      }else if(value===null){
+        table.delete('background');table.delete('grant');
+      }else if(value.device||value.pending){
+        table.put(value,'background');table.delete('grant');
+      }else{
+        table.put(value,'grant');table.delete('background');
+      }
+      tx.oncomplete=()=>resolve(remote?.result??local?.result);
       tx.onabort=()=>reject(Error('storage'));
     }));
   }
@@ -1872,7 +1942,8 @@ const whoopLink=(()=>{
     $('whoopStatus').textContent=status;
     $('whoopConnect').hidden=connected;
     $('whoopRefresh').hidden=$('whoopDisconnect').hidden=!connected;
-    for(const k of ['whoopConnect','whoopRefresh','whoopDisconnect'])$(k).disabled=busy||!supported||volatile;
+    $('whoopMove').hidden=!connected||cloud;
+    for(const k of ['whoopConnect','whoopRefresh','whoopDisconnect','whoopMove'])$(k).disabled=busy||!supported||volatile;
   }
   function encode(bytes){
     return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
@@ -1888,16 +1959,18 @@ const whoopLink=(()=>{
     }catch{busy=false;status='Could not start sign-in. Check browser storage.';paint()}
   }
   async function call(path,data){
-    const res=await fetch(worker+path,{method:'POST',credentials:'omit',redirect:'error',
+    const server=path.startsWith('/v1/')?service:worker;
+    const res=await fetch(server+path,{method:'POST',credentials:'omit',redirect:'error',
       cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(data),signal:AbortSignal.timeout(25000)});
+      body:JSON.stringify(data),signal:AbortSignal.timeout(server===service?65000:25000)});
     if(!res.ok)throw Object.assign(Error('WHOOP'),{status:res.status});
     return res.json();
   }
   function applySummary(summary,first,end){
     const {sleep,workouts}=summary;
     if(!sleep||Array.isArray(sleep)||typeof sleep!=='object'||!Array.isArray(workouts)||
-       !Object.values(sleep).every(n=>Number.isInteger(n)&&n>=0))throw Error('data');
+       !Object.values(sleep).every(n=>Number.isInteger(n)&&n>=0&&n<=2880))throw Error('data');
+    observeDays(first,end,Object.keys(sleep).filter(d=>sleep[d]>0),workouts);
     let changed=false;
     const active=new Set(workouts);
     for(let n=first;n<=end;n++){
@@ -1906,11 +1979,26 @@ const whoopLink=(()=>{
       if(autoCheck('h0',dateKey,(sleep[dateKey]||0)>=480))changed=true;
       if(autoCheck('h5',dateKey,active.has(dateKey)))changed=true;
     }
-    if(changed){save();renderLog()}
-    renderHabits();
+    if(changed)save();
+    renderHabits();renderLog();
   }
   function isGrant(s){return typeof s==='string'&&s.length<30000&&/^[\w-]{16}\.[\w-]+$/.test(s)}
-  async function refresh(mode='auto',ticket=null){
+  function movePanel(){
+    modal('Background sync',
+      '<p class="small">Continue syncing when this browser is closed. Cloudflare will keep the encrypted WHOOP connection and update your private 2027 tracker twice a day. The website will show counts only. You can disconnect from this browser.</p>'+
+      '<label>Setup key<input type="password" id="backgroundKey" autocomplete="off" spellcheck="false" maxlength="128"></label>'+
+      '<p class="small">Use the WHOOP setup key from the private goals project on your PC. This page does not save it.</p>'+
+      '<div class="actions"><button class="btn" id="cancelMove">Cancel</button><button class="btn primary" id="acceptMove">Enable sync</button></div>');
+    $('cancelMove').onclick=settings;
+    $('acceptMove').onclick=()=>{
+      const key=$('backgroundKey').value.trim();
+      if(!key){$('backgroundKey').focus();return}
+      $('backgroundKey').value='';
+      settings();refresh('move',null,key);
+    };
+    $('backgroundKey').focus();
+  }
+  async function refresh(mode='auto',ticket=null,ownerKey=null){
     const interactive=mode!=='auto';
     if(!supported||volatile){status='Use a secure browser with storage enabled.';paint();return}
     if(busy||(!interactive&&(document.hidden||Date.now()-last<120000)))return;
@@ -1919,7 +2007,9 @@ const whoopLink=(()=>{
     try{
       await navigator.locks.request(name,async()=>{
         let record=await store();
+        cloud=!!record?.device;
         if(ticket){
+          if(record?.device||record?.pending)throw Error('enrolled');
           const proof=sessionStorage.getItem(proofKey);
           sessionStorage.removeItem(proofKey);
           if(!proof||!isGrant(ticket))throw Error('cancel');
@@ -1930,6 +2020,67 @@ const whoopLink=(()=>{
         }
         connected=!!record;
         if(!record){status='Connect to check sleep and workout days automatically.';return}
+        if(record.pending){
+          // A lost response may follow a completed transfer. Never race the server
+          // by refreshing the old envelope before its new owner is known.
+          try{
+            const probe=await call('/v1/device',{device:record.pending});
+            if(probe?.connected!==true)throw Error('device');
+            record={device:record.pending};cloud=true;
+            await store(record);
+          }catch(e){
+            if(e.status!==403)throw e;
+            if(mode!=='move'&&mode!=='disconnect'){
+              status='Resume background setup to confirm the transfer.';return;
+            }
+          }
+        }
+        if(mode==='move'&&!record.device){
+          if(!isGrant(record.grant)||!ownerKey)throw Error('move');
+          const device=record.pending||encode(crypto.getRandomValues(new Uint8Array(32)));
+          await store({grant:record.grant,pending:device});
+          let moved;
+          try{moved=await call('/v1/move',{device,grant:record.grant,key:ownerKey})}
+          catch(e){
+            if(e.status===403||e.status===409)await store({grant:record.grant});
+            throw e;
+          }finally{ownerKey=null}
+          if(moved?.connected!==true)throw Error('move');
+          record={device};cloud=true;
+          await store(record);
+        }
+        if(record.device){
+          const request={device:record.device};
+          if(mode==='disconnect'){
+            const result=await call('/v1/disconnect',request);
+            await store(null);connected=false;cloud=false;sleepMinutes.clear();renderHabits();renderLog();
+            status=result.revoked?'Disconnected. Your existing check-ins are unchanged.':'Background sync is off. Also revoke access in WHOOP.';
+            return;
+          }
+          await syncReady;
+          if(blockWrites||volatile)throw Error('storage');
+          let waiting=false;
+          if(mode==='manual'||mode==='move'){
+            try{
+              for(let part=0;part<14;part++){
+                const response=await call('/v1/refresh',request);
+                if(!response?.pending)break;
+                if(part===13)throw Error('incomplete');
+              }
+            }catch(e){if(e.status!==429)throw e;waiting=true}
+          }
+          const summary=await call('/v1/device',request);
+          if(summary?.connected!==true)throw Error('device');
+          if(!summary.through){status='Background sync is on · Waiting for the first check.';return}
+          if(!validActivityDay(summary.through)||!Number.isSafeInteger(summary.checked)||summary.checked>Date.now()+60000)throw Error('data');
+          if(summary.through!=='2027-12-31'&&Date.now()-summary.checked>3*ms){
+            status='Background sync is delayed. Refresh WHOOP or check the connection.';return
+          }
+          applySummary(summary,1,ordinal(summary.through));
+          status='Background sync is on · Checked '+new Date(summary.checked).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+
+            (waiting?' · Wait a minute to refresh again':'');
+          return;
+        }
         async function action(path,data={}){
           for(let attempt=0;attempt<2;attempt++){
             let result;
@@ -1972,6 +2123,10 @@ const whoopLink=(()=>{
         connected=false;sleepMinutes.clear();renderHabits();
         status='Access expired. Reconnect WHOOP to continue.';
       }else if(e.message==='cancel')status='WHOOP connection canceled. You can try again.';
+      else if(mode==='move'&&e.status===403)status='The setup key was not accepted. Check your key and retry.';
+      else if(mode==='move'&&e.status===409)status='Another browser already set up background sync. Manage it there.';
+      else if(cloud&&e.status===403)status='This browser is no longer linked. Check your background connection.';
+      else if(mode==='move')status=cloud?'Background sync is on. Tap Refresh WHOOP to retry the first check.':'Setup interrupted. Enable background sync again to resume.';
       else if(mode==='disconnect')status='Could not confirm disconnection. Retry or revoke in WHOOP.';
       else if(!connected)status='Could not connect. Try signing in again.';
       else status='WHOOP unavailable. The tracker will try again.';
@@ -1979,6 +2134,7 @@ const whoopLink=(()=>{
   }
   function controls(){
     $('whoopConnect').onclick=connect;
+    $('whoopMove').onclick=movePanel;
     $('whoopRefresh').onclick=()=>refresh('manual');
     $('whoopDisconnect').onclick=()=>confirmAction('Disconnect WHOOP?','This revokes WHOOP access for this app. Existing check-ins stay in your tracker.','Disconnect',()=>{settings();refresh('disconnect')},settings);
     paint();

@@ -1,0 +1,24 @@
+.notice {width:min(760px,89%);padding-bottom:max(64px,env(safe-area-inset-bottom))}
+.notice nav,.notice nav div {display:flex;align-items:center;justify-content:space-between;column-gap:20px;flex-wrap:wrap}
+.notice nav {padding-top:max(21px,env(safe-area-inset-top));font-size:.89rem}
+.notice nav a,.return {display:inline-flex;min-height:44px;align-items:center}
+.notice h1 {font:500 clamp(3rem,8.3vw,5.15rem)/1.05 Manrope,sans-serif;letter-spacing:-.07em;margin:clamp(65px,11vw,125px) 0 15px}
+.notice em {font:italic 1.09em/1.08 Instrument,serif;color:var(--gold);letter-spacing:-.045em}
+.notice .stamp {font:.85rem/1.5 Mono,monospace;color:#e9e5df;margin:0 0 65px}
+.notice section {scroll-margin-top:26px;padding:38px 0 43px;border-top:1px solid var(--edge)}
+.notice h2 {font-size:clamp(2rem,5vw,2.85rem);line-height:1.15;letter-spacing:-.058em;font-weight:500}
+.notice h3 {font-size:1.19rem;line-height:1.4;letter-spacing:-.02em;font-weight:500;margin:30px 0 0}
+.notice section p,.notice li {font-size:1rem;color:#c4c6d2;line-height:1.8;overflow-wrap:anywhere}
+.notice section p {margin-top:15px}
+.notice ol {padding-inline-start:1.5em}
+.notice li {padding-left:6px;margin-bottom:12px}
+.notice li::marker {color:#9d9faa;font:.8rem Mono,monospace}
+.notice section a,.return {color:var(--gold);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffca8c77}
+.notice section a:hover,.return:hover {color:white}
+@media(max-width:455px){
+  .notice nav {font-size:.8rem}
+  .notice nav div {column-gap:14px}
+  .notice h1 {max-width:7em}
+  .notice .stamp {margin-bottom:45px}
+  .notice section {padding:28px 0}
+}

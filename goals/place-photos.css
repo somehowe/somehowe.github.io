@@ -1,0 +1,69 @@
+#city-list .with-place-photo {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 50px;
+}
+#city-list button.place-thumb {
+  display:grid;
+  grid-template-columns:1fr;
+  place-items:center end;
+  padding:4px 2px;
+  min-height:46px;
+  cursor:zoom-in;
+}
+#city-list .place-thumb img {
+  display:block;
+  width:41px;
+  height:38px;
+  border-radius:8px;
+  border:1px solid #fff4;
+  background:#131d2c;
+  object-fit:cover;
+}
+#city-list .place-thumb:is(:hover,:focus-visible) img {border-color:var(--gold)}
+#place-view {
+  width:min(890px,94vw);
+  max-height:94svh;
+  padding:0 clamp(12px,2vw,20px) 18px;
+  background:#0d1016;
+}
+#place-view .place-controls {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:10px 0;
+  position:sticky;
+  top:0;
+  background:#0d1016;
+}
+#place-view .round {width:44px;height:44px}
+#place-view span {margin-right:auto;font:.8rem Mono,monospace;color:#ffdab0}
+#place-view img:not([hidden]) {
+  display:block;
+  width:100%;
+  max-height:65svh;
+  object-fit:contain;
+  border-radius:10px;
+  background:#06080c;
+  touch-action:pan-y pinch-zoom;
+}
+#place-view-title {margin:14px 4px 3px;font-size:1.28rem;letter-spacing:-.03em;overflow-wrap:anywhere}
+#place-view p {font-size:.9rem;color:#bdc5d5;margin:0 4px;overflow-wrap:anywhere}
+
+#place-view {border:1px solid var(--edge);border-radius:22px;color:var(--paper)}
+#place-view .place-controls {z-index:1}
+#place-view .round {display:grid;place-items:center;background:#ffffff09;border:1px solid var(--edge);border-radius:50%}
+#place-view .round svg {width:19px;height:19px}
+#place-view .round:is(:hover,:focus-visible) {background:#ffce9012;color:var(--gold)}
+#place-view .waiting {opacity:.2}
+#place-view span {white-space:pre;letter-spacing:.02em}
+#place-view-title {font-weight:500}
+@media(prefers-reduced-motion:no-preference) {
+  #place-view img {transition:opacity .2s ease}
+  #city-list .place-thumb img {transition:transform .2s ease}
+  #city-list .place-thumb:hover img {transform:scale(1.045)}
+}
+@media(max-width:470px) {
+  #place-view {width:96vw;border-radius:18px}
+  #place-view span {font-size:.7rem}
+  #place-view .place-controls {gap:5px}
+}

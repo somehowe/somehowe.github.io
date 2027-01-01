@@ -69,7 +69,7 @@
   let mapRequest;
   function loadMap(){
     if(mapRequest)return;
-    mapRequest=import('./map.js?v=2').then(module=>module.initMap()).catch(()=>{
+    mapRequest=import('./map.js?v=3').then(module=>module.initMap()).catch(()=>{
       const status=$('#map-status');
       status.hidden=false;
       status.textContent='Map unavailable. ';

@@ -1,0 +1,54 @@
+/* The summary belongs to the Goals view. */
+#whoop-summary { display:none }
+.collection:not([hidden]) + #whoop-summary {
+  display:flex;
+  align-items:center;
+  margin-top:18px;
+  padding:23px clamp(23px,3.2vw,44px);
+  border:1px solid var(--edge);
+  border-radius:21px;
+  background:radial-gradient(ellipse 37% 210% at 42% 0%,#416ca521,transparent),
+             radial-gradient(ellipse 37% 200% at 85% 100%,#b6783520,transparent),
+             linear-gradient(125deg,#10141c,#0b0e15 62%,#0c0d10);
+}
+#whoop-summary > div {flex:1}
+#whoop-source {font:500 .94rem/1.5 Manrope,sans-serif;letter-spacing:.13em}
+#whoop-summary time {display:block;margin-top:5px;color:#aeb6c6;font:.75rem/1.5 Mono,monospace}
+#whoop-summary p {
+  flex:1.13;
+  display:grid;
+  grid-template-columns:auto 1fr;
+  align-items:center;
+  gap:3px 16px;
+  padding-left:clamp(24px,5vw,70px);
+  border-left:1px solid var(--edge);
+  color:#ffca89;
+}
+#whoop-summary .whoop-sleep {color:#a5cfff;flex:1.36}
+#whoop-summary svg {
+  grid-row:span 2;
+  width:47px;
+  height:47px;
+  padding:11px;
+  border-radius:50%;
+  background:color-mix(in srgb,currentColor 8%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 19%,transparent);
+}
+#whoop-summary strong {color:var(--paper);font-size:1.55rem;font-weight:500;line-height:1.16;letter-spacing:-.04em}
+#whoop-summary span {font-size:.87rem;line-height:1.5;color:#bdc3ce}
+@media(max-width:830px) {
+  .collection:not([hidden]) + #whoop-summary {flex-wrap:wrap;row-gap:18px;padding:18px 21px}
+  #whoop-summary > div {display:flex;align-items:center;justify-content:space-between;flex-basis:100%}
+  #whoop-summary time {margin:0}
+  #whoop-summary p {padding-left:6%;gap:2px 12px}
+  #whoop-summary p:first-of-type {padding:0;border:none}
+}
+@media(max-width:660px) {
+  .collection:not([hidden]) + #whoop-summary {margin-top:14px;border-radius:18px;padding:17px}
+  #whoop-source {font-size:.81rem}
+  #whoop-summary time {font-size:.7rem}
+  #whoop-summary p {grid-template-columns:1fr;align-self:stretch;align-content:start}
+  #whoop-summary svg {width:34px;height:34px;padding:7px;margin-bottom:6px}
+  #whoop-summary strong {font-size:1.34rem}
+  #whoop-summary span {font-size:.79rem}
+}

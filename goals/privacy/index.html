@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#07080a">
+  <meta name="referrer" content="no-referrer">
+  <title>Privacy &amp; credits · Pinroll and 2027 Goals</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../goals.css?v=9">
+  <link rel="stylesheet" href="notice.css">
+</head>
+<body>
+  <main class="wrap notice">
+    <nav aria-label="Privacy navigation">
+      <a href="../">← 2027 Goals</a>
+      <div><a href="#pinroll">Pinroll</a><a href="#whoop">WHOOP</a><a href="#credits">Credits</a></div>
+    </nav>
+    <h1>Privacy <em>&amp; credits</em></h1>
+    <p class="stamp">Ryan Howe · January 2027</p>
+    <section id="pinroll">
+      <h2>Pinroll</h2>
+      <p>Pinroll helps you choose one photograph to remember a place by. The demo uses sample photographs. It works without access to your camera roll.</p>
+      <h3>Finding places</h3>
+      <p>You choose which photos Pinroll can see. Apple Photos supplies the images, including items that need to download from iCloud. Pinroll checks the dates and location tags of eligible 2027 images. It matches places against a built-in directory and ranks photographs on your iPhone using Apple Vision. Pinroll does not track your location in the background.</p>
+      <p>With the app open, Pinroll may send a rounded search area or a place name to Apple to help identify a location. Apple Maps also provides the interactive map. The publisher never receives your photo library, original file, exact photo coordinates or unapproved previews.</p>
+      <h3>What stays on your phone</h3>
+      <p>Pinroll keeps its photo index, local image identifiers, recommendations, decisions, private place names and preferences on the device. Publishing credentials use the iOS Keychain. Place names and photos in local notifications are optional and can be visible on the lock screen.</p>
+      <h3>What can become public</h3>
+      <p>Website publishing requires a separate connection to Ryan’s map. A pin shares a public place name, region, country, category and rounded map center. Automatic city pins are off by default. They require full library access, your private-place list and photo evidence that you have left. These checks are estimates, so keep automatic pins off if a city could reveal sensitive information.</p>
+      <p>Every photograph needs separate approval. Pinroll renders a new copy and removes metadata before uploading. The server checks the image again. A photograph can still show people, signs or private details. Review the entire image first. Approved pins and photographs are stored on Cloudflare and are visible to anyone. Others can save copies. The Wall of Firsts is separate.</p>
+      <h3>Your choices</h3>
+      <p>Use Pinroll Settings to disconnect the website, disable automatic pins and alerts, or clear local history. Change Photos access in iPhone Settings. Clearing history leaves the originals in Photos and does not remove existing website posts. For help or to request removal, <a href="/">contact Ryan Howe</a>.</p>
+    </section>
+    <section id="whoop">
+      <h2>WHOOP</h2>
+      <p>Ryan’s private tracker can read authorized sleep and workout records. It counts a scored main sleep of at least eight hours on the local wake date, excluding naps, and counts each workout date once. An untracked night stays out of the denominator.</p>
+      <p>Before background sync, the <a href="https://rh-goals-2027.ryanahowe07.workers.dev/privacy" rel="noreferrer">browser connection</a> keeps an encrypted authorization on the device. Enabling background sync moves it to Cloudflare. The service encrypts the rotating authorization, daily sleep minutes and workout dates. It uses these to correct earlier check-ins. It does not retain raw WHOOP responses.</p>
+      <p>The private GitHub repository receives check-ins, their automatic or manual status and which dates were tracked. It receives no WHOOP credentials or sleep durations. The public website receives only the year, cutoff date, sleep counts and number of workout days through the last completed day in Toronto.</p>
+      <p>Use Disconnect in the tracker to clear the server connection and current activity snapshot. You can also revoke access in WHOOP. Previous check-ins and coverage can remain on devices, in private repository history and in backups.</p>
+    </section>
+    <section id="credits">
+      <h2>Demo photography</h2>
+      <p>Pinroll’s example library and screen recording use the following images from Wikimedia Commons. The interface scales and crops some views. The original photographs retain their respective licenses.</p>
+      <ol>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Little_Qualicum_Falls.jpg">Little Qualicum Falls</a> by Moldyholstein · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Little_Qualicum_Falls1.jpg">Little Qualicum Falls1</a> by Logantech · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:LittleQualicumFallsPP-Falls3.jpg">LittleQualicumFallsPP-Falls3</a> by Aaron Carlson · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Dusk_on_the_Inner_Harbour_(FP_explored).jpg">Dusk on the Inner Harbour (FP explored)</a> by Brandon Godfrey · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Inner_Harbour,_Victoria_(4044177343).jpg">Inner Harbour, Victoria</a> by Hardo Müller · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:The_Inner_Harbor_-_Victoria_-_panoramio.jpg">The Inner Harbor, Victoria</a> by hakkun · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+      </ol>
+      <h3>Maps and place names</h3>
+      <p>The iPhone directory combines, categorizes and indexes data from <a href="https://www.geonames.org/export/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The website globe uses <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+    </section>
+    <a class="return" href="../">Back to 2027 Goals ↑</a>
+  </main>
+</body>
+</html>
