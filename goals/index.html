@@ -7,16 +7,17 @@
   <meta name="theme-color" content="#07080a">
   <meta name="referrer" content="no-referrer">
   <title>2027 Goals · Ryan Howe</title>
-  <meta name="description" content="Six goals I'm tracking in 2027, from my bench press to mental math, probability, programming contests, reading and shipping a project.">
+  <meta name="description" content="My 2027 goals for bench press, running, mental math, probability, programming contests, reading and shipping a project.">
   <meta property="og:title" content="Ryan Howe · 2027 Goals">
-  <meta property="og:description" content="A year of lifting, solving problems, reading and building things.">
+  <meta property="og:description" content="A year of lifting, running, solving problems, reading and building things.">
   <meta property="og:image" content="https://ryanahowe.com/goals/sunrise.webp">
   <link rel="canonical" href="https://ryanahowe.com/goals/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="sunrise.webp" as="image">
   <link rel="preload" href="/assets/font-2.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="goals.css">
-  <script src="goals.js" defer></script>
+  <link rel="stylesheet" href="goals.css?v=2">
+  <script src="goals.js?v=2" defer></script>
+  <script src="motion.js" type="module"></script>
 </head>
 <body>
   <header class="wrap">
@@ -25,12 +26,26 @@
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
         Ryan Howe
       </a>
-      <div class="calendar" hidden>
-        <span id="day"></span>
-        <div aria-hidden="true" class="year-line"><i></i></div>
+      <div class="controls">
+        <div class="calendar" hidden>
+          <span id="day"></span>
+          <div aria-hidden="true" class="year-line"><i></i></div>
+        </div>
+        <button id="motion" aria-label="Pause animations" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="stop" d="M8 5v14 M16 5v14" stroke-width="2.7"/>
+            <path class="play" d="M7 5l11 7-11 7z" fill="currentColor"/>
+          </svg>
+        </button>
       </div>
     </div>
     <h1>2027 <em>Goals</em></h1>
+    <p id="hint" hidden>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+        <path d="M5 15c-1.8-.8-3-1.8-3-3.4C2 9.1 6.6 7 12 7s10 2.1 10 4.6-4.6 4.7-10 4.7H9m3 3-3-3 3-3"/>
+      </svg>
+      Drag to rotate <span>·</span> Tap for a ripple
+    </p>
   </header>
 
   <main class="wrap">
@@ -42,6 +57,14 @@
         <div class="stat"><span><b>245</b> lb</span><span class="target">Goal <strong>315 lb</strong></span></div>
         <div class="track" aria-hidden="true"><i></i></div>
         <button hidden aria-label="View bench press details" aria-haspopup="dialog"></button>
+      </article>
+      <article id="run" class="goal">
+        <h2>3-mile run</h2>
+        <p>Best time <span class="dot">·</span> <span class="pace">8:20</span> per mile</p>
+        <div class="art" aria-hidden="true"></div>
+        <div class="stat"><span><b>25:00</b></span><span class="target">Goal <strong>Sub-18:00</strong></span></div>
+        <div class="track" aria-hidden="true"><i></i></div>
+        <button hidden aria-label="View 3-mile time and pace" aria-haspopup="dialog"></button>
       </article>
       <article id="zetamac" class="goal">
         <h2>Zetamac</h2>

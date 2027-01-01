@@ -1,5 +1,6 @@
 {
   "bench": { "oneRepMaxLb": 245, "targetLb": 315 },
+  "threeMileSeconds": 1500,
   "contestsEntered": 0,
   "booksRead": 0,
   "projectsShipped": 0

@@ -51,6 +51,8 @@ function plates(weight) {
   return rest === 0 ? list : [];
 }
 
+const duration = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
+let runTime = 1500;
 let lift = { oneRepMaxLb: 245, targetLb: 315 };
 let practice = {
   best: 59, games: 3, sum: 158, solved: 1, days: 1,
@@ -86,6 +88,13 @@ function showTotals(data) {
       count(data.bench.targetLb) && data.bench.targetLb > 0) {
     lift = data.bench;
     metric('bench', lift.oneRepMaxLb, lift.targetLb);
+  }
+  if (count(data?.threeMileSeconds) && data.threeMileSeconds > 0) {
+    runTime = data.threeMileSeconds;
+    $('#run b').textContent = duration(runTime);
+    $('#run .pace').textContent = duration(Math.round(runTime/3));
+    // Speed relative to the first qualifying whole-second finish, 17:59.
+    $('#run .track').style.setProperty('--fill', 100*Math.min(1,1079/runTime) + '%');
   }
   if (count(data?.contestsEntered)) metric('contests', data.contestsEntered, 25, 'round');
   if (count(data?.booksRead)) metric('books', data.booksRead, 12, 'book');
@@ -138,6 +147,14 @@ function benchDetails() {
   line('One-rep max', current + ' lb');
   line('2027 goal', target + ' lb');
   line('Remaining', current >= target ? 'Goal reached' : (target - current) + ' lb');
+}
+
+function runDetails() {
+  $('#detail-title').textContent = duration(runTime);
+  details.append(element('p', 'My goal is to run three miles in under 18 minutes. The bar shows my average speed relative to a 17:59 finish.'));
+  line('Current pace', duration(Math.round(runTime/3)) + ' per mile');
+  line('Target pace', 'Under 6:00 per mile');
+  line('Time to cut', runTime < 1080 ? 'Goal reached' : duration(runTime - 1079));
 }
 
 function scoreGraph(highs) {
@@ -196,7 +213,7 @@ function drawDetails() {
   if (!openGoal) return;
   details.replaceChildren();
   $('#detail-type').textContent = $('#' + openGoal + ' h2').textContent;
-  ({bench:benchDetails, zetamac:scoreDetails, probability:probabilityDetails})[openGoal]();
+  ({bench:benchDetails, run:runDetails, zetamac:scoreDetails, probability:probabilityDetails})[openGoal]();
 }
 for (const button of document.querySelectorAll('.goal button')) {
   button.hidden = false;
@@ -223,7 +240,7 @@ function refresh() {
   lastRefresh = Date.now();
   readJSON('progress.json').then(data => {
     showTotals(data);
-    if (openGoal === 'bench') drawDetails();
+    if (openGoal === 'bench' || openGoal === 'run') drawDetails();
   }).catch(() => { /* Keep the inline totals if the file is unavailable. */ });
   readJSON(practiceURL).then(log => {
     const data = summarize(log, through);
@@ -233,7 +250,7 @@ function refresh() {
     metric('zetamac', data.best, 80);
     metric('probability', data.solved, 200, 'problem');
     $('#snapshot').hidden = true;
-    if (openGoal && openGoal !== 'bench') drawDetails();
+    if (openGoal === 'zetamac' || openGoal === 'probability') drawDetails();
   }).catch(() => { /* Leave the dated snapshot or the most recent data visible. */ });
 }
 refresh();
