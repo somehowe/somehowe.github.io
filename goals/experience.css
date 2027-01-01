@@ -47,7 +47,7 @@ h1 em{font-size:1.09em}
 .playing svg{display:none}
 .playing::before{content:"";width:4px;height:11px;border-inline:2px solid var(--gold)}
 .goal{--hue:102 173 255;cursor:pointer;background:radial-gradient(ellipse 94% 90% at 50% 44%,rgb(var(--hue)/.075),transparent 70%),linear-gradient(155deg,#0e1016,#090c12 87%);border-color:#ffffff22;overflow:hidden;transition:border-color .3s,box-shadow .3s}
-#bench,#probability,#books{--hue:255 169 88}
+#bench,#handstand,#probability,#books{--hue:255 169 88}
 #bench{--tint:#ffae5d}
 .goal::before{background:radial-gradient(ellipse 41% 44% at 50% 49%,rgb(var(--hue)/.095),transparent);opacity:1}
 .goal::after {content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(280px circle at var(--mx) var(--my),rgb(var(--hue)/.095),transparent);opacity:0;transition:opacity .35s}
@@ -62,7 +62,6 @@ h1 em{font-size:1.09em}
 .goal button::before,.goal button::after{display:none}
 .goal:has(button:not([hidden])) h2 {padding-right:42px}
 .goal h2{font-size:clamp(1.32rem,1.84vw,1.65rem)}
-.goal:nth-child(n+5) h2{font-size:clamp(1.15rem,1.5vw,1.36rem)}
 .goal p {color:#adafb9}
 .art{height:198px}
 #bench .art,#run .art{height:clamp(210px,18.75vw,267px)}
@@ -75,7 +74,7 @@ footer svg {vertical-align:-.16em}
 
 /* Expanded view */
 dialog{--hue:110 188 255;width:min(514px,93vw);overscroll-behavior:contain;background:radial-gradient(ellipse 94% 330px at 50% 0%,rgb(var(--hue)/.12),transparent),#0d1016}
-dialog[data-goal="bench"],dialog[data-goal="probability"],dialog[data-goal="books"],#export{--hue:255 182 110}
+dialog[data-goal="bench"],dialog[data-goal="handstand"],dialog[data-goal="probability"],dialog[data-goal="books"],#export{--hue:255 182 110}
 .close{right:15px;top:15px;z-index:3}
 .close svg{width:21px;height:21px}
 .sheet{padding:25px 28px}
@@ -97,6 +96,9 @@ dialog[data-goal="bench"],dialog[data-goal="probability"],dialog[data-goal="book
 #details p{font-size:.9rem;line-height:1.6;margin-bottom:17px}
 #copy{width:100%;margin-top:22px;overflow-wrap:anywhere}
 #details .action{width:100%;margin-bottom:21px}
+.rep-count{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(3px,1vw,7px);margin:23px 0}
+.rep-count span{display:grid;place-items:center;aspect-ratio:1;font:.75rem Mono,monospace;color:#b4b5bc;border-radius:50%;border:1px solid var(--edge)}
+.rep-count .earned{background:var(--gold);border-color:var(--gold);color:#291905;box-shadow:0 0 14px #ffc28222}
 .splits{width:100%;border-collapse:collapse;color:#d9e1ed;font:.84rem Mono,monospace;white-space:nowrap;margin:7px 0 13px;text-align:right}
 .splits td,.splits th{font-weight:400;padding:5px 10px}
 .splits th{color:#aaafb9}
@@ -127,7 +129,7 @@ dialog[data-goal="bench"],dialog[data-goal="probability"],dialog[data-goal="book
 #scrub::-webkit-slider-thumb {appearance:none;background:transparent;width:14px;height:14px}
 #scrub::-moz-range-thumb {background:transparent;border:0;width:14px;height:14px}
 #scrub:focus-visible{outline-offset:1px;border-radius:5px}
-.reading:is(.bench,.probability,.books) .meter i{background:linear-gradient(90deg,#b36835,#ffce91)}
+.reading:is(.bench,.handstand,.probability,.books) .meter i{background:linear-gradient(90deg,#b36835,#ffce91)}
 #range-labels{color:var(--dim);font:.75rem Mono,monospace;margin:14px 0 28px}
 .readout{display:grid;grid-template-columns:1fr 1fr;gap:6%}
 .readout h3,.eyebrow {font:.77rem Mono,monospace;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin:0 0 13px}
@@ -214,7 +216,7 @@ button:disabled{opacity:.38;cursor:default}
   #hint span{display:none}
   #hint{font-size:0;gap:0}
   #hint:after{content:"Drag to rotate";font-size:.73rem;margin-left:6px}
-  .goal h2,.goal:nth-child(n+5) h2{font-size:1.32rem}
+  .goal h2{font-size:1.32rem}
   .goal .art{height:178px}
   #bench .art,#run .art{height:clamp(178px,51vw,225px)}
   .goal button{top:14px;right:15px;width:38px;height:38px}
@@ -240,7 +242,7 @@ button:disabled{opacity:.38;cursor:default}
   .chronicle{padding:14px}
   .hero-actions .action{padding:0 12px}
   #when{font-size:1.28rem}
-  .goal h2,.goal:nth-child(n+5) h2{font-size:1.18rem}
+  .goal h2{font-size:1.18rem}
   #detail-title{font-size:1.5rem}
   .problem{font-size:1.32rem}
   .stat .target{font-size:.77rem}

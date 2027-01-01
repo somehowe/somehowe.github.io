@@ -14,14 +14,14 @@ const validDay = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) &&
 // The publication timestamp breaks ties for corrections to a single day.
 const updatesURL='https://api.github.com/repos/somehowe/somehowe.github.io/contents/goals/updates?ref=main';
 const startDay = '2027-01-01';
-const firstValues = {bench:245, run:1500, contests:0, books:0, projects:0};
+const firstValues = {bench:245, run:1500, handstand:2, contests:0, books:0, projects:0};
 function historyByDay(files, through, baseline=firstValues) {
   if(!Array.isArray(files) || files.length>=1000) throw Error('Incomplete result list');
   const index=Object.fromEntries(Object.entries(baseline).map(([key,value])=>
     [key, new Map([[startDay,{day:startDay,value,stamp:0}]])]));
   for(const file of files) {
     if(file?.type!=='file' || typeof file.name!=='string') continue;
-    const match=/^(2027-\d\d-\d\d)--(bench|run|contests|books|projects)-(\d{1,5})--(\d{13})\.json$/.exec(file.name);
+    const match=/^(2027-\d\d-\d\d)--(bench|run|handstand|contests|books|projects)-(\d{1,5})--(\d{13})\.json$/.exec(file.name);
     if(!match)continue;
     const [,day,key,number,stamp]=match, value=Number(number);
     if(!validDay(day) || day>through || ((key==='run'||key==='bench') && !value)) continue;
@@ -34,7 +34,7 @@ function historyByDay(files, through, baseline=firstValues) {
     const points=[];
     for(const {day,value} of rows) {
       const prev=points.at(-1)?.value;
-      if(prev!==undefined && (key==='bench'?value<=prev:key==='run'?value>=prev:value===prev)) continue;
+      if(prev!==undefined && ((key==='bench'||key==='handstand')?value<=prev:key==='run'?value>=prev:value===prev)) continue;
       points.push({day,value});
     }
     series[key]=points;
@@ -55,7 +55,7 @@ function practiceSeries(highs,solved) {
   return {zetamac,probability};
 }
 let records=historyByDay([],startDay);
-const targets={bench:315,run:1079,zetamac:80,probability:200,contests:25,books:12,projects:1};
+const targets={bench:315,run:1079,handstand:10,zetamac:80,probability:200,contests:25,books:12,projects:1};
 const ids=Object.keys(targets);
 function formatValue(id,n) { return id==='run'?duration(n):id==='bench'?n+' lb':String(n) }
 function ratio(id,n) { return Math.min(1,id==='run'?targets[id]/n:n/targets[id]) }
@@ -79,14 +79,14 @@ function updateRecords(files,through,data) {
   const baseline={...firstValues};
   if(count(data?.bench?.oneRepMaxLb) && data.bench.oneRepMaxLb)baseline.bench=data.bench.oneRepMaxLb;
   if(count(data?.threeMileSeconds) && data.threeMileSeconds)baseline.run=data.threeMileSeconds;
-  for(const [field,key] of [['contestsEntered','contests'],['booksRead','books'],['projectsShipped','projects']]){
+  for(const [field,key] of [['handstandReps','handstand'],['contestsEntered','contests'],['booksRead','books'],['projectsShipped','projects']]){
     if(count(data?.[field]))baseline[key]=data[field];
   }
   records=historyByDay(files,through,baseline);
   const latest=key=>records[key].at(-1).value;
   showTotals({
     bench:{oneRepMaxLb:latest('bench'),targetLb:315},threeMileSeconds:latest('run'),
-    contestsEntered:latest('contests'),booksRead:latest('books'),projectsShipped:latest('projects')
+    handstandReps:latest('handstand'),contestsEntered:latest('contests'),booksRead:latest('books'),projectsShipped:latest('projects')
   });
   published();
   if(openGoal && Object.hasOwn(records,openGoal))drawDetails();
@@ -198,6 +198,10 @@ function showTotals(data) {
     // Speed relative to the first qualifying whole-second finish, 17:59.
     $('#run .track').style.setProperty('--fill', 100*Math.min(1,1079/runTime) + '%');
   }
+  if (count(data?.handstandReps)) {
+    metric('handstand',data.handstandReps,targets.handstand,'rep');
+    $('#handstand .art').dataset.reps=data.handstandReps+(data.handstandReps===1?' rep':' reps');
+  }
   if (count(data?.contestsEntered)) metric('contests', data.contestsEntered, 25, 'round');
   if (count(data?.booksRead)) metric('books', data.booksRead, 12, 'book');
   if (count(data?.projectsShipped)) metric('projects', data.projectsShipped, 1, 'project');
@@ -249,6 +253,19 @@ function benchDetails() {
   line('One-rep max', current + ' lb');
   line('2027 goal', target + ' lb');
   line('Remaining', current >= target ? 'Goal reached' : (target - current) + ' lb');
+}
+
+function handstandDetails() {
+  const best=records.handstand.at(-1).value;
+  const target=targets.handstand;
+  $('#detail-title').textContent=best+' of '+target;
+  const reps=element('figure',undefined,'rep-count');
+  reps.setAttribute('aria-hidden','true');
+  for(let n=1;n<=target;n++)reps.append(element('span',n,n<=best?'earned':''));
+  details.append(reps);
+  line('Best set',best+(best===1?' rep':' reps'));
+  const left=target-best;
+  line('To reach '+target,left<=0?'Goal reached':left+(left===1?' more rep':' more reps'));
 }
 
 function runDetails() {
@@ -348,7 +365,7 @@ function addHistory(id) {
   }
   const chart=yearChart(points, {
     format, target, through:dayFormat.format(new Date()), lower:id==='run',
-    color:['bench','probability','books'].includes(id)?'#ffc17b':'#9ad2ff'
+    color:['bench','handstand','probability','books'].includes(id)?'#ffc17b':'#9ad2ff'
   });
   const current=points.at(-1).value, first=points[0].value, change=current-first;
   const summary=element('div',undefined,'history-summary');
@@ -376,7 +393,7 @@ function drawDetails() {
   if (!openGoal) return;
   details.replaceChildren();
   $('#detail-type').textContent = $('#' + openGoal + ' h2').textContent;
-  ({bench:benchDetails, run:runDetails, zetamac:scoreDetails, probability:probabilityDetails,
+  ({bench:benchDetails, run:runDetails, handstand:handstandDetails, zetamac:scoreDetails, probability:probabilityDetails,
     contests:countDetails, books:countDetails, projects:countDetails})[openGoal]();
   addHistory(openGoal);
   dialog.dataset.goal=openGoal;

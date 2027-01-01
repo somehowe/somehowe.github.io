@@ -6,7 +6,7 @@ const timeline=(()=>{
   const scrub=$('#scrub'), log=$('#entries'), filter=$('#filter'), play=$('.replay');
   const more=$('#more'), rail=$('#event-bars'), metric=$('#plot-metric');
   let marker,guide;
-  for (const id of ['zetamac','bench','run','probability','contests','books','projects']) {
+  for (const id of ['zetamac','bench','run','handstand','probability','contests','books','projects']) {
     const title=$('#'+id+' h2').textContent;
     metric.add(new Option(id==='zetamac'?'Zetamac daily best':title,id));
   }
@@ -33,6 +33,7 @@ const timeline=(()=>{
         const start=day===startDay && id!=='probability';
         const gain=value-last;
         const info=start?'Starting mark':id==='run'?duration(-gain)+' faster':id==='bench'?'+'+gain+' lb':
+          id==='handstand'?'+'+gain+(gain===1?' rep':' reps'):
           (gain>0?'+':'')+gain+(id==='probability'?' solved':'');
         at(day).events.push({id,value,result:formatValue(id,value),info,start});
         last=value;
@@ -136,9 +137,9 @@ const timeline=(()=>{
       row.append(element('span',label),bar,element('strong',v==null?'–':formatValue(id,v)));
       table.append(row);
     }
-    if(early)table.append(element('p','December practice is shown for context. The seven goals start January 1.'));
+    if(early)table.append(element('p','December practice is shown for context. The goals start January 1.'));
     for(const e of events)if(!e.start)detail.append(eventRow(e));
-    if(events.some(e=>e.start))detail.append(element('p','The other five goals start here. See the activity log for their January 1 values.'));
+    if(events.some(e=>e.start))detail.append(element('p','The activity log includes the January 1 starting values.'));
     if(position===model.length-1)stop();
   }
   function stop(){

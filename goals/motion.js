@@ -1,13 +1,15 @@
 import {cloud} from './cloud.js';
 import {bench} from './bench.js?v=4';
 import {run} from './runner.js';
+import {handstand} from './handstand.js?v=5';
 import {books, contests, probability, projects, zetamac} from './objects.js';
 
 const ice = [59,133,255], warm = [255,152,63];
-const models = {bench,run,books,contests,probability,projects,zetamac};
+const models = {bench,run,handstand,books,contests,probability,projects,zetamac};
 const cameras = {
   bench:       {yaw:-.86, pitch:.22,  height:1.94, width:2.72, offset:.09, power:.84, color:warm},
   run:         {yaw:.22,  pitch:.045, height:2.06, width:2.98, power:1.28, color:[58,156,255]},
+  handstand:   {yaw:-1.38,pitch:.085, height:2.46, width:2.76, offset:0, power:1.38, color:warm},
   zetamac:     {yaw:.04,  pitch:0,    height:1.98, width:2.54, power:1.84, color:ice},
   probability: {yaw:0,    pitch:0,    height:2, width:2.82, power:1.96, color:warm},
   contests:    {yaw:-.08, pitch:.02,  height:2.34, width:2.69, power:1.85, color:[61,190,250]},

@@ -43,7 +43,7 @@
     const goals=ids.map(id=>({id,title:titles[id]||$('#'+id+' h2').textContent,
       current:formatValue(id,data[id].at(-1).value),target:id==='run'?'Sub-18:00':formatValue(id,targets[id])}));
     try{
-      const {makePoster}=await import('./poster.js?v=4');
+      const {makePoster}=await import('./poster.js?v=5');
       const png=await makePoster({goals,date});
       if(!poster.open || generation!==current)return;
       if(url)URL.revokeObjectURL(url);

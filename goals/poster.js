@@ -1,8 +1,9 @@
-// A snapshot of the seven public results. Render each sculpture at a fixed pose
+// A snapshot of the public results. Render each sculpture at a fixed pose
 // so an export is independent of scroll position, animation and device scale.
 import {cloud} from './cloud.js';
 import {bench} from './bench.js?v=4';
 import {run} from './runner.js';
+import {handstand} from './handstand.js?v=5';
 import {books, contests, probability, projects, zetamac} from './objects.js';
 
 const blue = [65, 149, 255], amber = [255, 159, 68];
@@ -10,6 +11,7 @@ const poses = {
   // model, seconds, yaw, pitch, field height, exposure, light
   bench:       [bench,       2.1,   -.86, .22, 2.28, .94, amber],
   run:         [run,           0,   .18, .04, 2.30, 1.25, blue],
+  handstand:   [handstand, 0,    -1.38, .085, 2.46, 1.38, amber],
   zetamac:     [zetamac,     .64,   .04,   0, 2.07, 1.94, blue],
   probability: [probability, .46,     0,   0, 2.19, 2.02, amber],
   contests:    [contests,    .15,  -.08, .02, 2.37, 2.16, blue],
@@ -36,9 +38,9 @@ function sculptures(ctx, weight) {
     glow.drawImage(source.canvas, 0, 0, 60, 40);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(source.canvas, x-120, y-80, 240, 160);
+    ctx.drawImage(source.canvas, x-98, y-65, 196, 130);
     ctx.globalAlpha = .65;
-    ctx.drawImage(glow.canvas, x-120, y-80, 240, 160);
+    ctx.drawImage(glow.canvas, x-98, y-65, 196, 130);
     ctx.restore();
   };
 }
@@ -94,9 +96,10 @@ export async function makePoster({date, goals}) {
     ctx.fillStyle = '#cfe2ff28';
     ctx.fillRect(70, y, 1060, 2);
   }
+  const rowHeight=(1378-322)/goals.length;
   goals.forEach(({id, title, current, target}, i) => {
-    const y = 397 + 151*i;
-    rule(y-76);
+    const y = 322+rowHeight*(i+.5);
+    rule(y-rowHeight/2);
     drawModel(id, 151, id === 'bench' ? y-5 : y);
     label(title, 274, y+15, '43px Manrope, sans-serif', paper, 380, -1.5);
     label(current, 842, y+17, '55px Manrope, sans-serif', paper, 181, -2, 'right');

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d2RDcBMzGTUs57fhF46B3UjR44xVR6MOgRt89G70kTw='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eimjV3AVEik91bKcakvuGYZZ9UBrLdSNr0m86mWikKw='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -686,13 +686,14 @@ const initialGoals=[
   ['School','Contribute to a research project',1,'count'],
   ['Coding','Compete in programming contests',25,'count'],
   ['Life','Meet people I’ll keep in touch with',12,'count'],
-  ['Learning','Read books outside class',12,'count']
+  ['Learning','Read books outside class',12,'count'],
+  ['Fitness','Handstand push-ups in one set',10,'count',2]
 ];
 function fresh(){
   return {
     version:1,
     habits:initialHabits.map(([symbol,name,week,tone],i)=>({id:'h'+i,symbol,name,week,tone})),
-    goals:initialGoals.map(([area,name,target,unit])=>({area,name,target,unit,value:unit==='score'||unit==='%'?null:0})),
+    goals:initialGoals.map(([area,name,target,unit,start])=>({area,name,target,unit,value:start??(unit==='score'||unit==='%'?null:0)})),
     entries:{}
   };
 }
@@ -920,7 +921,7 @@ $('draft').onclick=()=>{
   $('post').focus();
 };
 
-const tintByArea=new Map([['Quant',0],['Coding',1],['School',2],['Projects',1],['Life',3],['Career',4],['Learning',0]]);
+const tintByArea=new Map([['Quant',0],['Coding',1],['School',2],['Projects',1],['Life',3],['Career',4],['Learning',0],['Fitness',0]]);
 const pretty=(v,unit)=>v===null?'—':(unit==='$'?'$':'')+v.toLocaleString('en-US',{maximumFractionDigits:2})+(unit==='%'?'%':'');
 function renderGoals(){
   const n=state.goals.filter(g=>g.value!==null&&g.value>=g.target).length;
@@ -943,6 +944,7 @@ function publicUpdate(){
   const options={
     bench:['Bench press','One-rep max in lb','245'],
     run:['3-mile run','Time in minutes and seconds','25:00'],
+    handstand:['Handstand push-ups','Most reps in one set',12],
     contests:['Programming contests','Rounds entered in 2027',9],
     books:['Reading','Books finished in 2027',11],
     projects:['Projects','Projects shipped in 2027',1]
