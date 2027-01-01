@@ -79,22 +79,16 @@ body:has(#travel:not([hidden])) #hint { display:none }
   #map-scale{top:10px;right:10px}
   .map-tools{right:12px;bottom:12px}
   .map-caption{font-size:.72rem;padding:8px 0 12px;gap:12px}
-  .switcher nav{gap:16px}
-  .switcher nav a{gap:6px;font-size:.87rem}
-  .replay{font-size:.79rem;padding:0 10px;gap:4px}
 }
 @media(max-width:400px){
-  .switcher nav{gap:11px}
-  .switcher nav a{gap:4px;font-size:.82rem}
-  .switcher nav svg{width:14px;height:14px}
-  .replay{padding:0 8px}
   .places{padding-inline:15px}
   #places-title{font-size:1.4rem}
   #place-count{font-size:.65rem}
 }
 @media(max-width:355px){
-  .switcher nav a svg{display:none}
   .places{display:flex;flex-direction:column;gap:10px}
   #city-list{width:100%}
   #city-list .city-name{font-size:.93rem}
+  .switcher nav{gap:12px}
+  .switcher nav a{font-size:.8rem;gap:5px}
 }

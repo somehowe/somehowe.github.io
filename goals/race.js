@@ -230,7 +230,6 @@
     if(/^#race(?:-30|-59)?$/.test(location.hash))history.replaceState(null,'',location.pathname);
   });
   window.startSprint=()=>{
-    timeline.stop();
     if(location.hash.startsWith('#race'))size=Number(location.hash.split('-')[1])||10;
     if(![10,30,59].includes(size))size=10;
     modal.showModal();

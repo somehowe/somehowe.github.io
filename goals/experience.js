@@ -2,7 +2,7 @@
 
 (()=>{
   const poster=$('#export'), sprint=$('#sprint'), save=$('#save'), preview=$('#preview'),
-        preparing=$('#preparing'), share=$('#share'), archive=$('#archive');
+        preparing=$('#preparing'), share=$('#share');
   let url, file, generation=0;
   $('.hero-actions').hidden=false;
   $('.switcher').hidden=false;
@@ -16,7 +16,7 @@
     button.title='Progress and history';
     button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>';
     card.addEventListener('click',e=>{
-      if(!e.target.closest('.art,button') && !getSelection()?.toString())button.click();
+      if(!e.target.closest('.art,button,[role=slider]') && !getSelection()?.toString())button.click();
     });
     card.addEventListener('pointermove',e=>{
       if(e.pointerType!=='mouse' || $('#motion').classList.contains('paused'))return;
@@ -27,7 +27,6 @@
   }
   const titles={probability:'Probability solves',books:'Books finished'};
   $('#poster').onclick=async()=>{
-    timeline.stop();
     const current=++generation;
     preparing.hidden=false;
     preparing.textContent='Rendering poster…';
@@ -81,17 +80,13 @@
     });
   }
   function switchView(next){
-    const historyView=next==='timeline';
     for(const link of document.querySelectorAll('[data-view]')){
       if(link.dataset.view===next)link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
-    timeline.stop();
     $('.collection').hidden=next!=='goals';
     $('#travel').hidden=next!=='map';
     if(next==='map')loadMap();
-    archive.hidden=$('.replay').hidden=!historyView;
-    if(historyView)timeline.refresh();
   }
   for (const link of document.querySelectorAll('[data-view]')){
     link.onclick=e=>{
@@ -108,7 +103,8 @@
     if(dialog.open && !hash.startsWith('#goal-'))dialog.close();
     const racing=/^#race(?:-30|-59)?$/.test(hash);
     if(sprint.open && !racing)sprint.close();
-    switchView(hash==='#timeline'?'timeline':hash==='#map'?'map':'goals');
+    if(hash==='#timeline')history.replaceState(null,'',location.pathname+location.search);
+    switchView(hash==='#map'?'map':'goals');
     if(hash.startsWith('#goal-'))showGoal(hash.slice(6));
     if(racing&&!sprint.open)window.startSprint();
     if(hash==='#poster'&&!poster.open)$('#poster').click();

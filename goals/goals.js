@@ -82,12 +82,15 @@ function published() {
     card.classList.toggle('reached',attained);
     let delta=card.querySelector('.delta');
     if(!delta) {delta=element('span',undefined,'delta');card.querySelector('.stat>span').append(delta)}
-    const diff=current-points[0].value;
+    // A change from zero would just repeat the total. For those cards
+    // show the latest increment once there is a second update.
+    const fromZero=points[0].value===0;
+    const diff=fromZero?(points.length>2?current-points.at(-2).value:0):current-points[0].value;
     delta.textContent=attained?'Reached':diff===0?'':id==='run'?('−'+duration(-diff)):formatChange(id,diff);
     delta.hidden=!delta.textContent;
-    if(!delta.hidden)delta.title=attained?'Goal reached':'Change from the first 2027 result';
+    if(!delta.hidden)delta.title=attained?'Goal reached':fromZero?'Change since the previous result':'Change from the first 2027 result';
+    if(typeof renderCardHistory==='function')renderCardHistory(card,id);
   }
-  document.dispatchEvent(new Event('results'));
 }
 function updateRecords(files,through,data) {
   const baseline={...firstValues};
@@ -425,6 +428,7 @@ function drawDetails() {
   ({bench:benchDetails, run:runDetails, handstand:handstandDetails, zetamac:scoreDetails, probability:probabilityDetails,
     contests:countDetails, books:countDetails, projects:countDetails, revenue:countDetails})[openGoal]();
   addHistory(openGoal);
+  if(typeof addGoalLog==='function')addGoalLog(openGoal);
   dialog.dataset.goal=openGoal;
   $('#copy').textContent='Copy goal link';
 }
