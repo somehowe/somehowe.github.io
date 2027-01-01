@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FQBuhH0J3LZrO8JyFf5HeL0rBwSUC70f9DaIhTIOMlE='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YQPvhb6nXbpQvN/ijKHKSIU09gW1DqDWfLbMWF/j0j4='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -103,6 +103,7 @@ h3{font-size:20px}
 #habitRows{margin:9px 0 14px}
 .item{gap:13px;min-height:55px;width:100%;border-bottom:1px solid #ffffff10;text-align:left;letter-spacing:-.017em;line-height:1.35;padding:6px 0}
 .item:last-child{border:0}
+.sourceNote{display:block;color:var(--muted);font:11px/1.4 var(--mono);margin-top:2px;letter-spacing:0}
 .item .name{flex:1;min-width:0;overflow-wrap:anywhere}
 .badge{width:33px;height:33px;border-radius:10px;background:color-mix(in srgb,var(--tint) 11%,transparent);color:var(--tint);flex-shrink:0}
 .check{height:23px;width:23px;border:1.5px solid #606570;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
@@ -632,6 +633,18 @@ function selectDay(d){
   if(day<=31)jan=day;
   renderHabits();renderCalendar();renderLog();
 }
+// Only retain durations in memory while this tab is open.
+const sleepMinutes=new Map();
+function importNote(h){
+  if(!linkedHabit(state.habits,h.id))return '';
+  const e=entry(day),auto=e.auto?.includes(h.id),skip=e.skipped?.includes(h.id);
+  const minutes=h.id==='h0'?sleepMinutes.get(day):null;
+  let label='';
+  if(minutes)label='WHOOP · '+Math.floor(minutes/60)+'h '+String(minutes%60).padStart(2,'0')+'m';
+  else if(auto)label=h.id==='h1'?'QuantQuestions':'WHOOP';
+  if(skip)label=label?label+' · Unchecked manually':'Unchecked manually';
+  return label?'<small class="sourceNote">'+esc(label)+'</small>':'';
+}
 function renderHabits(){
   $('daily').setAttribute('aria-pressed',!weekly);
   $('weekly').setAttribute('aria-pressed',weekly);
@@ -652,7 +665,7 @@ function renderHabits(){
     total+=target;done+=Math.min(target,n);
     const pips=h.week?'<span class="pips" aria-hidden="true">'+series(target,i=>'<b class="'+(i<n?'hit':'')+'"></b>')+'</span>':'';
     const freq=h.week?' <span class="count">'+n+'/'+target+'</span>':'';
-    return '<button data-check="'+h.id+'" aria-pressed="'+checked+'" class="item '+(checked?'done':'')+'"><span class="badge" style="--tint:'+tones[h.tone]+'">'+icon(h.symbol)+'</span><span class="name">'+esc(h.name)+'</span>'+pips+freq+'<span class="check">'+icon('check')+'</span></button>';
+    return '<button data-check="'+h.id+'" aria-pressed="'+checked+'" class="item '+(checked?'done':'')+'"><span class="badge" style="--tint:'+tones[h.tone]+'">'+icon(h.symbol)+'</span><span class="name">'+esc(h.name)+importNote(h)+'</span>'+pips+freq+'<span class="check">'+icon('check')+'</span></button>';
   }).join('')||'<button class="btn" id="emptyHabits">Add a habit</button>';
   if($('emptyHabits'))$('emptyHabits').onclick=()=>editHabit(-1);
   if(weekly)$('habitRows').insertAdjacentHTML('beforeend','<p class="small">Check off one session on its day. Counts reset on Mondays.</p>');
@@ -846,10 +859,13 @@ $('backup').onclick=backup;
 function settings(){
   modal('Your tracker','<p class="small">Highlights and X drafts stay on this device. Export a backup before clearing site data. Backups include your private text and exclude the connection key.</p>'+
     '<div class="syncInfo"><strong>GitHub sync</strong><p class="small" id="settingsStatus"></p><div class="actions"><button class="btn" id="syncSettings">Manage sync</button></div></div>'+
+    '<div class="syncInfo"><strong>WHOOP</strong><p class="small">Checks eight hours of sleep on the morning you wake up, excluding naps. Counts one exercise check per workout day. Only check-ins sync to private GitHub. <a href="https://rh-goals-2027.ryanahowe07.workers.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>'+
+    '<p class="small" id="whoopStatus" role="status"></p><div class="actions"><button class="btn primary" id="whoopConnect">Connect WHOOP</button><button class="danger" id="whoopDisconnect" hidden>Disconnect</button><button class="btn" id="whoopRefresh" hidden>Refresh WHOOP</button></div></div>'+
     '<div class="syncInfo"><strong>Quant practice</strong><p class="small">Uses the public q-prac log for daily practice, probability solves and your two-minute Zetamac best. Uncheck a day to skip it.</p><p class="small" role="status" id="practiceStatus"></p><div class="actions"><button class="btn" id="refreshPractice">Refresh practice</button></div></div>'+
     '<div class="actions"><button class="btn" id="manage">Edit habits</button><button class="btn primary" id="export">Export backup</button></div>'+
     '<label>Restore from a backup<input type="file" id="import" accept=".json,application/json"></label><p class="small" id="importInfo" role="alert">Restoring replaces your local data and syncs the restored progress if connected.</p>');
   $('syncSettings').onclick=()=>githubSync.panel();githubSync.paint();
+  whoopLink.controls();
   $('refreshPractice').onclick=()=>refreshPractice(true);
   paintPractice();
   $('manage').onclick=manageHabits;
@@ -1377,7 +1393,7 @@ async function refreshPractice(force=false){
     const summary=summarizePractice(await res.json(),iso(nowDay()));
     applyPractice(summary);
     const time=new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-    practiceStatus='Checked '+time+' · '+summary.quantDays.length+' practice days · '+summary.probability+' probability solves · Best '+(summary.best??'—');
+    practiceStatus='Checked '+time+' · '+summary.quantDays.length+' practice day'+(summary.quantDays.length===1?'':'s')+' · '+summary.probability+' probability '+(summary.probability===1?'solve':'solves')+' · Best '+(summary.best??'—');
   }catch{practiceStatus='Could not refresh q-prac. Your saved progress is unchanged.'}
   finally{practiceBusy=false;paintPractice()}
 }
@@ -1385,6 +1401,156 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPra
 window.addEventListener('focus',()=>refreshPractice());
 setInterval(()=>refreshPractice(),300000);
 refreshPractice();
+// Session metadata lives outside the tracker, GitHub projection and backups.
+const whoopLink=(()=>{
+  const worker='https://rh-goals-2027.ryanahowe07.workers.dev';
+  const name='rh-2027-whoop', proofKey=name+'-proof';
+  const supported=window.top===window.self && window.isSecureContext && navigator.locks && window.indexedDB && window.crypto?.subtle;
+  let busy=false, connected=false, last=0, db;
+  let status='Connect to check sleep and workout days automatically.';
+  function store(value){
+    if(!db)db=new Promise((resolve,reject)=>{
+      const req=indexedDB.open(name,1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('connection');
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(Error('storage'));
+    });
+    return db.then(database=>new Promise((resolve,reject)=>{
+      const tx=database.transaction('connection',value===undefined?'readonly':'readwrite');
+      const table=tx.objectStore('connection');
+      const req=value===undefined?table.get('grant'):value===null?table.delete('grant'):table.put(value,'grant');
+      tx.oncomplete=()=>resolve(req.result);
+      tx.onabort=()=>reject(Error('storage'));
+    }));
+  }
+  function paint(){
+    if(!$('whoopStatus'))return;
+    $('whoopStatus').textContent=status;
+    $('whoopConnect').hidden=connected;
+    $('whoopRefresh').hidden=$('whoopDisconnect').hidden=!connected;
+    for(const k of ['whoopConnect','whoopRefresh','whoopDisconnect'])$(k).disabled=busy||!supported||volatile;
+  }
+  function encode(bytes){
+    return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  }
+  async function connect(){
+    if(!supported||busy||volatile)return;
+    busy=true;status='Opening WHOOP…';paint();
+    try{
+      const proof=encode(crypto.getRandomValues(new Uint8Array(32)));
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(proof));
+      sessionStorage.setItem(proofKey,proof);
+      location.assign(worker+'/start?challenge='+encode(hash));
+    }catch{busy=false;status='Could not start sign-in. Check browser storage.';paint()}
+  }
+  async function call(path,data){
+    const res=await fetch(worker+path,{method:'POST',credentials:'omit',redirect:'error',
+      cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(data),signal:AbortSignal.timeout(25000)});
+    if(!res.ok)throw Object.assign(Error('WHOOP'),{status:res.status});
+    return res.json();
+  }
+  function applySummary(summary,first,end){
+    const {sleep,workouts}=summary;
+    if(!sleep||Array.isArray(sleep)||typeof sleep!=='object'||!Array.isArray(workouts)||
+       !Object.values(sleep).every(n=>Number.isInteger(n)&&n>=0))throw Error('data');
+    let changed=false;
+    const active=new Set(workouts);
+    for(let n=first;n<=end;n++){
+      const dateKey=iso(n);
+      if(sleep[dateKey])sleepMinutes.set(n,sleep[dateKey]);else sleepMinutes.delete(n);
+      if(autoCheck('h0',dateKey,(sleep[dateKey]||0)>=480))changed=true;
+      if(autoCheck('h5',dateKey,active.has(dateKey)))changed=true;
+    }
+    if(changed){save();renderLog()}
+    renderHabits();
+  }
+  function isGrant(s){return typeof s==='string'&&s.length<30000&&/^[\w-]{16}\.[\w-]+$/.test(s)}
+  async function refresh(mode='auto',ticket=null){
+    const interactive=mode!=='auto';
+    if(!supported||volatile){status='Use a secure browser with storage enabled.';paint();return}
+    if(busy||(!interactive&&(document.hidden||Date.now()-last<120000)))return;
+    busy=true;last=Date.now();
+    status=mode==='disconnect'?'Disconnecting…':'Checking WHOOP…';paint();
+    try{
+      await navigator.locks.request(name,async()=>{
+        let record=await store();
+        if(ticket){
+          const proof=sessionStorage.getItem(proofKey);
+          sessionStorage.removeItem(proofKey);
+          if(!proof||!isGrant(ticket))throw Error('cancel');
+          const result=await call('/finish',{proof,ticket});
+          if(!isGrant(result.grant))throw Error('cancel');
+          record={grant:result.grant};
+          await store(record);
+        }
+        connected=!!record;
+        if(!record){status='Connect to check sleep and workout days automatically.';return}
+        async function action(path,data={}){
+          for(let attempt=0;attempt<2;attempt++){
+            let result;
+            try{result=await call(path,{...data,grant:record.grant})}
+            catch(e){
+              if(e.status===401){await store(null);connected=false}
+              throw e;
+            }
+            if(!isGrant(result.grant))return result;
+            record.grant=result.grant;
+            await store(record);
+          }
+          throw Error('refresh');
+        }
+        if(mode==='disconnect'){
+          const result=await action('/disconnect');
+          if(!result.revoked)throw Error('revoke');
+          await store(null);connected=false;sleepMinutes.clear();renderHabits();
+          status='WHOOP disconnected. Existing check-ins are unchanged.';return;
+        }
+        await syncReady;
+        if(blockWrites||volatile)throw Error('storage');
+        const end=bound(nowDay());
+        // Refresh recent corrections. Catch up earlier months after extended absences.
+        let first=Math.max(1,Math.min(end-13,(record.lastDay||0)+1));
+        let summary;
+        while(first<=end){
+          const through=Math.min(end,first+30);
+          summary=await action('/sync',{from:iso(first),through:iso(through)});
+          applySummary(summary,first,through);
+          if(!volatile){record.lastDay=through;await store(record)}
+          first=through+1;
+        }
+        const minutes=summary.sleep[iso(end)];
+        const sleepText=minutes?Math.floor(minutes/60)+'h '+String(minutes%60).padStart(2,'0')+'m asleep':'No scored sleep yet';
+        status='Connected · '+format(end)+' · '+sleepText+(summary.workouts.includes(iso(end))?' · Workout recorded':'')+' · Checked '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+      });
+    }catch(e){
+      if(e.status===401&&!connected){
+        connected=false;sleepMinutes.clear();renderHabits();
+        status='Access expired. Reconnect WHOOP to continue.';
+      }else if(e.message==='cancel')status='WHOOP connection canceled. You can try again.';
+      else if(mode==='disconnect')status='Could not confirm disconnection. Retry or revoke in WHOOP.';
+      else if(!connected)status='Could not connect. Try signing in again.';
+      else status='WHOOP unavailable. The tracker will try again.';
+    }finally{busy=false;paint();if(ticket)notify(connected?'WHOOP connected':status)}
+  }
+  function controls(){
+    $('whoopConnect').onclick=connect;
+    $('whoopRefresh').onclick=()=>refresh('manual');
+    $('whoopDisconnect').onclick=()=>confirmAction('Disconnect WHOOP?','This revokes WHOOP access for this app. Existing check-ins stay in your tracker.','Disconnect',()=>{settings();refresh('disconnect')},settings);
+    paint();
+  }
+  let ticket=null;
+  if(location.hash.startsWith('#whoop=')){
+    ticket=location.hash.slice(7);
+    history.replaceState(null,'',location.pathname+location.search);
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  window.addEventListener('focus',()=>refresh());
+  window.addEventListener('online',()=>{last=0;refresh()});
+  setInterval(()=>refresh(),300000);
+  refresh(ticket?'finish':'auto',ticket);
+  return {controls};
+})();
 </script>
 </body>
 </html>
