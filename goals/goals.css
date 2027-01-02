@@ -377,3 +377,46 @@ figure svg { width: 100%; display: block }
 
 #history-fallback { color: var(--dim) }
 @media(max-width:450px){ .goal button { top: 6px; right: 6px } }
+
+/* Book recommendations sit below the live Reading chart. */
+.reading-invite{color:#ffd4a6}
+.shelf{margin-top:16px}
+#detail[data-goal="books"] .detail-actions{display:flex;align-items:stretch;gap:10px}
+#detail #books-done{margin-top:22px;min-width:30%;color:var(--gold)}
+#detail[data-goal="books"] #copy{min-width:0;flex:1}
+.shelf h3{margin:0 0 10px;color:var(--paper);font-size:1.31rem;letter-spacing:-.045em;font-weight:600}
+.shelf h3 em{color:var(--gold);font:italic 1.24em/1 Instrument,serif;letter-spacing:-.01em}
+.shelf ol{list-style:none;margin:0;padding:0}
+.shelf li{border-top:1px solid #ffffff18}
+.shelf a{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:18px;padding:18px 0;color:var(--paper);border-radius:5px}
+.shelf a:is(:hover,:focus-visible) strong{color:var(--gold)}
+.book-info{min-width:0}
+.book-info strong{display:block;font-size:1.015rem;letter-spacing:-.027em;font-weight:650;line-height:1.35;text-wrap:pretty}
+.book-info svg{width:13px;height:13px;margin-left:6px;vertical-align:baseline;stroke-width:1.8;color:var(--gold)}
+.book-author{display:block;font-size:.79rem;letter-spacing:.01em;color:var(--dim);margin-top:2px}
+.book-note{display:block;font-size:.855rem;line-height:1.52;color:#cccdd4;margin-top:7px;text-wrap:pretty}
+.volume{
+  --cloth:#f8ba86;--ink:#3e2417;
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  width:52px;height:70px;border-radius:3px 6px 6px 3px;padding:13px 2px 8px 6px;
+  font:11px/1 Mono,monospace;letter-spacing:.03em;color:var(--ink);
+  background:linear-gradient(90deg,#0003,transparent 6%,#0003 9%,#fff1 13%,transparent 52%,#0001),var(--cloth);
+  box-shadow:inset 0 1px #fff7,inset 0 -2px #0002,1px 2px 0 #ddd0ad,0 7px 12px #0005;
+  transform:rotate(-3deg)
+}
+.volume svg{width:25px;height:25px;stroke-width:1.45}
+.shelf li:nth-child(2) .volume{--cloth:#78c1ce;--ink:#102f37;transform:rotate(3deg)}
+.shelf li:nth-child(3) .volume{--cloth:#9e394a;--ink:#ffe2ba}
+.shelf li:nth-child(4) .volume{--cloth:#f4db96;--ink:#45361b;transform:rotate(2deg)}
+.shelf li:nth-child(5) .volume{--cloth:#245354;--ink:#e2ffeb}
+.shelf li:nth-child(6) .volume{--cloth:#354169;--ink:#ffe0af;transform:rotate(3deg)}
+@media(prefers-reduced-motion:no-preference){
+  .volume{transition:transform .18s ease}
+  .shelf a:is(:hover,:focus-visible) .volume{transform:translateY(-3px) rotate(0deg)}
+}
+@media(max-width:420px){
+  .shelf a{gap:14px;padding:16px 0}
+  .volume{width:43px;height:61px;padding-top:10px}
+  .volume svg{width:22px;height:22px}
+  .book-info strong{font-size:1rem}
+}

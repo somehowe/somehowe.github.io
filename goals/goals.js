@@ -420,6 +420,11 @@ function countDetails(){
     details.append(milestones);
   }
   line('Remaining',current>=target?'Goal reached':format(target-current));
+  // Suggestions never alter the published count or imply a title was finished.
+  if(openGoal==='books'){
+    const shelf=$('#reading-list');
+    if(shelf)details.append(shelf.content.cloneNode(true));
+  }
 }
 
 let openGoal;
@@ -432,7 +437,12 @@ function drawDetails() {
   addHistory(openGoal);
   if(typeof addGoalLog==='function')addGoalLog(openGoal);
   dialog.dataset.goal=openGoal;
-  $('#copy').textContent='Copy goal link';
+  $('#copy').textContent=openGoal==='books'?'Copy list link':'Copy goal link';
+  const done=$('#books-done');
+  if(done){
+    done.hidden=openGoal!=='books';
+    done.onclick=()=>dialog.close();
+  }
 }
 for (const button of document.querySelectorAll('.goal button')) {
   button.hidden = false;

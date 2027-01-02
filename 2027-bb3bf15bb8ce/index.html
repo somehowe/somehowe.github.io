@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hcJj46oc1hYuRMRf3YhC6+cPW+HQr/u+389swuY12nQ='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev https://rh-consistency-2027.pages.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XR7FAD4fApO/HrlWiK04MbEKOIuny3fXLdILitOUt0E='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev https://rh-consistency-2027.pages.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -1079,7 +1079,8 @@ function editGoal(i){
     '<div class="row"><label class="flex">Progress<input id="value" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal" value="'+(g.value??'')+'" placeholder="Unset"></label>'+
     '<label class="flex">Target<input id="target" type="number" min="0.01" max="1000000000" step="0.01" inputmode="decimal" value="'+g.target+'" required></label></div>'+
     '<label>Measure<select id="unit"><option value="count">Count</option><option value="score">Best score</option><option value="%">Percent</option><option value="$">Dollars</option></select></label>'+
-    '<p class="small">Enter the latest total here. Habit check-ins are tracked separately.</p>'+formEnd(has,'Save goal'));
+    (practiceGoal(g,11)?'<p class="small"><a class="syncLink" href="/goals/#goal-books" target="_blank" rel="noopener noreferrer">Explore six book picks ↗</a> · Count any book you finish outside class.</p>':
+    '<p class="small">Enter the latest total here. Habit check-ins are tracked separately.</p>')+formEnd(has,'Save goal'));
   $('unit').value=g.unit;
   $('cancel').onclick=closeModal;
   if(has)$('remove').onclick=()=>confirmAction('Remove goal?',g.name+' and its progress will be removed and synced if connected.','Remove',()=>{
