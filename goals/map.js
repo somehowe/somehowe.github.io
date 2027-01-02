@@ -18,22 +18,33 @@ function validPlace(p){
 }
 
 function placeList(places){
-  const list=get('city-list'), visited=places.filter(p=>!p.upcoming);
+  const list=get('city-list'), visited=places.filter(p=>!p.upcoming&&!p.archived);
   const count=visited.length, countries=new Set(visited.map(p=>p.country)).size;
   get('place-count').textContent=count+' visited'+' · '+countries+(countries===1?' country':' countries');
   list.classList.toggle('one-region',new Set(places.map(p=>[p.region,p.country].join('|'))).size===1);
   list.replaceChildren();
-  return places.map(({name:city,region,country,upcoming,climb},i)=>{
+  let active=0;
+  return places.map(({name:city,region,country,upcoming,climb,archived,photoDate},i)=>{
     const li=document.createElement('li'), button=document.createElement('button');
     const num=document.createElement('span'), name=document.createElement('span'), area=document.createElement('span');
     num.className='city-number';
-    num.textContent=upcoming?'○':String(i+1).padStart(2,'0');
+    num.textContent=archived?'↶':upcoming?'○':String(++active).padStart(2,'0');
+    if (archived) {
+      li.classList.add('earlier-stop');
+      if (!places[i-1]?.archived) {
+        const heading=document.createElement('span');
+        heading.className='earlier-label';
+        heading.textContent='Before 2027';
+        li.append(heading);
+      }
+    }
     if(upcoming)button.className='upcoming';
     name.className='city-name';
     name.textContent=city;
     if(climb)name.insertAdjacentHTML('beforeend','<svg class="peak" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 18 10 2l9 16Zm14-9 2-3 6 12h-4M7 8l3 2 3-2"/></svg>');
     area.className='city-region';
     area.textContent=(upcoming?'Upcoming · ':'')+[region,country].filter(Boolean).join(', ');
+    if (archived) area.textContent=photoDate;
     name.append(area);
     button.type='button';
     button.title='Zoom to '+city;
@@ -75,7 +86,7 @@ function previewGeometry(land,lakes,borders,spacing){
 
 // A single public list of places. Never ask a visitor for their position.
 export async function initMap(){
-  const photos = import('./place-photos.js?v=2').catch(()=>null);
+  const photos = import('./place-photos.js?v=3').catch(()=>null);
   const [data,topology,album]=await Promise.allSettled([
     load('places.json'),load('world.json'),photos.then(m=>m?.loadAlbum())
   ]);
@@ -93,6 +104,7 @@ export async function initMap(){
   const buttons=placeList(places);
   const openPhoto=viewer?.attachPlacePhotos(places,buttons);
   if(!topology.value){
+    openPhoto?.follow();
     buttons.forEach(b=>b.disabled=!b.hasAttribute('aria-haspopup'));
     throw Error('Map unavailable');
   }
@@ -442,4 +454,6 @@ export async function initMap(){
   document.fonts.ready.then(request);
   controls.hidden=false;
   get('map-status').hidden=true;
+  openPhoto?.follow();
+  if(openPhoto) window.addEventListener('hashchange',()=>queueMicrotask(openPhoto.follow));
 }

@@ -13,14 +13,26 @@ const valid = p => label(p?.name) && p.name.trim() && label(p.country) && p.coun
   (!p.kind || ['city','park','landmark','mountain'].includes(p.kind)) &&
   (p.photo===undefined || hasPhoto(p.photo));
 
-export async function loadAlbum() {
+const monthName = month=>new Intl.DateTimeFormat('en-CA',{month:'long',year:'numeric',timeZone:'UTC'})
+  .format(new Date(month+'-01T00:00:00Z'));
+const slug = name=>name.toLowerCase().normalize('NFKD').replace(/\p{Mark}/gu,'')
+  .replace(/^the /,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+async function loadList(source) {
   try {
-    const result = await fetch(album+'places',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+    const result = await fetch(album+source,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
       cache:'no-store',signal:AbortSignal.timeout(3000)});
     if (!result.ok || Number(result.headers.get('content-length'))>1_000_000) return [];
     const list = await result.json();
-    return Array.isArray(list) && list.length<=2000 ? list.filter(valid) : [];
+    if (!Array.isArray(list) || list.length>2000) return [];
+    return list.filter(valid).filter(pin=>source==='places' ? !pin.photoMonth :
+      hasPhoto(pin.photo) && typeof pin.photoMonth==='string' && /^2026-(0[1-9]|1[012])$/.test(pin.photoMonth));
   } catch { return []; }
+}
+
+export async function loadAlbum() {
+  const [current,memories]=await Promise.all([loadList('places'),loadList('memories')]);
+  return [...current,...memories];
 }
 
 export function mergeAlbum(places,approved) {
@@ -30,13 +42,16 @@ export function mergeAlbum(places,approved) {
     let p = table.get(id);
     if (!p) {
       p = {name:pin.name,region:pin.region||'',country:pin.country,lat:pin.lat,lon:pin.lon,kind:pin.kind};
+      if (pin.photoMonth) p.archived = true;
       places.push(p);
       table.set(id,p);
     } else if (Math.abs(pin.lat-p.lat)>.15 || Math.abs(pin.lon-p.lon)>.25) continue;
-    delete p.upcoming;
+    if (pin.photoMonth && p.upcoming) continue;
+    if (!pin.photoMonth) delete p.upcoming;
     if (!hasPhoto(p.photo) && hasPhoto(pin.photo)) {
       p.photo = pin.photo;
       p.album = true;
+      if (pin.photoMonth) p.photoDate=monthName(pin.photoMonth);
     }
   }
   return places;
@@ -49,7 +64,7 @@ export function attachPlacePhotos(places,buttons) {
     const first = live.find(f=>f.index===index);
     if (first && !document.querySelector('dialog[open]')) openViewer(first,live,trigger);
   };
-  places.forEach(({name,region,country,upcoming,photo,album:remote},index)=>{
+  places.forEach(({name,region,country,upcoming,photo,photoDate,album:remote},index)=>{
     if (upcoming || !hasPhoto(photo)) return;
     const zoom = buttons[index], row = zoom?.parentElement;
     if (!row || row.querySelector('.place-thumb')) return;
@@ -58,7 +73,7 @@ export function attachPlacePhotos(places,buttons) {
     button.type = 'button';
     button.setAttribute('aria-haspopup','dialog');
     button.setAttribute('aria-label','Open photo of '+name);
-    const frame = {name,area:[region,country].filter(Boolean).join(', '),
+    const frame = {name,slug:slug(name),area:[[region,country].filter(Boolean).join(', '),photoDate].filter(Boolean).join(' · '),
       src:new URL(photo,remote===true?album:import.meta.url).href,button,index};
     frames.push(frame);
     button.onclick = ()=>open(index,button);
@@ -81,6 +96,13 @@ export function attachPlacePhotos(places,buttons) {
     row.append(button);
     zoom.onclick = ()=>open(index,zoom);
   });
+  // Direct links can only select a known place in this sanitized list.
+  const follow=()=>{
+    if (!location.hash.startsWith('#map/')) return;
+    const matches=frames.filter(f=>f.slug && f.slug===location.hash.slice(5));
+    if(matches.length===1) matches[0].button.click();
+  };
+  open.follow=follow;
   return open;
 }
 
@@ -122,6 +144,8 @@ function openViewer(first,frames,trigger) {
     const frame = frames[index];
     counter.textContent = 'PINROLL   /   '+(index+1)+' of '+frames.length;
     title.textContent = frame.name;
+    if (frame.slug && frames.filter(f=>f.slug===frame.slug).length===1)
+      history.replaceState(null,'','#map/'+frame.slug);
     area.textContent = frame.area;
     image.alt = 'Photo taken at '+frame.name;
     image.hidden = false;
@@ -166,6 +190,7 @@ function openViewer(first,frames,trigger) {
   window.addEventListener('hashchange',leave);
   viewer.onclose = ()=>{
     window.removeEventListener('hashchange',leave);
+    if (location.hash==='#map/'+frames[index].slug) history.replaceState(null,'','#map');
     viewer.remove();
     if (trigger?.isConnected && !trigger.closest('[hidden]')) trigger.focus({preventScroll:true});
   };

@@ -24,7 +24,7 @@
   let mapRequest;
   function loadMap(){
     if(mapRequest)return;
-    mapRequest=import('./map.js?v=4').then(module=>module.initMap()).catch(()=>{
+    mapRequest=import('./map.js?v=5').then(module=>module.initMap()).catch(()=>{
       const status=$('#map-status');
       status.hidden=false;
       status.textContent='Map unavailable. ';
@@ -60,7 +60,7 @@
     const racing=/^#race(?:-30|-59)?$/.test(hash);
     if(sprint.open && !racing)sprint.close();
     if(hash==='#timeline'||hash==='#poster')history.replaceState(null,'',location.pathname+location.search);
-    switchView(hash==='#map'?'map':'goals');
+    switchView(/^#map(?:\/|$)/.test(hash)?'map':'goals');
     if(hash==='#firsts')$('#firsts').scrollIntoView({block:'start'});
     if(hash.startsWith('#goal-'))showGoal(hash.slice(6));
     if(racing&&!sprint.open)window.startSprint();
