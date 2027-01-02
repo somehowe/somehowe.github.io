@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XR7FAD4fApO/HrlWiK04MbEKOIuny3fXLdILitOUt0E='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev https://rh-consistency-2027.pages.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-flRyjEC80Ob/4wfGV1LEI+phZpLCy4YRIQhX87tBrkM='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev https://rh-consistency-2027.pages.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -1355,8 +1355,8 @@ $('backup').onclick=backup;
 function settings(){
   modal('Your tracker','<p class="small">Highlights and X drafts stay on this device. Export a backup before clearing site data. Backups include your private text and exclude the connection key.</p>'+
     '<div class="syncInfo"><strong>GitHub sync</strong><p class="small" id="settingsStatus"></p><div class="actions"><button class="btn" id="syncSettings">Manage sync</button></div></div>'+
-    '<div class="syncInfo"><strong>WHOOP</strong><p class="small">Checks 8+ hours of sleep on your wake date, excluding naps, and one check per workout day. Missing data is left out of your sleep streak. Background sync saves check-ins and tracked dates in private GitHub. Only totals through yesterday appear on the public site. <a href="/goals/privacy/#whoop" target="_blank" rel="noopener noreferrer">Privacy</a></p>'+
-    '<p class="small" id="whoopStatus" role="status"></p><div class="actions"><button class="btn primary" id="whoopConnect">Connect WHOOP</button><button class="danger" id="whoopDisconnect" hidden>Disconnect</button><button class="btn" id="whoopRefresh" hidden>Refresh WHOOP</button><button class="btn primary" id="whoopMove" hidden>Enable background sync</button></div></div>'+
+    '<div class="syncInfo"><strong>WHOOP</strong><p class="small">Checks off 8+ hours of sleep on your wake date and one check per workout day. Naps and missing nights stay out of the sleep goal. Background sync saves check-ins and tracked dates in private GitHub. The <a href="/goals/#whoop" target="_blank" rel="noopener noreferrer">public dashboard</a> shows sleep ranges, totals and available weekly trends through yesterday in Toronto. <a href="/goals/privacy/#whoop" target="_blank" rel="noopener noreferrer">Privacy</a></p>'+
+    '<p class="small" id="whoopStatus" role="status"></p><div class="actions"><button class="btn primary" id="whoopConnect">Connect WHOOP</button><button class="danger" id="whoopDisconnect" hidden>Disconnect</button><button class="btn" id="whoopRefresh" hidden>Refresh WHOOP</button><button class="btn primary" id="whoopMove" hidden>Enable background sync</button><button class="btn primary" id="whoopMore" hidden>Add recovery &amp; cycles</button></div></div>'+
     '<div class="syncInfo"><strong>Quant practice</strong><p class="small">Uses the public q-prac log for daily practice, probability solves and your two-minute Zetamac best. Uncheck a day to skip it.</p><p class="small" role="status" id="practiceStatus"></p><div class="actions"><button class="btn" id="refreshPractice">Refresh practice</button></div></div>'+
     '<div class="actions"><button class="btn" id="manage">Edit habits</button><button class="btn primary" id="export">Export backup</button></div>'+
     '<label>Restore from a backup<input type="file" id="import" accept=".json,application/json"></label><p class="small" id="importInfo" role="alert">Restoring replaces your local data and syncs the restored progress if connected.</p>');
@@ -2072,8 +2072,8 @@ refreshPractice();
 const whoopLink=(()=>{
   const worker='https://rh-goals-2027.ryanahowe07.workers.dev';
   const service='https://rh-consistency-2027.pages.dev';
-  let cloud=false;
-  const name='rh-2027-whoop', proofKey=name+'-proof';
+  let cloud=false,sources=[];
+  const name='rh-2027-whoop', proofKey=name+'-proof',upgradeKey=name+'-enhance';
   const supported=window.top===window.self && window.isSecureContext && navigator.locks && window.indexedDB && window.crypto?.subtle;
   let busy=false, connected=false, last=0, db;
   let status='Connect to check sleep and workout days automatically.';
@@ -2108,19 +2108,22 @@ const whoopLink=(()=>{
     $('whoopConnect').hidden=connected;
     $('whoopRefresh').hidden=$('whoopDisconnect').hidden=!connected;
     $('whoopMove').hidden=!connected||cloud;
-    for(const k of ['whoopConnect','whoopRefresh','whoopDisconnect','whoopMove'])$(k).disabled=busy||!supported||volatile;
+    $('whoopMore').hidden=!connected||!cloud||!sources.includes('training')||
+      (sources.includes('cycles')&&sources.includes('recovery'));
+    for(const k of ['whoopConnect','whoopRefresh','whoopDisconnect','whoopMove','whoopMore'])$(k).disabled=busy||!supported||volatile;
   }
   function encode(bytes){
     return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
   }
-  async function connect(){
-    if(!supported||busy||volatile)return;
+  async function connect(upgrade=false){
+    if(!supported||busy||volatile||upgrade!==cloud)return;
     busy=true;status='Opening WHOOP…';paint();
     try{
       const proof=encode(crypto.getRandomValues(new Uint8Array(32)));
       const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(proof));
       sessionStorage.setItem(proofKey,proof);
-      location.assign(worker+'/start?challenge='+encode(hash));
+      if(upgrade)sessionStorage.setItem(upgradeKey,'1');else sessionStorage.removeItem(upgradeKey);
+      location.assign(worker+'/start?challenge='+encode(hash)+(upgrade?'&dashboard=1':''));
     }catch{busy=false;status='Could not start sign-in. Check browser storage.';paint()}
   }
   async function call(path,data){
@@ -2156,7 +2159,7 @@ const whoopLink=(()=>{
     const fingerprint=Array.from(digest.slice(0,12),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
     if(!$('whoopMove')||busy||cloud)return;
     modal('Background sync',
-      '<p class="small">Continue syncing when this browser is closed. Cloudflare will keep the encrypted WHOOP connection and update your private 2027 tracker twice a day. The website will show counts only. You can disconnect from this browser.</p>'+
+      '<p class="small">Continue syncing when this browser is closed. Cloudflare will keep the encrypted WHOOP connection and update your private 2027 tracker twice a day. The website shows sleep ranges by date, activity totals and available weekly trends for completed days. You can disconnect from this browser.</p>'+
       '<div class="syncInfo"><strong>This browser</strong><p id="browserIdentity" class="small">'+fingerprint+'</p>'+
       '<p class="small">Approve this browser on your PC using the private goals setup tool, then enable sync within five minutes.</p></div>'+
       '<details><summary class="small">Use setup key instead</summary><label>Setup key<input type="password" id="backgroundKey" autocomplete="off" spellcheck="false" maxlength="128"></label></details>'+
@@ -2180,15 +2183,25 @@ const whoopLink=(()=>{
       await navigator.locks.request(name,async()=>{
         let record=await store();
         cloud=!!record?.device;
+        connected=!!record;
         if(ticket){
-          if(record?.device||record?.pending)throw Error('enrolled');
+          const upgrade=sessionStorage.getItem(upgradeKey)==='1';
           const proof=sessionStorage.getItem(proofKey);
           sessionStorage.removeItem(proofKey);
-          if(!proof||!isGrant(ticket))throw Error('cancel');
-          const result=await call('/finish',{proof,ticket});
-          if(!isGrant(result.grant))throw Error('cancel');
-          record={grant:result.grant};
-          await store(record);
+          sessionStorage.removeItem(upgradeKey);
+          if(record?.pending||cloud!==upgrade||!proof||!isGrant(ticket))throw Error('cancel');
+          if(upgrade){
+            // Only the paired service exchanges this short-lived ticket. Keep
+            // the original device credential and never persist the new grant.
+            const result=await call('/v1/upgrade',{device:record.device,ticket,proof});
+            if(!result?.connected)throw Error('cancel');
+            mode='manual';
+          }else{
+            const result=await call('/finish',{proof,ticket});
+            if(!isGrant(result.grant))throw Error('cancel');
+            record={grant:result.grant};
+            await store(record);
+          }
         }
         connected=!!record;
         if(!record){status='Connect to check sleep and workout days automatically.';return}
@@ -2243,6 +2256,7 @@ const whoopLink=(()=>{
           }
           const summary=await call('/v1/device',request);
           if(summary?.connected!==true)throw Error('device');
+          sources=Array.isArray(summary.sources)?summary.sources:[];
           if(!summary.through){status='Background sync is on · Waiting for the first check.';return}
           if(!validActivityDay(summary.through)||!Number.isSafeInteger(summary.checked)||summary.checked>Date.now()+60000)throw Error('data');
           if(summary.through!=='2027-12-31'&&Date.now()-summary.checked>3*ms){
@@ -2250,6 +2264,8 @@ const whoopLink=(()=>{
           }
           applySummary(summary,1,ordinal(summary.through));
           status='Background sync is on · Checked '+new Date(summary.checked).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+
+            (sources.includes('cycles')&&sources.includes('recovery')?' · Recovery and cycles enabled':
+              sources.includes('training')?' · Sleep and training':'')+
             (waiting?' · Wait a minute to refresh again':'');
           return;
         }
@@ -2294,7 +2310,8 @@ const whoopLink=(()=>{
       if(e.status===401&&!connected){
         connected=false;sleepMinutes.clear();renderHabits();
         status='Access expired. Reconnect WHOOP to continue.';
-      }else if(e.message==='cancel')status='WHOOP connection canceled. You can try again.';
+      }else if(e.message==='cancel')status=cloud?'No change to your WHOOP connection.':'WHOOP connection canceled. You can try again.';
+      else if(ticket&&cloud&&e.status===400)status='Additional access was not confirmed. Your existing connection is still set up.';
       else if(mode==='move'&&e.status===403)status='Setup was not accepted. Approve this browser again or check your key.';
       else if(mode==='move'&&e.status===409)status='Another browser already set up background sync. Manage it there.';
       else if(cloud&&e.status===403)status='This browser is no longer linked. Check your background connection.';
@@ -2302,10 +2319,13 @@ const whoopLink=(()=>{
       else if(mode==='disconnect')status='Could not confirm disconnection. Retry or revoke in WHOOP.';
       else if(!connected)status='Could not connect. Try signing in again.';
       else status='WHOOP unavailable. The tracker will try again.';
-    }finally{busy=false;paint();if(ticket)notify(connected?'WHOOP connected':status)}
+    }finally{busy=false;paint();if(ticket)notify(cloud?status:connected?'WHOOP connected':status)}
   }
   function controls(){
-    $('whoopConnect').onclick=connect;
+    $('whoopConnect').onclick=()=>connect(false);
+    $('whoopMore').onclick=()=>confirmAction('Add recovery and cycles?',
+      'Sign in to the same WHOOP account. Allow read access to recovery and cycles for resting heart rate, recovery, steps and strain. The public dashboard will show rounded totals and averages after at least three readings, through completed days only. Your private check-ins stay connected.',
+      'Continue to WHOOP',()=>{settings();connect(true)},settings);
     $('whoopMove').onclick=movePanel;
     $('whoopRefresh').onclick=()=>refresh('manual');
     $('whoopDisconnect').onclick=()=>confirmAction('Disconnect WHOOP?','This revokes WHOOP access for this app. Existing check-ins stay in your tracker.','Disconnect',()=>{settings();refresh('disconnect')},settings);
