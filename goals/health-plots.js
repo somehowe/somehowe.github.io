@@ -137,7 +137,11 @@ export function renderCalendar(data,days,mode){
   if(!dayNodes.length)calendar();
   heatMode=mode;
   const bands=data?.bands??[];
-  if(!currentBands.length && bands.length)selectedDay=null;
+  // Keep the prior node until selectNight clears its pressed state and tab stop.
+  // Follow a newly loaded range unless the visitor is inspecting an earlier day.
+  const followLatest=selectedDay===null || (!grid.contains(document.activeElement) &&
+    ((!currentBands.length && bands.length) || (days!==lastThrough &&
+      (selectedDay>=days || selectedDay===currentBands.findLastIndex(Boolean)))));
   currentBands=bands;lastThrough=days;
   const level=band=>mode==='target'&&band?band>=4?5:2:band;
   for(const [i,el] of dayNodes.entries()){
@@ -159,7 +163,7 @@ export function renderCalendar(data,days,mode){
     sq.dataset.level=band;el.append(sq,document.createTextNode(label));return el;
   }));
   const latest=bands.findLastIndex(b=>b);
-  selectNight(selectedDay??(latest>=0?latest:Math.max(0,days-1)));
+  selectNight(followLatest?(latest>=0?latest:Math.max(0,days-1)):selectedDay);
   revealNight();
 }
 
