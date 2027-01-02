@@ -75,7 +75,7 @@ function previewGeometry(land,lakes,borders,spacing){
 
 // A single public list of places. Never ask a visitor for their position.
 export async function initMap(){
-  const photos = import('./place-photos.js?v=1').catch(()=>null);
+  const photos = import('./place-photos.js?v=2').catch(()=>null);
   const [data,topology,album]=await Promise.allSettled([
     load('places.json'),load('world.json'),photos.then(m=>m?.loadAlbum())
   ]);
@@ -93,7 +93,7 @@ export async function initMap(){
   const buttons=placeList(places);
   const openPhoto=viewer?.attachPlacePhotos(places,buttons);
   if(!topology.value){
-    buttons.forEach(b=>b.disabled=true);
+    buttons.forEach(b=>b.disabled=!b.hasAttribute('aria-haspopup'));
     throw Error('Map unavailable');
   }
   const world=topology.value;
@@ -356,18 +356,18 @@ export async function initMap(){
       else button.removeAttribute('aria-current');
     });
   }
-  function focusPlace(i){
+  function focusPlace(i,trigger=canvas){
     highlight(i);
     const place=places[i];
     const near=places.some((p,j)=>i!==j && geoDistance(locationOf(p),locationOf(place))<.003);
     move({lon:place.lon,lat:place.lat,zoom:near?210:Math.max(18,Math.min(94,start.zoom*1.5))},560);
-    openPhoto?.(i);
+    openPhoto?.(i,trigger);
   }
   function step(factor){
     const base=animation?.to??camera;
     move({...base,zoom:base.zoom*factor},240);
   }
-  buttons.forEach((button,i)=>button.onclick=()=>focusPlace(i));
+  buttons.forEach((button,i)=>button.onclick=()=>focusPlace(i,button));
   reset.onclick=()=>{highlight(-1);move(start,520)};
   globeButton.onclick=()=>{highlight(-1);move(camera.zoom<=1.1?start:home,720)};
   minus.onclick=()=>step(1/1.85);

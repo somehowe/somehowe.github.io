@@ -44,10 +44,10 @@ export function mergeAlbum(places,approved) {
 
 export function attachPlacePhotos(places,buttons) {
   const frames = [];
-  const open = index => {
+  const open = (index,trigger) => {
     const live = frames.filter(f=>f.button.isConnected);
     const first = live.find(f=>f.index===index);
-    if (first && !document.querySelector('dialog[open]')) openViewer(first,live);
+    if (first && !document.querySelector('dialog[open]')) openViewer(first,live,trigger);
   };
   places.forEach(({name,region,country,upcoming,photo,album:remote},index)=>{
     if (upcoming || !hasPhoto(photo)) return;
@@ -61,7 +61,7 @@ export function attachPlacePhotos(places,buttons) {
     const frame = {name,area:[region,country].filter(Boolean).join(', '),
       src:new URL(photo,remote===true?album:import.meta.url).href,button,index};
     frames.push(frame);
-    button.onclick = ()=>open(index);
+    button.onclick = ()=>open(index,button);
     const old = zoom.getAttribute('aria-label');
     zoom.setAttribute('aria-label',old+' and view photo');
     zoom.setAttribute('aria-haspopup','dialog');
@@ -79,15 +79,16 @@ export function attachPlacePhotos(places,buttons) {
     button.append(thumb);
     row.classList.add('with-place-photo');
     row.append(button);
-    zoom.onclick = ()=>open(index);
+    zoom.onclick = ()=>open(index,zoom);
   });
   return open;
 }
 
-function openViewer(first,frames) {
+function openViewer(first,frames,trigger) {
   const viewer = make('dialog'), bar = make('div'), image = make('img');
   const title = make('h2'), area = make('p'), counter = make('span'), message = make('p');
-  const trigger = document.activeElement;
+  // Safari does not always focus a clicked button. Remember the actual opener.
+  trigger = trigger || first.button;
   let index = frames.indexOf(first);
   viewer.id = 'place-view';
   title.id = 'place-view-title';
