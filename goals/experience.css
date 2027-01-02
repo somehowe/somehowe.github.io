@@ -19,7 +19,7 @@ body {background:radial-gradient(ellipse 86% 33% at 58% 19%,#1b17141f,transparen
 header.wrap:has(.switcher:not([hidden])) {padding-bottom:18px}
 header.wrap:has(.switcher) h1 {padding:clamp(24px,2.7vw,49px) 0 21px;letter-spacing:-.078em;word-spacing:.065em}
 h1 em{font-size:1.09em}
-.action,.switcher,.switcher nav,.switcher a,.round,.hero-actions,.save-row,.detail-head {display:flex;align-items:center;gap:10px}
+.action,.switcher,.switcher nav,.switcher a,.round,.hero-actions,.detail-head {display:flex;align-items:center;gap:10px}
 .action,.round,.goal button{
   justify-content:center;border:1px solid #e9e6e03b;border-radius:100px;color:#f7f5f3;
   font-size:.875rem;background:#12121588; min-height:43px;padding:0 20px;letter-spacing:-.015em;
@@ -68,7 +68,7 @@ footer svg {vertical-align:-.16em}
 
 /* Expanded view */
 dialog{--hue:110 188 255;width:min(514px,93vw);overscroll-behavior:contain;background:radial-gradient(ellipse 94% 330px at 50% 0%,rgb(var(--hue)/.12),transparent),#0d1016}
-dialog[data-goal="bench"],dialog[data-goal="handstand"],dialog[data-goal="probability"],dialog[data-goal="books"],dialog[data-goal="revenue"],#export{--hue:255 182 110}
+dialog[data-goal="bench"],dialog[data-goal="handstand"],dialog[data-goal="probability"],dialog[data-goal="books"],dialog[data-goal="revenue"]{--hue:255 182 110}
 .close{right:15px;top:15px;z-index:3}
 .close svg{width:21px;height:21px}
 .sheet{padding:25px 28px}
@@ -100,11 +100,6 @@ dialog[data-goal="bench"],dialog[data-goal="handstand"],dialog[data-goal="probab
 .splits td:last-child{color:rgb(var(--hue))}
 .splits caption{color:#e1e2ec;font:.89rem Manrope,sans-serif;text-align:left;padding:10px 0}
 .splits tr:nth-child(even){background:#ffffff08}
-#export{width:min(480px,92vw);text-align:center;max-height:96svh}
-#export-title{font-size:1.15rem}
-#preview {display:block;width:auto;height:auto;max-height:calc(94svh - 160px);max-width:100%;margin:18px auto;border:1px solid #ffffff1f;border-radius:6px}
-#preparing{margin:24px auto;color:var(--dim)}
-.save-row>*{flex:1}
 
 /* Shared sprint controls */
 .eyebrow {font:.77rem Mono,monospace;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin:0 0 13px}

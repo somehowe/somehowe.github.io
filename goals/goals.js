@@ -480,7 +480,6 @@ async function readJSON(url) {
   return response.json();
 }
 let lastRefresh = -Infinity;
-let pendingResults=Promise.resolve();
 function refresh() {
   const through = updateDay();
   if (document.hidden || Date.now() - lastRefresh < 300000) return;
@@ -497,7 +496,7 @@ function refresh() {
     published();
     if (openGoal === 'zetamac' || openGoal === 'probability') drawDetails();
   }).catch(() => { /* Leave the dated snapshot or the most recent data visible. */ });
-  pendingResults=Promise.allSettled([manual,timed]);
+  void Promise.allSettled([manual,timed]);
 }
 published();
 refresh();

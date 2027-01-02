@@ -19,17 +19,17 @@
   <link rel="preload" href="/assets/font-2.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="goals.css?v=10">
   <link rel="stylesheet" href="chart.css?v=5">
-  <link rel="stylesheet" href="experience.css?v=10">
+  <link rel="stylesheet" href="experience.css?v=11">
   <link rel="stylesheet" href="map.css?v=3">
   <link rel="stylesheet" href="place-photos.css?v=1">
   <link rel="stylesheet" href="consistency.css?v=1">
-  <link rel="stylesheet" href="firsts.css?v=1">
+  <link rel="stylesheet" href="firsts.css?v=2">
   <script src="firsts.js?v=1" defer></script>
   <script src="chart.js" defer></script>
   <script src="timeline.js?v=10" defer></script>
-  <script src="goals.js?v=12" defer></script>
+  <script src="goals.js?v=13" defer></script>
   <script src="race.js?v=6" defer></script>
-  <script src="experience.js?v=15" defer></script>
+  <script src="experience.js?v=16" defer></script>
   <script src="consistency.js?v=1" defer></script>
   <script src="motion.js?v=9" type="module"></script>
 </head>
@@ -59,10 +59,6 @@
       <button id="race" class="action primary" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4c6-4 10 4 16 0v10c-6 4-10-4-16 0"/><path class="fill" d="M4 4q2-1.4 4-1v5q-2-.4-4 1zm4 4 4 1.1v5L8 13zm4-3.9 4 1.1v5l-4-1.1zm4 6.1q2 .2 4-1.2v5q-2 1.4-4 1.2z"/></svg>
         Race me
-      </button>
-      <button id="poster" class="action" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="m4 17 5-6 4 4 2-2 5 5"/><circle cx="14.8" cy="7.5" r="1.7"/></svg>
-        Year poster
       </button>
       <a class="action" id="first-link" href="#firsts" aria-label="Wall of firsts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.3"/></svg>Firsts</a>
     </div>
@@ -305,18 +301,6 @@
       <img alt="">
       <figcaption id="photo-story"></figcaption>
     </figure>
-  </dialog>
-  <dialog id="export" aria-labelledby="export-title">
-    <div class="sheet">
-      <button class="close" autofocus aria-label="Close poster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-      <h2 id="export-title">Year poster</h2>
-      <p id="preparing" role="status">Rendering your poster…</p>
-      <img alt="Ryan’s 2027 goals and firsts with current results and targets" id="preview" width="1200" height="1500" hidden>
-      <div class="save-row">
-        <a id="save" class="action primary" download="ryan-howe-2027.png" hidden>Save PNG</a>
-        <button id="share" class="action" hidden>Share</button>
-      </div>
-    </div>
   </dialog>
   <dialog id="sprint" aria-labelledby="sprint-title">
     <div class="sheet">
