@@ -305,6 +305,9 @@ function runDetails() {
     for(const value of [mile,duration(Math.round(runTime*mile/3)),duration(Math.round(targets.run*mile/3))])row.append(element('td',value));
   }
   details.append(table);
+  const earth=element('a','Running around Earth ↗','action orbit-link');
+  earth.href='#whoop-running';
+  details.append(earth);
   line('Time to cut', runTime < 1080 ? 'Goal reached' : duration(runTime - 1079));
 }
 
@@ -479,6 +482,9 @@ async function readJSON(url) {
   if (!response.ok) throw Error('Unavailable');
   return response.json();
 }
+// The WHOOP comparison consumes the same completed two-minute games as the card.
+window.dailyZetamac=()=>Object.entries(practice.daily).filter(([key])=>key>=startDay)
+  .map(([day,[games,sum,best]])=>({day,games,mean:sum/games,best}));
 let lastRefresh = -Infinity;
 function refresh() {
   const through = updateDay();
@@ -490,6 +496,7 @@ function refresh() {
     // Avoid replacing known progress with an empty or incomplete download.
     if (!data.games || data.best < 59 || !data.solved) return;
     practice = data;
+    document.dispatchEvent(new Event('practicechange'));
     metric('zetamac', data.best, 80);
     metric('probability', data.solved, 200, 'problem');
     $('#snapshot').hidden = true;

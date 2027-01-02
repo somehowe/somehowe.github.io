@@ -55,7 +55,7 @@ function createScene(canvas,id,ctx) {
   // A sparse field rotates with each sculpture. Keep it separate from the
   // model sampler so changing the particle density never changes a pose.
   const scene=(g,t)=>{
-    models[id](g,t,view.weight);
+    models[id](g,t,id.startsWith('wh-')?view.fraction:view.weight);
     for(let i=0;i<480;i++){
       const a=(i*2.39996+t*.027), radius=.68+g.rand()*1.82;
       const x=radius*Math.sin(a), y=(g.rand()-.5)*2.35, z=radius*Math.cos(a);
@@ -67,7 +67,8 @@ function createScene(canvas,id,ctx) {
     if (!image) return;
     view.yaw=base.yaw+yaw+.12*Math.sin(t*.5);
     view.pitch=base.pitch+pitch;
-    view.weight=Number(document.querySelector('#bench b').textContent);
+    if(id==='bench')view.weight=Number(document.querySelector('#bench b').textContent);
+    if(id==='wh-orbit')view.fraction=Number(document.getElementById(id).dataset.fraction)||0;
     render(scene,t,image,view);
     ctx.putImageData(image,0,0);
     // Downsample a copy of the light field to give bright points a soft halo.
@@ -107,7 +108,11 @@ function createScene(canvas,id,ctx) {
   canvas.addEventListener('pointerup',e=>{
     if(!drag || !e.isPrimary) return;
     if(paused || e.timeStamp-drag.time>80)spin=0;
-    if(!wasDragged) ripple(e.offsetX*canvas.width/canvas.clientWidth,e.offsetY*canvas.height/canvas.clientHeight);
+    if(!wasDragged) {
+      ripple(e.offsetX*canvas.width/canvas.clientWidth,e.offsetY*canvas.height/canvas.clientHeight);
+      const route=canvas.closest('.health-card,#run')?.querySelector('h2 a[href^="#whoop-"]');
+      if(route && !e.ctrlKey&&!e.altKey&&!e.shiftKey&&!e.metaKey)route.click();
+    }
     drag=null;
   });
   canvas.addEventListener("pointercancel",()=>{drag=null;spin=0});
@@ -125,6 +130,7 @@ function createScene(canvas,id,ctx) {
     draw();
   });
   return {
+    draw,
     resize(rect){
       const scale=Math.min(Math.max(1.6,devicePixelRatio || 1),2,820/rect.width);
       if(!rect.width || !rect.height) return;
@@ -153,12 +159,12 @@ const observer = new IntersectionObserver(entries=>{
   }
   schedule();
 });
-for(const card of document.querySelectorAll('article.goal')) {
+function attachScene(card) {
   const canvas=document.createElement('canvas');
   const ctx=canvas.getContext('2d');
-  if(!ctx || !models[card.id]) continue;
+  if(!ctx || !models[card.id]) return;
   canvas.setAttribute('role','group');
-  canvas.setAttribute('aria-label',card.querySelector('h2').textContent +
+  canvas.setAttribute('aria-label',(card.querySelector('h2')?.textContent||'Running around Earth') +
     ' sculpture. Drag or use the arrow keys to rotate, press Home to reset, Enter to send a ripple.');
   canvas.tabIndex=0;
   const slot=card.querySelector('.art');
@@ -167,6 +173,21 @@ for(const card of document.querySelectorAll('article.goal')) {
   all.set(canvas,createScene(canvas,card.id,ctx));
   resizer.observe(canvas);
   observer.observe(canvas);
+}
+for(const card of document.querySelectorAll('article.goal'))attachScene(card);
+export function mountHealth(figures,prepareEarth){
+  const refresh=()=>{
+    for(const [canvas,scene] of all) if(canvas.closest('[data-figure]')&&!canvas.closest('[hidden]'))scene.draw();
+  };
+  for(const card of document.querySelectorAll('#performance [data-figure]')){
+    if (models[card.id] || !figures[card.id])continue;
+    const [model,yaw,pitch,height,width,power,color]=figures[card.id];
+    models[card.id]=model;
+    cameras[card.id]={yaw,pitch,height,width,power,color};
+    attachScene(card);
+  }
+  prepareEarth(refresh);
+  document.addEventListener('lapchange',refresh);
 }
 function setPaused(value) {
   paused=value;

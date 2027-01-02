@@ -37,9 +37,14 @@
     </section>
     <section id="whoop">
       <h2>WHOOP</h2>
-      <p>Ryan’s private tracker can read authorized sleep and workout records. It counts a scored main sleep of at least eight hours on the local wake date, excluding naps, and counts each workout date once. An untracked night stays out of the denominator.</p>
-      <p>Before background sync, the <a href="https://rh-goals-2027.ryanahowe07.workers.dev/privacy" rel="noreferrer">browser connection</a> keeps an encrypted authorization on the device. Enabling background sync moves it to Cloudflare. The service encrypts the rotating authorization, daily sleep minutes and workout dates. It uses these to correct earlier check-ins. It does not retain raw WHOOP responses.</p>
-      <p>The private GitHub repository receives check-ins, their automatic or manual status and which dates were tracked. It receives no WHOOP credentials or sleep durations. The public website receives only the year, cutoff date, sleep counts and number of workout days through the last completed day in Toronto.</p>
+      <p>The <a href="../#whoop">WHOOP dashboard</a> covers 2027 through the last completed day in Toronto. Only scored main sleeps count. A night belongs to the day I woke up in the time zone recorded by WHOOP. Naps and missing nights stay out of the goal. A day with multiple workouts counts once.</p>
+      <h3>What you can see</h3>
+      <p>The heatmap shows sleep in five broad ranges, with the shortest under six hours and the longest nine hours or more. The sleep total is rounded to the nearest half hour and appears after three measured nights. The average is an estimate from that rounded total. The Zetamac plot pairs these ranges with my already public two-minute game results, using one point per matching date.</p>
+      <p>When authorized and available, the dashboard also shows the number of sessions, combined workout time and total distance from measured runs. The Earth graphic shows a fraction of a lap around the equator. It contains no workout routes.</p>
+      <p>Resting heart rate and recovery are averages of scored readings after calibration. Strain and steps come from <a href="https://developer.whoop.com/docs/developing/user-data/cycle/" rel="noreferrer">completed WHOOP cycles</a>, which can cross midnight. Missing values stay out of the averages. Weekly and annual figures for each of these four metrics need at least three readings. Step totals are rounded to the nearest hundred. Weeks start on Monday.</p>
+      <h3>What stays private</h3>
+      <p>Before background sync, the <a href="https://rh-goals-2027.ryanahowe07.workers.dev/privacy" rel="noreferrer">browser connection</a> keeps an encrypted authorization on the device. Enabling background sync moves it to Cloudflare. The service encrypts rotating credentials and the daily figures it uses to correct earlier check-ins and compute the public statistics. It does not store raw WHOOP responses.</p>
+      <p>The private GitHub repository receives check-ins, whether they were automatic or manual, and which dates were tracked. WHOOP credentials, exact sleep and workout times, identifiers and individual biometric readings stay off the website and out of the repository.</p>
       <p>Use Disconnect in the tracker to clear the server connection and current activity snapshot. You can also revoke access in WHOOP. Previous check-ins and coverage can remain on devices, in private repository history and in backups.</p>
     </section>
     <section id="credits">
