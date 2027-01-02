@@ -1,8 +1,9 @@
 [
-  {"name":"Victoria","region":"British Columbia","country":"Canada","lat":48.43,"lon":-123.36},
-  {"name":"Mount Tolmie","region":"British Columbia","country":"Canada","lat":48.4564,"lon":-123.3253,"climb":true},
-  {"name":"PKOLS (Mount Douglas)","region":"British Columbia","country":"Canada","lat":48.4928,"lon":-123.3467,"climb":true},
+  {"name":"Victoria","region":"British Columbia","country":"Canada","lat":48.43,"lon":-123.36,"photo":"photos/585b94382962d66d03bb10181e152a4502b634fee85a4d9f228f04739a079ce1.jpg","photoDate":"December 2026"},
   {"name":"MacMillan Park","region":"British Columbia","country":"Canada","lat":49.2844,"lon":-124.6697,"photo":"photos/08d4cf3e3d9d26ae95a2092c23610aff1c36a36d4296770b86678ac2411c9782.jpg"},
   {"name":"Little Qualicum Falls Park","region":"British Columbia","country":"Canada","lat":49.2969,"lon":-124.5792,"photo":"photos/39d762df36cafb2e9e24bc5dd486f1a7450df80a4b97dbae15ec5d69765b084f.jpg"},
-  {"name":"Comox Valley","region":"British Columbia","country":"Canada","lat":49.68,"lon":-124.97}
+  {"name":"Comox Valley","region":"British Columbia","country":"Canada","lat":49.68,"lon":-124.97},
+  {"name":"Mount Tolmie","region":"British Columbia","country":"Canada","hidden":true},
+  {"name":"PKOLS (Mount Douglas)","region":"British Columbia","country":"Canada","hidden":true},
+  {"name":"The Butchart Gardens","region":"British Columbia","country":"Canada","hidden":true}
 ]

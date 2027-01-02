@@ -92,7 +92,10 @@ export async function initMap(){
   ]);
   const seen=new Set();
   if(!Array.isArray(data.value))throw Error('Missing place data');
-  const places=data.value.map(p=>({...p,name:p?.name??p?.city})).filter(validPlace).filter(p=>{
+  // Hidden place keys suppress older entries in both the base data and the public album.
+  const placeKey=p=>[p?.name??p?.city,p?.region,p?.country].map(s=>(s||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase()).join('|');
+  const hidden=new Set(data.value.filter(p=>p?.hidden===true).map(placeKey));
+  let places=data.value.filter(p=>p?.hidden!==true).map(p=>({...p,name:p?.name??p?.city})).filter(validPlace).filter(p=>{
     const key=[p.name,p.region,p.country].join('|').toLowerCase();
     if(seen.has(key))return false;
     seen.add(key);
@@ -100,6 +103,7 @@ export async function initMap(){
   });
   const viewer=await photos;
   if(album.value) viewer?.mergeAlbum(places,album.value);
+  places=places.filter(p=>!hidden.has(placeKey(p)));
   if(!places.length)throw Error('Missing places');
   const buttons=placeList(places);
   const openPhoto=viewer?.attachPlacePhotos(places,buttons);

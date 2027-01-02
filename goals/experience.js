@@ -26,7 +26,7 @@
   let mapRequest;
   function loadMap(){
     if(mapRequest)return;
-    mapRequest=import('./map.js?v=5').then(module=>module.initMap()).catch(()=>{
+    mapRequest=import('./map.js?v=6').then(module=>module.initMap()).catch(()=>{
       const status=$('#map-status');
       status.hidden=false;
       status.textContent='Map unavailable. ';
