@@ -28,10 +28,11 @@
       <h3>What stays on your phone</h3>
       <p>Pinroll keeps its photo index, local image identifiers, recommendations, decisions, private place names and preferences on the device. Publishing credentials use the iOS Keychain. Place names and photos in local notifications are optional and can be visible on the lock screen.</p>
       <h3>What can become public</h3>
-      <p>Website publishing requires a separate connection to Ryan’s map. A pin shares a public place name, region, country, category and rounded map center. Automatic city pins are off by default. They require full library access, your private-place list and photo evidence that you have left. These checks are estimates, so keep automatic pins off if a city could reveal sensitive information.</p>
+      <p>Website publishing requires a separate connection to Ryan’s map. When you pair an iPhone, it generates a random credential. The service stores a device ID and a one-way verifier for that credential until the owner revokes it. An unused approval expires after five minutes. Pinroll uses no advertising identifier.</p>
+      <p>A pin shares a public place name, region, country, category and rounded map center. Automatic city pins are off by default. They require full library access, a recognized private city and photo evidence of departure. Pinroll blocks listed names and places within 15 km of protected city centers. It cannot always tell whether you have left. Keep automatic pins off if a city could reveal sensitive information.</p>
       <p>Every photograph needs separate approval. Pinroll renders a new copy and removes metadata before uploading. The server checks the image again. A photograph can still show people, signs or private details. Review the entire image first. Approved pins and photographs are stored on Cloudflare and are visible to anyone. Others can save copies. The Wall of Firsts is separate.</p>
       <h3>Your choices</h3>
-      <p>Use Pinroll Settings to disconnect the website, disable automatic pins and alerts, or clear local history. Change Photos access in iPhone Settings. Clearing history leaves the originals in Photos and does not remove existing website posts. For help or to request removal, <a href="/">contact Ryan Howe</a>.</p>
+      <p>Use <strong>Settings → Manage website posts</strong> on a paired phone to remove an approved photo or its pin. This removes the Pinroll copy from the public album. Copies others saved may remain. Disconnecting, clearing your local history and changing Photos permissions leave published posts online and originals in Photos intact. To revoke a lost phone’s access or request support, <a href="/">contact Ryan Howe</a>.</p>
     </section>
     <section id="whoop">
       <h2>WHOOP</h2>

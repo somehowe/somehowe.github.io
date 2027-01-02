@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0X84tCA3nDQpAMIOuJLRHCbhkX51ps9KxQ+oQ3hJeBQ='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev https://rh-consistency-2027.pages.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hcJj46oc1hYuRMRf3YhC6+cPW+HQr/u+389swuY12nQ='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev https://rh-consistency-2027.pages.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -1568,9 +1568,9 @@ async function loadCoverage(token){
     renderHabits();renderLog();
   }catch{ /* Optional availability information never blocks the progress sync. */ }
 }
-async function readRemote(token){
+async function readRemote(token,includeCoverage=true){
   await verifyProgressRepo(token);
-  if(!compareOnly)void loadCoverage(token);
+  if(!compareOnly&&includeCoverage)void loadCoverage(token);
   const file=await progressRequest(token,'/contents/progress.json?ref=main');
   if(!file)return null;
   try{
@@ -1694,32 +1694,100 @@ function onSuccess(){
   checkedAt=Date.now();failures=0;clash=null;
   display('Synced','Synced with private GitHub · '+new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
 }
-async function exchange(record,token,choice){
+// This explicit choice is available only for a set of additions that can be
+// kept together. The normal three-way merge retains its conservative rules
+// for goal renames. Neither a deletion nor a same-field conflict qualifies.
+function combinedAdditions({base,local,remote}){
+  const rows=differences({base,local,remote});
+  if(!rows.some(r=>r.where==='Browser edit')||!rows.some(r=>r.where==='GitHub edit'))return null;
+  if(!same(local.habits,remote.habits))return null;
+  if(rows.some(r=>r.where==='Both edited'||!((r.type==='Goal'&&r.field==='entry'&&r.b===undefined)||
+      (r.type==='Check-in'&&r.b==='Unchecked'&&[r.l,r.r].includes('Unchecked'))||
+      (r.type==='Post'&&r.b===false))))return null;
+  for(const p of [base,local,remote]){
+    if(new Set(p.goals.map(g=>g.name.trim().normalize('NFKC').toLowerCase())).size!==p.goals.length)return null;
+  }
+  const [more,less]=local.goals.length>remote.goals.length?[local,remote]:[remote,local];
+  if(!same(more.goals.filter(g=>less.goals.some(x=>x.name===g.name)),less.goals))return null;
+  const goals=more.goals;
+  try{
+    const result=parseProgress(mergeProgress({...base,goals},{...local,goals},{...remote,goals}));
+    // Confirm that for each copy the proposal contains every positive edit
+    // and leaves shared values untouched, including auto/skip provenance.
+    for(const copy of [local,remote]){
+      if(!same(copy.habits,result.habits)||!copy.goals.every(g=>goals.some(x=>same(g,x))))return null;
+      for(const [day,old] of Object.entries(copy.days)){
+        const next=result.days[day];
+        if(!next||old.posted&&!next.posted)return null;
+        if(!old.checks.every(id=>next.checks.includes(id)&&!!old.auto?.includes(id)===!!next.auto?.includes(id)))return null;
+        if((old.skipped||[]).some(id=>!next.skipped?.includes(id)))return null;
+      }
+    }
+    return result;
+  }catch{return null}
+}
+function showClash(copies,changed=false){
+  clash=copies;
+  const message=changed?'A copy changed during review. Compare the latest versions before deciding.':
+    combinedAdditions(copies)?'These additions can be kept together. Compare both copies to confirm.':
+    'The copies need review. Compare the changes before choosing how to sync.';
+  display('Review sync',message,'error');
+  if($('modal').open&&$('syncControls'))panel();
+}
+async function exchange(record,token,choice,review){
   for(let retry=0;retry<3;retry++){
-    const file=await readRemote(token);
+    const file=await readRemote(token,!clash&&!choice);
     if(!file&&record.base)throw Error('missing');
     const remote=file?parseProgress(file.data):null;
     const current=getLocal(),local=project(current);
+    const base=record.base||project(fresh());
+    const copies=file?{sha:file.sha,local,remote,base}:null;
+    if(choice||clash){
+      if(!copies)throw Error('missing');
+      if(!choice){showClash(copies);return}
+      if(!review||!same(copies,review)){
+        showClash(copies,true);panel();return;
+      }
+    }
     let combined;
     try{
       if(!remote)combined=local;
-      else if(choice&&clash&&file.sha===clash.sha&&same(local,clash.local))combined=choice==='remote'?remote:local;
+      else if(choice==='both'){
+        combined=combinedAdditions(copies);
+        if(!combined)throw Error('conflict');
+      }
+      else if(choice==='local'||choice==='remote')combined=choice==='remote'?remote:local;
       else combined=mergeProgress(record.base||project(fresh()),local,remote);
     }catch(e){
       if(e.message!=='conflict')throw e;
-      clash={sha:file.sha,local,remote,base:record.base||project(fresh())};
-      display('Review sync','This browser and GitHub have overlapping edits. Open sync settings to choose a copy.','error');
-      if($('modal').open&&$('syncControls'))panel();
+      showClash(copies);
       return;
     }
-    if(!same(local,combined)){
+    if(choice==='both'){
+      // First commit against the reviewed SHA. A failed request or racing
+      // writer cannot overwrite this browser. Keep any newer notes or drafts.
+      let sha=file.sha;
+      try {
+        if(!same(remote,combined))sha=await writeRemote(token,file.sha,{...combined,updatedAt:new Date().toISOString()});
+      }catch(e){
+        if(e.message==='conflict'&&retry<2){choice=null;continue}
+        throw e;
+      }
+      const latest=getLocal();
+      if(!same(project(latest),local)){
+        showClash({sha,local:project(latest),remote:combined,base},true);panel();return;
+      }
+      state=applyProgress(latest,combined);
+      save(true);if(volatile)throw Error('storage');
+      renderAll();
+    }else if(!same(local,combined)){
       // Apply incoming changes before yielding again so later clicks cannot be overwritten.
       state=applyProgress(current,combined);
       save(true);if(volatile)throw Error('storage');
       renderAll();
     }
     observed=combined;
-    if(!same(remote,combined)){
+    if(choice!=='both'&&!same(remote,combined)){
       try{
         await writeRemote(token,file?.sha??null,{...combined,updatedAt:new Date().toISOString()});
       }catch(e){
@@ -1734,7 +1802,7 @@ async function exchange(record,token,choice){
     onSuccess();return;
   }
 }
-async function run(choice){
+async function run(choice,review=null){
   if(!connected||compareOnly)return;
   if(running){pending=true;return}
   clearTimeout(timer);pending=false;running=true;
@@ -1743,7 +1811,7 @@ async function run(choice){
     await locked(async()=>{
       const record=await vault();
       if(!record){reset();return}
-      await exchange(record,await unseal(record),typeof choice==='string'?choice:null);
+      await exchange(record,await unseal(record),typeof choice==='string'?choice:null,review);
     });
   }catch(e){problem(e)}
   finally{
@@ -1823,19 +1891,36 @@ function differences({base,local,remote}){
 }
 function presentComparison(copies){
   const rows=differences(copies);
-  const label=value=>value===undefined?'Absent':value===null?'Unset':typeof value==='boolean'?value?'Yes':'No':
-    typeof value==='object'?JSON.stringify(value):String(value);
+  function label(value){
+    if(value===undefined)return 'Not present';
+    if(value===null)return 'Unset';
+    if(typeof value==='boolean')return value?'Yes':'No';
+    if(Array.isArray(value))return value.join(' → ');
+    if(typeof value==='object'){
+      if('target' in value){
+        const number=n=>n===null?'Unset':value.unit==='$'?'$'+n.toLocaleString():n.toLocaleString()+(value.unit==='%'?'%':'');
+        return value.area+' · '+number(value.value)+' of '+number(value.target)+(value.unit==='score'?' points':'');
+      }
+      return value.name+' · '+(value.week?value.week+' per week':'Daily');
+    }
+    return String(value);
+  }
   const titles={value:'Progress',target:'Target',area:'Area',tone:'Color',week:'Weekly target',entry:'Entry',symbol:'Icon',order:'Order',posted:'Posted',name:'Name',unit:'Unit'};
   const cell=(name,value)=>'<div><span>'+name+'</span><strong>'+esc(label(value))+'</strong></div>';
   const items=rows.map(({name,field,type,b,l,r,where})=>
     '<article class="syncInfo change"><small>'+esc(type)+' · '+where+'</small>'+
-    '<h3>'+esc(name)+' · '+esc(titles[field]||field)+'</h3><div class="values">'+cell('This browser',l)+cell('GitHub',r)+'</div>'+
+    '<h3>'+esc(name)+(field==='entry'?'':' · '+esc(titles[field]||field))+'</h3><div class="values">'+cell('This browser',l)+cell('GitHub',r)+'</div>'+
     '<p class="small">Last shared value · '+esc(label(b))+'</p></article>').join('');
-  const back=compareOnly?'':'<div class="actions"><button class="btn" id="backSync">Back to sync</button></div>';
-  modal('Compare copies','<p class="small">Read only. This view never saves or replaces progress. Highlights and drafts stay on this device.</p>'+
+  const canCombine=!compareOnly&&combinedAdditions(copies)!==null;
+  const back=compareOnly?'':'<div class="actions"><button class="btn" id="backSync">Back to sync</button>'+
+    (canCombine?'<button class="btn primary" id="keepBoth">Keep both edits</button>':'')+'</div>';
+  modal('Compare copies','<p class="small">'+(compareOnly?'Read only. This view never saves or replaces progress.':'Review both copies before deciding.')+' Highlights and drafts stay on this device.</p>'+
       '<p class="small" id="comparisonCount">'+rows.length+(rows.length===1?' difference':' differences')+' · '+rows.filter(r=>r.where==='Both edited').length+' edited on both sides</p>'+
       (items||'<p class="small">The copies match.</p>')+back);
   if(!compareOnly)$('backSync').onclick=()=>panel();
+  if(canCombine)$('keepBoth').onclick=()=>confirmAction('Keep both edits?',
+    'Save the additions shown here in this browser and on private GitHub. We’ll check both copies again first. Highlights and drafts stay on this device.',
+    'Save both',()=>{closeModal();run('both',copies)},()=>presentComparison(copies));
 }
 async function preview(){
   $('dismiss').hidden=true;
@@ -1878,8 +1963,9 @@ function panel(setup=false){
     $('syncReplace').onclick=()=>panel(true);
     $('syncDisconnect').onclick=()=>confirmAction('Disconnect this device?','This removes the stored token from this browser. Your local data and GitHub history will remain. Revoke the token on GitHub to disable it everywhere.','Disconnect',disconnect,()=>panel());
     if(clash){
+      const reviewed=clash;
       $('compareCopies').onclick=()=>presentComparison(clash);
-      const choose=which=>confirmAction('Resolve changes?','Replace '+(which==='local'?'GitHub progress with this browser’s copy':'progress in this browser with the GitHub copy')+'? Your local highlights and drafts will stay here.','Replace progress',()=>{closeModal();run(which)},()=>panel());
+      const choose=which=>confirmAction('Resolve changes?','Replace '+(which==='local'?'GitHub progress with this browser’s copy':'progress in this browser with the GitHub copy')+'? Your local highlights and drafts will stay here.','Replace progress',()=>{closeModal();run(which,reviewed)},()=>panel());
       $('pickLocal').onclick=()=>choose('local');
       $('pickRemote').onclick=()=>choose('remote');
     }
