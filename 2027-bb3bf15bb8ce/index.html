@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iLxkl2qLPr7gSnESuykIZzo3cX76/UTrBYlDt4b2Bak='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev https://rh-consistency-2027.pages.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0X84tCA3nDQpAMIOuJLRHCbhkX51ps9KxQ+oQ3hJeBQ='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://raw.githubusercontent.com https://rh-goals-2027.ryanahowe07.workers.dev https://rh-consistency-2027.pages.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
@@ -58,6 +58,14 @@ header{height:81px;border-bottom:1px solid var(--line)}
 .status[data-tone="error"],.status[data-tone="error"] svg{color:#ffac9c}
 .syncInfo{border:1px solid var(--line);border-radius:12px;padding:14px;margin:15px 0;line-height:1.55}
 .syncInfo .actions{margin-top:12px}
+.change{overflow-wrap:anywhere}
+.change h3{margin:3px 0 10px;font-size:1rem}
+.change small,#comparisonCount{color:var(--gold)}
+.change .values{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.change .values div{min-width:0;background:#ffffff06;padding:9px;border-radius:8px}
+.change .values span,.change .values strong{display:block}
+.change .values span{font-size:12px;color:var(--muted)}
+.change .values strong{font-size:14px;margin-top:5px}
 #browserIdentity{font:13px/1.6 var(--mono);letter-spacing:.035em;overflow-wrap:anywhere;color:var(--gold);user-select:all}
 .syncInfo a,.syncLink{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 .syncInfo .small{margin:5px 0 0}
@@ -716,6 +724,7 @@ const format=d=>labelFormat.format(date(d));
 const weekStart=d=>Math.max(1,d-(date(d).getUTCDay()+6)%7);
 const weekEnd=d=>Math.min(365,d+(7-date(d).getUTCDay())%7);
 const key='rh:2027:tracker:v1';
+const compareOnly=location.search==='?compare';
 let state=fresh(), actual=nowDay(), today=bound(actual), day=today, jan=Math.min(31,day), weekly=false;
 let volatile=false, blockWrites=false, noticeTimer;
 const entry=d=>state.entries[d]||{checks:[],note:'',draft:'',posted:false};
@@ -797,7 +806,7 @@ function storageStatus(){
     'Browser storage is unavailable. Export a backup before leaving this page.';
 }
 function save(fromGithub=false){
-  if(blockWrites)return;
+  if(blockWrites||compareOnly)return;
   try{localStorage.setItem(key,JSON.stringify(state));volatile=false}
   catch{volatile=true}
   storageStatus();
@@ -1382,7 +1391,7 @@ function checkDate(){
 window.addEventListener('focus',checkDate);
 setInterval(checkDate,60000);
 window.addEventListener('storage',e=>{
-  if(e.key!==key||!e.newValue)return;
+  if(compareOnly||e.key!==key||!e.newValue)return;
   try{const s=JSON.parse(e.newValue);if(valid(s)){state=s;closeModal();renderAll();githubSync?.changed();notify('Updated from another tab')}}catch{}
 });
 renderAll();
@@ -1508,6 +1517,7 @@ function mergeProgress(base,local,remote){
 const progressAPI='https://api.github.com/repos/somehowe/goals-2027';
 const progressSHA=sha=>typeof sha==='string' && /^[a-f0-9]{40}$/.test(sha);
 async function progressRequest(token,path='',payload=null){
+  if(payload&&compareOnly)throw Error('read-only');
   if(!token)throw Error('auth');
   const options={
     cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
@@ -1560,7 +1570,7 @@ async function loadCoverage(token){
 }
 async function readRemote(token){
   await verifyProgressRepo(token);
-  void loadCoverage(token);
+  if(!compareOnly)void loadCoverage(token);
   const file=await progressRequest(token,'/contents/progress.json?ref=main');
   if(!file)return null;
   try{
@@ -1603,6 +1613,7 @@ const locked=fn=>navigator.locks.request(storeName,fn);
 const tokenURL='https://github.com/settings/personal-access-tokens/new?name=Goals+2027+tracker&description=Private+progress+sync+for+goals-2027+only&target_name=somehowe&expires_in=365&contents=write';
 let db;
 function vault(value){
+  if(value!==undefined&&compareOnly)throw Error('read-only');
   if(!db)db=new Promise((resolve,reject)=>{
     const req=indexedDB.open(storeName,1);
     req.onupgradeneeded=()=>req.result.createObjectStore('sync');
@@ -1696,7 +1707,7 @@ async function exchange(record,token,choice){
       else combined=mergeProgress(record.base||project(fresh()),local,remote);
     }catch(e){
       if(e.message!=='conflict')throw e;
-      clash={sha:file.sha,local};
+      clash={sha:file.sha,local,remote,base:record.base||project(fresh())};
       display('Review sync','This browser and GitHub have overlapping edits. Open sync settings to choose a copy.','error');
       if($('modal').open&&$('syncControls'))panel();
       return;
@@ -1724,7 +1735,7 @@ async function exchange(record,token,choice){
   }
 }
 async function run(choice){
-  if(!connected)return;
+  if(!connected||compareOnly)return;
   if(running){pending=true;return}
   clearTimeout(timer);pending=false;running=true;
   display('Syncing…','Checking the private repository…','pending');
@@ -1777,6 +1788,70 @@ async function disconnect(){
     closeModal();notify('Disconnected on this device');
   }catch(e){problem(e)}
 }
+function differences({base,local,remote}){
+  const rows=[];
+  function add(type,name,field,b,l,r){
+    if(same(l,r))return;
+    const where=same(b,r)?'Browser edit':same(b,l)?'GitHub edit':'Both edited';
+    rows.push({type,name,field,b,l,r,where});
+  }
+  for(const [type,key,group] of [['habits','id','Habit'],['goals','name','Goal']]){
+    const [B,L,R]=[base,local,remote].map(x=>new Map(x[type].map(item=>[item[key],item])));
+    const keys=[...new Set([...B.keys(),...L.keys(),...R.keys()])];
+    for(const id of keys){
+      const [b,l,r]=[B,L,R].map(m=>m.get(id));
+      if(same(l,r))continue;
+      const name=b?.name||l?.name||r?.name||id;
+      if(!l||!r||!b){add(group,name,'entry',b,l,r);continue}
+      for(const field of Object.keys(b))add(group,name,field,b[field],l[field],r[field]);
+    }
+    if(!same([...L.keys()],[...R.keys()])&&L.size===R.size&&[...L.keys()].every(k=>R.has(k))){
+      add(group,'Display','order',[...B.keys()],[...L.keys()],[...R.keys()]);
+    }
+  }
+  for(const date of [...new Set([base,local,remote].flatMap(p=>Object.keys(p.days)))].sort()){
+    const entries=[base,local,remote].map(p=>p.days[date]||{checks:[],posted:false});
+    add('Post',date,'posted',...entries.map(e=>e.posted));
+    const ids=new Set(entries.flatMap(e=>[...e.checks,...(e.skipped||[])]));
+    for(const id of ids){
+      const habit=[base,local,remote].flatMap(x=>x.habits).find(h=>h.id===id);
+      add('Check-in',habit?.name||id,date,...entries.map(e=>e.skipped?.includes(id)?'Unchecked manually':
+        e.auto?.includes(id)?'Automatic':e.checks.includes(id)?'Checked manually':'Unchecked'));
+    }
+  }
+  return rows.sort((a,b)=>Number(b.where==='Both edited')-Number(a.where==='Both edited'));
+}
+function presentComparison(copies){
+  const rows=differences(copies);
+  const label=value=>value===undefined?'Absent':value===null?'Unset':typeof value==='boolean'?value?'Yes':'No':
+    typeof value==='object'?JSON.stringify(value):String(value);
+  const titles={value:'Progress',target:'Target',area:'Area',tone:'Color',week:'Weekly target',entry:'Entry',symbol:'Icon',order:'Order',posted:'Posted',name:'Name',unit:'Unit'};
+  const cell=(name,value)=>'<div><span>'+name+'</span><strong>'+esc(label(value))+'</strong></div>';
+  const items=rows.map(({name,field,type,b,l,r,where})=>
+    '<article class="syncInfo change"><small>'+esc(type)+' · '+where+'</small>'+
+    '<h3>'+esc(name)+' · '+esc(titles[field]||field)+'</h3><div class="values">'+cell('This browser',l)+cell('GitHub',r)+'</div>'+
+    '<p class="small">Last shared value · '+esc(label(b))+'</p></article>').join('');
+  const back=compareOnly?'':'<div class="actions"><button class="btn" id="backSync">Back to sync</button></div>';
+  modal('Compare copies','<p class="small">Read only. This view never saves or replaces progress. Highlights and drafts stay on this device.</p>'+
+      '<p class="small" id="comparisonCount">'+rows.length+(rows.length===1?' difference':' differences')+' · '+rows.filter(r=>r.where==='Both edited').length+' edited on both sides</p>'+
+      (items||'<p class="small">The copies match.</p>')+back);
+  if(!compareOnly)$('backSync').onclick=()=>panel();
+}
+async function preview(){
+  $('dismiss').hidden=true;
+  $('modal').addEventListener('cancel',e=>e.preventDefault());
+  modal('Compare copies','<p class="small">Reading both copies…</p>');
+  try{
+    if(!supported()||volatile)throw Error();
+    const record=await vault();
+    if(!record)throw Error();
+    const file=await readRemote(await unseal(record));
+    if(!file)throw Error();
+    presentComparison({base:record.base||project(fresh()),local:project(getLocal()),remote:parseProgress(file.data)});
+  }catch{
+    modal('Compare copies','<p class="small">Couldn’t read both copies. Use a linked browser and check your connection. Nothing was changed.</p>');
+  }
+}
 function panel(setup=false){
   const blocked=!supported()||volatile;
   const setupHtml='<p class="small">Create a fine-grained token. Choose <strong>Only select repositories</strong>, select <strong>goals-2027</strong> and allow Contents read and write. Leave other permissions at their defaults.</p>'+
@@ -1790,7 +1865,7 @@ function panel(setup=false){
   modal('GitHub sync',prefs+
     '<div class="syncInfo" id="syncControls"><strong>Private repository</strong><p class="small"><a href="https://github.com/somehowe/goals-2027" target="_blank" rel="noopener noreferrer">somehowe/goals-2027 ↗</a></p><p id="syncFeedback" class="small" role="status"></p></div>'+
     (blocked?'<p class="small">Use a secure browser window with site storage enabled.</p>':setup||!connected?setupHtml:
-      clash?'<div class="actions"><button class="btn" id="pickLocal">Keep local progress</button><button class="btn" id="pickRemote">Use GitHub progress</button></div>':'')+
+      clash?'<div class="actions"><button class="btn primary" id="compareCopies">Compare copies</button></div><details class="syncInfo"><summary>Replace an entire copy</summary><p class="small">This can discard unrelated edits. Compare the copies first.</p><div class="actions"><button class="btn" id="pickLocal">Keep local progress</button><button class="btn" id="pickRemote">Use GitHub progress</button></div></details>':'')+
     '<div class="actions">'+actions+'</div>');
   paint();
   if(blocked)return;
@@ -1803,6 +1878,7 @@ function panel(setup=false){
     $('syncReplace').onclick=()=>panel(true);
     $('syncDisconnect').onclick=()=>confirmAction('Disconnect this device?','This removes the stored token from this browser. Your local data and GitHub history will remain. Revoke the token on GitHub to disable it everywhere.','Disconnect',disconnect,()=>panel());
     if(clash){
+      $('compareCopies').onclick=()=>presentComparison(clash);
       const choose=which=>confirmAction('Resolve changes?','Replace '+(which==='local'?'GitHub progress with this browser’s copy':'progress in this browser with the GitHub copy')+'? Your local highlights and drafts will stay here.','Replace progress',()=>{closeModal();run(which)},()=>panel());
       $('pickLocal').onclick=()=>choose('local');
       $('pickRemote').onclick=()=>choose('remote');
@@ -1813,6 +1889,7 @@ function supported(){
   return window.top===window.self&&window.isSecureContext&&navigator.locks&&window.indexedDB&&window.crypto?.subtle;
 }
 async function start(){
+  if(compareOnly)return preview();
   try{
     if(!supported()||volatile)return;
     const record=await vault();
@@ -1883,7 +1960,7 @@ function paintPractice(){
   if($('refreshPractice'))$('refreshPractice').disabled=practiceBusy;
 }
 async function refreshPractice(force=false){
-  if(practiceBusy || document.hidden || (!force && Date.now()-practiceAttempt<60000))return;
+  if(compareOnly || practiceBusy || document.hidden || (!force && Date.now()-practiceAttempt<60000))return;
   practiceBusy=true;practiceAttempt=Date.now();
   practiceStatus='Checking q-prac…';paintPractice();
   try{
@@ -2006,6 +2083,7 @@ const whoopLink=(()=>{
     $('acceptMove').focus();
   }
   async function refresh(mode='auto',ticket=null,ownerKey=null,candidate=null){
+    if(compareOnly)return;
     const interactive=mode!=='auto';
     if(!supported||volatile){status='Use a secure browser with storage enabled.';paint();return}
     if(busy||(!interactive&&(document.hidden||Date.now()-last<120000)))return;
@@ -2147,7 +2225,7 @@ const whoopLink=(()=>{
     paint();
   }
   let ticket=null;
-  if(location.hash.startsWith('#whoop=')){
+  if(!compareOnly&&location.hash.startsWith('#whoop=')){
     ticket=location.hash.slice(7);
     history.replaceState(null,'',location.pathname+location.search);
   }
